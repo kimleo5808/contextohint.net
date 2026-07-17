@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import today from '../data/today.json';
+
+const { n } = today;
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Contexto Word Tester',
+    description: "Check any word's exact similarity rank against today's Contexto puzzle, free and instantly.",
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://contextohint.net/' },
+      { '@type': 'ListItem', position: 2, name: 'Word Tester', item: 'https://contextohint.net/word-tester/' },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={`Contexto Word Tester — Check Any Word's Rank (#${n})`}
+  description={`Type any word and instantly see its exact similarity rank for today's Contexto puzzle #${n}. Free, no signup, and it doesn't spend a guess in the game.`}
+  schema={schema}
+>
+  <div class="container">
+    <section class="section">
+      <span class="badge"><span class="live-dot"></span> TESTING AGAINST PUZZLE #{n}</span>
+      <h1>Contexto Word Tester</h1>
+      <p class="prose">
+        Type any word and see its exact rank for today's Contexto puzzle — the same number
+        the game would show, but without spending a guess or touching your stats. Great for
+        checking a hunch before you commit.
+      </p>
+
+      <div class="tester card" data-game={n}>
+        <form id="wt-form" class="wt-form">
+          <input
+            id="wt-input"
+            class="mono"
+            type="text"
+            placeholder="type a word…"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="30"
+            aria-label="Word to test"
+          />
+          <button class="btn btn-primary" type="submit">Check Rank</button>
+        </form>
+        <p id="wt-status" class="wt-status" aria-live="polite"></p>
+        <div id="wt-results" class="wt-results"></div>
+      </div>
+
+      <h2>How to Use the Word Tester</h2>
+      <ol class="prose steps">
+        <li>Type a single English word (letters only) and hit <strong>Check Rank</strong>.</li>
+        <li>Read the rank: under 100 means you are in the answer's neighborhood; under 10 means you are practically touching it.</li>
+        <li>Your tested words stack up below, sorted by rank, so you can see which direction is getting warmer.</li>
+      </ol>
+
+      <h2>Why Check a Rank Here?</h2>
+      <p class="prose">
+        Testing here keeps your in-game guess count clean — useful if you care about your
+        stats or you are helping a friend without playing their board. It also pairs well
+        with our <a href="/">daily Contexto hints</a>: open a hint, test a few candidate
+        words here, then commit your best one in the real game.
+      </p>
+      <p class="prose">
+        Stuck completely? The <a href="/#todays-answer">answer for today's puzzle</a> is one
+        click away, and every past solution lives in the <a href="/archive/">archive</a>.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const form = document.getElementById('wt-form') as HTMLFormElement;
+    const input = document.getElementById('wt-input') as HTMLInputElement;
+    const status = document.getElementById('wt-status')!;
+    const results = document.getElementById('wt-results')!;
+    const game = (document.querySelector('.tester') as HTMLElement).dataset.game;
+    const tested: { word: string; distance: number }[] = [];
+
+    // support ?w= from the homepage inline widget
+    const preset = new URLSearchParams(location.search).get('w');
+
+    const heatColor = (d: number) =>
+      d < 300 ? '#2e9e5b' : d < 1500 ? '#e8a33d' : '#d9534f';
+
+    const render = () => {
+      tested.sort((a, b) => a.distance - b.distance);
+      results.innerHTML = tested
+        .map(
+          (t) => `
+          <div class="rank-row">
+            <span class="rank-num">#${t.distance + 1}</span>
+            <span class="rank-word">${t.word}</span>
+            <span class="rank-track"><span class="rank-fill" style="--fill:${Math.max(0.04, 1 - t.distance / 3000).toFixed(2)}; background:${heatColor(t.distance)}"></span></span>
+          </div>`
+        )
+        .join('');
+    };
+
+    const check = async (raw: string) => {
+      const word = raw.trim().toLowerCase();
+      if (!/^[a-z][a-z-]{0,29}$/.test(word)) {
+        status.textContent = 'Please enter a single English word (letters only).';
+        return;
+      }
+      if (tested.some((t) => t.word === word)) {
+        status.textContent = `You already tested “${word}”.`;
+        return;
+      }
+      status.textContent = 'Checking…';
+      try {
+        const res = await fetch(`/api/guess?game=${game}&word=${encodeURIComponent(word)}`);
+        if (!res.ok) throw new Error(String(res.status));
+        const data = await res.json();
+        tested.push({ word: data.word, distance: data.distance });
+        status.textContent =
+          data.distance === 0
+            ? `🎯 “${word}” IS the answer!`
+            : data.distance < 100
+              ? `🔥 “${word}” ranks #${data.distance + 1} — very close!`
+              : `“${word}” ranks #${data.distance + 1}.`;
+        render();
+      } catch {
+        status.textContent =
+          'Could not check that word — it may not be in the dictionary, or the service is briefly unavailable.';
+      }
+      input.value = '';
+      input.focus();
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      check(input.value);
+    });
+
+    if (preset) {
+      input.value = preset;
+      check(preset);
+    }
+  </script>
+
+  <style>
+    .tester { padding: 1.6rem 1.8rem; max-width: 620px; margin: 1.8rem 0; }
+    .wt-form { display: flex; gap: 0.6rem; }
+    #wt-input {
+      flex: 1; min-width: 0;
+      padding: 0.75em 1.1em; font-size: 1.05rem;
+      border-radius: 999px; border: 2px solid var(--line);
+      background: var(--bg); color: var(--ink);
+    }
+    #wt-input:focus { border-color: var(--accent); outline: none; }
+    .wt-status { min-height: 1.5em; margin: 0.9rem 0 0.4rem; font-weight: 600; color: var(--ink-soft); }
+    .wt-results { display: flex; flex-direction: column; }
+    .steps li { margin-bottom: 0.5em; }
+    @media (max-width: 520px) { .wt-form { flex-direction: column; } }
+  </style>
+</BaseLayout>

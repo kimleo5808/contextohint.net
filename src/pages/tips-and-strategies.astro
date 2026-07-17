@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Contexto Tips & Strategies — Starting Words to Endgame"
+  description="Proven Contexto strategies: the best starting words, how to read rank gradients, endgame technique, and the mistakes that waste hundreds of guesses."
+>
+  <div class="container">
+    <section class="section prose-page">
+      <h1>Contexto Tips &amp; Strategies</h1>
+      <p>
+        The difference between a 300-guess slog and a 25-guess win is rarely vocabulary —
+        it is method. These are the techniques that consistently shorten games.
+      </p>
+
+      <h2>The Best Starting Words</h2>
+      <p>
+        A good opener maximizes information, not the chance of a lucky hit. Broad,
+        high-frequency nouns each "claim" a large territory of the semantic map:
+      </p>
+      <div class="card starter-card">
+        <p class="mono starters">thing · person · place · food · animal · water · house · work · idea · machine · body · money</p>
+      </div>
+      <p>
+        Open with three or four from <em>different</em> domains. Their relative ranks form a
+        rough triangulation before you have really started. Never open with two words from
+        the same domain — a second data point on known territory is a wasted guess.
+      </p>
+
+      <h3>The Domain Checklist</h3>
+      <p>
+        If nothing scores well, walk categories systematically: nature → objects → people
+        &amp; roles → actions → abstract concepts → body &amp; health → food → technology.
+        Answers are drawn from everyday vocabulary, so one of these always lights up.
+      </p>
+
+      <h2>Reading Gradients Like a Pro</h2>
+      <p>
+        Single ranks are noisy; <strong>directions</strong> are signal. If "kitchen" ranks
+        800 and "oven" ranks 300, the move kitchen→oven is warm. Extend the line: "stove",
+        "pan", "flame", "heat". Keep pushing while the numbers fall; the moment they rise,
+        you have overshot — back up one step and branch sideways.
+      </p>
+      <h3>Branch at the Best Node</h3>
+      <p>
+        Always branch from your current best word, not your latest word. Players drift into
+        exploring their most recent guess even when an earlier one scored better — the
+        rank list is your map, so re-read it every few guesses.
+      </p>
+
+      <h2>The Endgame: Under Rank 100</h2>
+      <p>
+        This is where discipline pays. Inside the top 100, stop guessing categories and
+        start guessing <em>things</em>: concrete nouns, close synonyms, parts and wholes of
+        your best word. Under rank 10, try every direct relative — if "icon" is the target
+        and you are on "logo", the family is "symbol", "image", "badge", "emblem".
+      </p>
+      <h3>Mind the Sense Trap</h3>
+      <p>
+        Many words have several senses. If your gradient stalls, ask which sense the model
+        might favor — "mouse" the animal versus the device leads to opposite corners of the
+        map. Today's <a href="/">hint page</a> flags the intended sense whenever it is the
+        likely trap.
+      </p>
+
+      <h2>Mistakes That Waste Guesses</h2>
+      <ul>
+        <li><strong>Synonym-cycling your own guesses.</strong> Five words meaning "big" are one data point, not five.</li>
+        <li><strong>Ignoring other parts of speech.</strong> When nouns stall, verbs and adjectives from the same scene often break through.</li>
+        <li><strong>Abandoning a good rank.</strong> A sub-100 word is gold; never restart cold from another domain.</li>
+        <li><strong>Chasing rare words.</strong> Answers are common vocabulary — "obsidian" is almost never the target.</li>
+      </ul>
+
+      <h2>Tools That Sharpen Your Game</h2>
+      <p>
+        Use the <a href="/word-tester/">Word Tester</a> to try candidate words without
+        touching your in-game stats, and study finished puzzles in the
+        <a href="/archive/">answer archive</a> — reviewing the closest-words lists on our
+        <a href="/">daily hint page</a> is the fastest way to internalize how the model
+        clusters meaning.
+      </p>
+    </section>
+  </div>
+
+  <style>
+    .prose-page { max-width: 72ch; }
+    .prose-page li { margin-bottom: 0.5em; }
+    .starter-card { padding: 1rem 1.3rem; margin: 1rem 0; }
+    .starters { margin: 0; color: var(--accent); font-weight: 600; line-height: 2; }
+  </style>
+</BaseLayout>

@@ -1,0 +1,96 @@
+---
+export interface Props {
+  n: number;
+  hints: { h1: string; h2: string; h3: string; h4: string; h5: string };
+}
+const { n, hints } = Astro.props;
+
+const items = [
+  { key: 'h1', title: 'Hint 1 — The Category', text: hints.h1, heat: '#d9534f' },
+  { key: 'h2', title: 'Hint 2 — Word Shape', text: hints.h2, heat: '#e07a45' },
+  { key: 'h3', title: 'Hint 3 — First Letter', text: hints.h3, heat: '#e8a33d' },
+  { key: 'h4', title: 'Hint 4 — Related Words', text: hints.h4, heat: '#8fae4a' },
+  { key: 'h5', title: 'Hint 5 — Almost There', text: hints.h5, heat: '#2e9e5b' },
+];
+---
+
+<div class="hint-widget" data-game={n}>
+  <div class="hint-progress" role="presentation">
+    <div class="hint-progress-fill" style="width: 0%"></div>
+  </div>
+  <p class="hint-progress-label mono" aria-live="polite">0 / 5 hints revealed</p>
+
+  {items.map((item, i) => (
+    <details class="hint-item card" data-key={item.key} style={`--heat-color: ${item.heat}`}>
+      <summary>
+        <span class="hint-bar" aria-hidden="true"></span>
+        <span class="hint-title">
+          <h3>{item.title}</h3>
+        </span>
+        <span class="hint-lock" aria-hidden="true">
+          <svg class="lock" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <svg class="chev" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </summary>
+      <div class="hint-body">
+        <p>{item.text}</p>
+      </div>
+    </details>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.hint-widget').forEach((widget) => {
+    const game = widget.dataset.game;
+    const storageKey = `hints-${game}`;
+    const fill = widget.querySelector<HTMLElement>('.hint-progress-fill')!;
+    const label = widget.querySelector<HTMLElement>('.hint-progress-label')!;
+    const details = [...widget.querySelectorAll<HTMLDetailsElement>('details')];
+
+    const opened = new Set<string>(JSON.parse(localStorage.getItem(storageKey) || '[]'));
+    details.forEach((d) => {
+      if (opened.has(d.dataset.key!)) d.open = true;
+    });
+
+    const update = () => {
+      const count = details.filter((d) => d.open).length;
+      fill.style.width = `${(count / 5) * 100}%`;
+      label.textContent = `${count} / 5 hints revealed`;
+    };
+
+    details.forEach((d) => {
+      d.addEventListener('toggle', () => {
+        if (d.open) opened.add(d.dataset.key!);
+        else opened.delete(d.dataset.key!);
+        localStorage.setItem(storageKey, JSON.stringify([...opened]));
+        update();
+      });
+    });
+    update();
+  });
+</script>
+
+<style>
+  .hint-widget { display: flex; flex-direction: column; gap: 0.7rem; }
+  .hint-progress { height: 8px; border-radius: 999px; background: var(--bg-sunken); overflow: hidden; }
+  .hint-progress-fill { height: 100%; background: var(--heat); border-radius: 999px; transition: width 0.45s cubic-bezier(0.34, 1.4, 0.5, 1); }
+  .hint-progress-label { font-size: 0.78rem; color: var(--ink-faint); margin: 0 0 0.4rem; }
+
+  .hint-item { overflow: hidden; }
+  .hint-item summary {
+    display: flex; align-items: center; gap: 0.9rem;
+    padding: 0.85rem 1.1rem; cursor: pointer; list-style: none;
+    min-height: 48px;
+  }
+  .hint-item summary::-webkit-details-marker { display: none; }
+  .hint-bar { width: 5px; align-self: stretch; border-radius: 999px; background: var(--heat-color); opacity: 0.45; transition: opacity 0.25s; }
+  .hint-item[open] .hint-bar { opacity: 1; }
+  .hint-title h3 { margin: 0; font-size: 1.02rem; }
+  .hint-lock { margin-left: auto; color: var(--ink-faint); display: flex; }
+  .hint-item .chev { display: none; }
+  .hint-item[open] .lock { display: none; }
+  .hint-item[open] .chev { display: block; transform: rotate(180deg); }
+  .hint-item summary:hover .hint-title h3 { color: var(--heat-color); }
+  .hint-body { padding: 0 1.1rem 1rem 2.5rem; }
+  .hint-body p { margin: 0; color: var(--ink-soft); }
+</style>

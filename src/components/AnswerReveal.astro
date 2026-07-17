@@ -1,0 +1,141 @@
+---
+export interface Props {
+  n: number;
+  word: string;
+  why: string;
+  difficulty: number;
+  closest: string[];
+}
+const { n, word, why, difficulty, closest } = Astro.props;
+const letters = word.toUpperCase().split('');
+---
+
+<div class="answer-widget" data-game={n}>
+  <div class="spoiler-box">
+    <p class="spoiler-warn">
+      <strong>⚠️ Spoiler ahead.</strong> The button below reveals the full answer for
+      Contexto #{n}. If you only want a nudge, scroll back up to the hints.
+    </p>
+    <button class="btn btn-primary pulse reveal-btn" type="button">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+      Reveal Today's Answer
+    </button>
+  </div>
+
+  <div class="answer-content" hidden>
+    <div class="answer-tiles" aria-label={`The answer is ${word}`}>
+      {letters.map((ch, i) => (
+        <span class="tile" style={`--i: ${i}`}>{ch}</span>
+      ))}
+    </div>
+
+    <h3>Why the Answer Is “{word.toUpperCase()}”</h3>
+    <p class="prose">{why}</p>
+
+    <h3>Today's Difficulty: {difficulty}/5</h3>
+    <div class="diff-row" role="img" aria-label={`Difficulty ${difficulty} out of 5`}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <span class={`diff-seg ${i <= difficulty ? 'on' : ''}`} style={`--seg: ${i}`}></span>
+      ))}
+    </div>
+    <div class="vote-row">
+      <span class="vote-label">How hard was it for you?</span>
+      <div class="vote-btns" role="group" aria-label="Rate difficulty">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <button class="vote-btn mono" type="button" data-vote={i}>{i}</button>
+        ))}
+      </div>
+      <span class="vote-thanks" aria-live="polite"></span>
+    </div>
+
+    <h3 id="closest-words">Top 10 Closest Words</h3>
+    <p>These are the ten words the AI ranked nearest to the answer — useful for understanding how the semantic space was laid out today.</p>
+    <div class="card closest-card">
+      {closest.map((w, i) => (
+        <div class="rank-row">
+          <span class="rank-num">#{i + 1}</span>
+          <span class="rank-word">{w}</span>
+          <span class="rank-track"><span class="rank-fill" style={`--fill: ${(1 - i * 0.09).toFixed(2)}`}></span></span>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.answer-widget').forEach((widget) => {
+    const game = widget.dataset.game;
+    const btnBox = widget.querySelector<HTMLElement>('.spoiler-box')!;
+    const btn = widget.querySelector<HTMLButtonElement>('.reveal-btn')!;
+    const content = widget.querySelector<HTMLElement>('.answer-content')!;
+    const key = `revealed-${game}`;
+
+    const reveal = (instant = false) => {
+      btnBox.hidden = true;
+      content.hidden = false;
+      if (instant) content.classList.add('instant');
+      localStorage.setItem(key, '1');
+    };
+
+    if (localStorage.getItem(key)) reveal(true);
+    btn.addEventListener('click', () => reveal());
+
+    // difficulty vote (stored locally)
+    const voteKey = `vote-${game}`;
+    const thanks = widget.querySelector<HTMLElement>('.vote-thanks')!;
+    const votes = widget.querySelectorAll<HTMLButtonElement>('.vote-btn');
+    const saved = localStorage.getItem(voteKey);
+    const mark = (v: string) => {
+      votes.forEach((b) => b.classList.toggle('picked', b.dataset.vote === v));
+      thanks.textContent = `Thanks — you rated it ${v}/5.`;
+    };
+    if (saved) mark(saved);
+    votes.forEach((b) =>
+      b.addEventListener('click', () => {
+        localStorage.setItem(voteKey, b.dataset.vote!);
+        mark(b.dataset.vote!);
+      })
+    );
+  });
+</script>
+
+<style>
+  .spoiler-warn { margin: 0 0 0.9rem; }
+  .answer-tiles { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1.4rem 0 0.6rem; perspective: 600px; }
+  .tile {
+    display: flex; align-items: center; justify-content: center;
+    width: clamp(44px, 9vw, 60px); height: clamp(52px, 10.5vw, 70px);
+    background: var(--accent); color: var(--accent-ink);
+    font-family: var(--font-display); font-weight: 800; font-size: clamp(1.5rem, 4vw, 2.1rem);
+    border-radius: 10px; box-shadow: 0 4px 14px rgba(46, 158, 91, 0.35);
+    animation: flip-in 0.55s cubic-bezier(0.34, 1.3, 0.5, 1) both;
+    animation-delay: calc(var(--i) * 0.12s);
+  }
+  @keyframes flip-in {
+    from { transform: rotateX(-90deg); opacity: 0; }
+    to { transform: rotateX(0); opacity: 1; }
+  }
+  .answer-content.instant .tile { animation-duration: 0.01ms; animation-delay: 0s; }
+
+  .diff-row { display: flex; gap: 6px; margin: 0.3rem 0 1rem; }
+  .diff-seg { width: 42px; height: 10px; border-radius: 999px; background: var(--bg-sunken); }
+  .diff-seg.on:nth-child(1) { background: #2e9e5b; }
+  .diff-seg.on:nth-child(2) { background: #8fae4a; }
+  .diff-seg.on:nth-child(3) { background: #e8a33d; }
+  .diff-seg.on:nth-child(4) { background: #e07a45; }
+  .diff-seg.on:nth-child(5) { background: #d9534f; }
+
+  .vote-row { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+  .vote-label { font-size: 0.92rem; color: var(--ink-soft); }
+  .vote-btns { display: flex; gap: 5px; }
+  .vote-btn {
+    width: 36px; height: 36px; border-radius: 9px; cursor: pointer;
+    background: var(--bg-raised); border: 1px solid var(--line); color: var(--ink-soft);
+    font-weight: 700;
+  }
+  .vote-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .vote-btn.picked { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .vote-thanks { font-size: 0.88rem; color: var(--accent); font-weight: 600; }
+
+  .closest-card { padding: 0.5rem 0.9rem; max-width: 560px; }
+</style>

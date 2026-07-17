@@ -1,0 +1,58 @@
+---
+export interface Props {
+  nextN: number;
+}
+const { nextN } = Astro.props;
+---
+
+<div class="countdown card" data-next={nextN}>
+  <p class="cd-title">Contexto <span class="mono">#{nextN}</span> unlocks in</p>
+  <div class="cd-grid" role="timer" aria-live="off">
+    <div class="cd-cell"><span class="cd-num mono" data-u="h">--</span><span class="cd-lab">hours</span></div>
+    <div class="cd-cell"><span class="cd-num mono" data-u="m">--</span><span class="cd-lab">min</span></div>
+    <div class="cd-cell"><span class="cd-num mono" data-u="s">--</span><span class="cd-lab">sec</span></div>
+  </div>
+  <p class="cd-note">New hints drop here within minutes of midnight — your local time.</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.countdown').forEach((el) => {
+    const h = el.querySelector<HTMLElement>('[data-u="h"]')!;
+    const m = el.querySelector<HTMLElement>('[data-u="m"]')!;
+    const s = el.querySelector<HTMLElement>('[data-u="s"]')!;
+    const pad = (x: number) => String(x).padStart(2, '0');
+    const tick = () => {
+      const now = new Date();
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      let diff = Math.max(0, Math.floor((midnight.getTime() - now.getTime()) / 1000));
+      h.textContent = pad(Math.floor(diff / 3600));
+      m.textContent = pad(Math.floor((diff % 3600) / 60));
+      s.textContent = pad(diff % 60);
+    };
+    tick();
+    setInterval(tick, 1000);
+  });
+</script>
+
+<style>
+  .countdown { padding: 1.3rem 1.5rem; text-align: center; }
+  .cd-title { margin: 0 0 0.8rem; font-family: var(--font-display); font-weight: 700; }
+  .cd-grid { display: flex; gap: 0.7rem; justify-content: center; }
+  .cd-cell {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 76px; padding: 0.7rem 0.6rem 0.55rem;
+    border-radius: var(--radius); background: var(--bg-sunken);
+    overflow: hidden;
+  }
+  .cd-cell::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+    background: var(--heat); background-size: 200% 100%;
+    animation: heat-flow 6s linear infinite;
+  }
+  @keyframes heat-flow { to { background-position: 200% 0; } }
+  .cd-num { font-size: 1.7rem; font-weight: 700; line-height: 1; }
+  .cd-lab { font-size: 0.72rem; color: var(--ink-faint); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.3rem; }
+  .cd-note { margin: 0.9rem 0 0; font-size: 0.88rem; color: var(--ink-soft); }
+</style>

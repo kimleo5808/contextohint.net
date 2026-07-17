@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import answers from '../../data/answers.json';
+
+const all = Object.entries(answers as Record<string, { word: string; date: string }>)
+  .map(([n, v]) => ({ n: Number(n), ...v }))
+  .sort((a, b) => b.n - a.n);
+
+const total = all.length;
+const latest = all[0];
+
+// group by YYYY-MM
+const months = new Map<string, typeof all>();
+for (const g of all) {
+  const key = g.date.slice(0, 7);
+  if (!months.has(key)) months.set(key, []);
+  months.get(key)!.push(g);
+}
+const monthName = (key: string) =>
+  new Date(key + '-01T00:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://contextohint.net/' },
+      { '@type': 'ListItem', position: 2, name: 'Answer Archive', item: 'https://contextohint.net/archive/' },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={`Contexto Answer Archive — All ${total} Puzzles (#0–#${latest.n})`}
+  description={`Every Contexto answer ever, from puzzle #0 (September 2022) to today's #${latest.n}. Searchable, spoiler-safe, with a dedicated page for each puzzle.`}
+  schema={schema}
+>
+  <div class="container">
+    <section class="section">
+      <h1>Contexto Answer Archive</h1>
+      <p class="prose">
+        Every Contexto solution ever published — {total} puzzles, from
+        <a href="/game/0/">#0 on September 18, 2022</a> to
+        <a href={`/game/${latest.n}/`}>today's #{latest.n}</a>. Answers are blurred until
+        you hover or tap them, so you can browse without spoiling a puzzle you still plan
+        to play from the game's own archive.
+      </p>
+
+      <div class="search-row">
+        <input
+          id="archive-search"
+          class="mono"
+          type="search"
+          placeholder="Search by puzzle number, date, or word…"
+          aria-label="Search the archive"
+        />
+        <span id="search-count" class="mono search-count"></span>
+      </div>
+
+      <div id="archive-months">
+        {[...months.entries()].map(([key, games], idx) => (
+          <details class="month-block" open={idx === 0}>
+            <summary><h2>{monthName(key)}</h2><span class="mono month-count">{games.length} puzzles</span></summary>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Date</th><th>Answer</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {games.map((g) => (
+                    <tr class="blur-card arc-row" data-search={`${g.n} ${g.date} ${g.word}`}>
+                      <td class="mono">#{g.n}</td>
+                      <td><time datetime={g.date}>{g.date}</time></td>
+                      <td><span class="blur-word arc-word">{g.word.toUpperCase()}</span></td>
+                      <td><a href={`/game/${g.n}/`}>Details →</a></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const input = document.getElementById('archive-search') as HTMLInputElement;
+    const count = document.getElementById('search-count')!;
+    const blocks = [...document.querySelectorAll<HTMLDetailsElement>('.month-block')];
+    const rows = [...document.querySelectorAll<HTMLElement>('.arc-row')];
+
+    input?.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      if (!q) {
+        rows.forEach((r) => (r.hidden = false));
+        blocks.forEach((b, i) => { b.hidden = false; b.open = i === 0; });
+        count.textContent = '';
+        return;
+      }
+      let visible = 0;
+      rows.forEach((r) => {
+        const hit = r.dataset.search!.toLowerCase().includes(q);
+        r.hidden = !hit;
+        if (hit) visible++;
+      });
+      blocks.forEach((b) => {
+        const any = [...b.querySelectorAll<HTMLElement>('.arc-row')].some((r) => !r.hidden);
+        b.hidden = !any;
+        b.open = any;
+      });
+      count.textContent = `${visible} match${visible === 1 ? '' : 'es'}`;
+    });
+  </script>
+
+  <style>
+    .search-row { display: flex; align-items: center; gap: 1rem; margin: 1.6rem 0; }
+    #archive-search {
+      flex: 1; max-width: 420px;
+      padding: 0.7em 1.1em; font-size: 0.95rem;
+      border-radius: 999px; border: 2px solid var(--line);
+      background: var(--bg-raised); color: var(--ink);
+    }
+    #archive-search:focus { border-color: var(--accent); outline: none; }
+    .search-count { color: var(--ink-faint); font-size: 0.85rem; }
+
+    .month-block { margin-bottom: 0.7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised); overflow: hidden; }
+    .month-block summary {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.8rem 1.2rem; cursor: pointer; list-style: none; min-height: 48px;
+    }
+    .month-block summary::-webkit-details-marker { display: none; }
+    .month-block summary h2 { margin: 0; font-size: 1.15rem; }
+    .month-block[open] summary { border-bottom: 1px solid var(--line); }
+    .month-block[open] summary h2 { color: var(--accent); }
+    .month-count { font-size: 0.78rem; color: var(--ink-faint); }
+    .table-wrap { overflow-x: auto; padding: 0 0.6rem 0.6rem; }
+    .arc-word { font-weight: 700; font-family: var(--font-display); }
+  </style>
+</BaseLayout>

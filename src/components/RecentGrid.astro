@@ -1,0 +1,52 @@
+---
+import answers from '../data/answers.json';
+
+export interface Props {
+  count?: number;
+  exclude?: number;
+}
+const { count = 8, exclude } = Astro.props;
+
+const list = Object.entries(answers as Record<string, { word: string; date: string }>)
+  .map(([n, v]) => ({ n: Number(n), ...v }))
+  .filter((g) => g.n !== exclude)
+  .sort((a, b) => b.n - a.n)
+  .slice(0, count);
+
+const latest = list[0]?.n;
+---
+
+<div class="recent-grid">
+  {list.map((g) => (
+    <a class="card card-hover blur-card recent-card" href={`/game/${g.n}/`}>
+      {g.n === latest && <span class="latest-tag">Latest</span>}
+      <span class="rc-num mono">#{g.n}</span>
+      <time class="rc-date" datetime={g.date}>{g.date}</time>
+      <span class="rc-word blur-word">{g.word.toUpperCase()}</span>
+      <span class="rc-cta">View hints →</span>
+    </a>
+  ))}
+</div>
+
+<style>
+  .recent-grid {
+    display: grid; gap: 0.9rem;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+  .recent-card {
+    position: relative;
+    display: flex; flex-direction: column; gap: 0.25rem;
+    padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink);
+  }
+  .latest-tag {
+    position: absolute; top: 0.8rem; right: 0.9rem;
+    font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    background: var(--accent); color: var(--accent-ink);
+    padding: 0.25em 0.7em; border-radius: 999px;
+  }
+  .rc-num { font-size: 0.82rem; font-weight: 700; color: var(--ink-faint); }
+  .rc-date { font-size: 0.8rem; color: var(--ink-faint); }
+  .rc-word { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; margin: 0.3rem 0; letter-spacing: 0.02em; }
+  .rc-cta { font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+</style>

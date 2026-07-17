@@ -1,0 +1,52 @@
+---
+export interface Props {
+  n: number;
+}
+const { n } = Astro.props;
+---
+
+<div class="wt-card card" data-game={n}>
+  <div class="wt-copy">
+    <h3>Test any word against today's puzzle</h3>
+    <p>Type a word to see its exact Contexto rank for puzzle #{n} — without burning a guess in the game.</p>
+  </div>
+  <form class="wt-form" action="/word-tester/" method="get">
+    <input
+      class="wt-input mono"
+      type="text"
+      name="w"
+      placeholder="try “ocean”…"
+      autocomplete="off"
+      spellcheck="false"
+      maxlength="30"
+      pattern="[A-Za-z-]+"
+      aria-label="Word to test"
+      required
+    />
+    <button class="btn btn-primary" type="submit">Check Rank</button>
+  </form>
+</div>
+
+<style>
+  .wt-card {
+    display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;
+    padding: 1.6rem 1.8rem;
+    background:
+      radial-gradient(rgba(46, 158, 91, 0.08) 1.2px, transparent 1.2px) 0 0 / 22px 22px,
+      var(--bg-raised);
+  }
+  .wt-copy { flex: 1 1 300px; }
+  .wt-copy h3 { margin: 0 0 0.3em; }
+  .wt-copy p { margin: 0; color: var(--ink-soft); }
+  .wt-form { display: flex; gap: 0.6rem; flex: 1 1 320px; }
+  .wt-input {
+    flex: 1; min-width: 0;
+    padding: 0.7em 1em; font-size: 1rem;
+    border-radius: 999px; border: 2px solid var(--line);
+    background: var(--bg); color: var(--ink);
+  }
+  .wt-input:focus { border-color: var(--accent); outline: none; }
+  @media (max-width: 560px) {
+    .wt-form { flex-direction: column; }
+  }
+</style>

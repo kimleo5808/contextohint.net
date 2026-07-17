@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'How to Play Contexto',
+    step: [
+      { '@type': 'HowToStep', name: 'Open the game', text: 'Go to contexto.me — a new puzzle goes live at midnight local time.' },
+      { '@type': 'HowToStep', name: 'Guess any word', text: 'Type any English word. The AI ranks it by how close its meaning is to the secret word.' },
+      { '@type': 'HowToStep', name: 'Follow the ranks', text: 'Lower rank = closer meaning. Use each result to steer your next guess toward warmer territory.' },
+      { '@type': 'HowToStep', name: 'Find the word', text: 'Keep narrowing the semantic neighborhood until you hit rank zero — the answer.' },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="How to Play Contexto — Complete Beginner's Guide"
+  description="Learn how to play Contexto: how the AI ranking works, what the green, yellow, and red bars mean, and how to go from 300 guesses to 30."
+  schema={schema}
+>
+  <div class="container">
+    <section class="section prose-page">
+      <h1>How to Play Contexto</h1>
+      <p>
+        Contexto looks simple — a text box and a list of guesses — but the first time the
+        game tells you that "ocean" is rank 4,821 you realize this is not Wordle. This
+        guide covers everything a new player needs.
+      </p>
+
+      <h2>The Rules in 30 Seconds</h2>
+      <ol>
+        <li>A secret word is chosen every day. It is always a single English word, usually a common noun.</li>
+        <li>You type any word, and the game ranks it: <strong>rank #1 is the closest word in the dictionary</strong> to the secret word, higher numbers are further away.</li>
+        <li>There is no guess limit and no time limit. You win when you type the secret word itself.</li>
+      </ol>
+
+      <h2>What the Ranking Actually Measures</h2>
+      <p>
+        The game uses a word-embedding model — a map of English where words that appear in
+        similar contexts sit close together. "Coffee" is near "tea" and "cup", far from
+        "algebra". Your rank is your word's position in the full closeness list for today's
+        secret word.
+      </p>
+      <blockquote class="quote-def">
+        You are not guessing spellings or letters — you are navigating a map of meaning,
+        and every guess is a compass reading.
+      </blockquote>
+
+      <h2>Reading the Bars</h2>
+      <ul>
+        <li><strong style="color:#2e9e5b">Green</strong> — roughly the top 300 ranks. You are in the right neighborhood; stay and dig.</li>
+        <li><strong style="color:#e8a33d">Yellow</strong> — the middle distance. The general theme may be right but the specific area is not.</li>
+        <li><strong style="color:#d9534f">Red</strong> — far away. Change direction entirely rather than trying variations.</li>
+      </ul>
+
+      <h2>Your First Game, Step by Step</h2>
+      <h3>Step 1 — Open wide</h3>
+      <p>
+        Start with three or four broad nouns from different domains: <span class="mono">person</span>,
+        <span class="mono">food</span>, <span class="mono">machine</span>, <span class="mono">nature</span>.
+        Whichever scores best tells you which quarter of the map to explore.
+      </p>
+      <h3>Step 2 — Follow the gradient</h3>
+      <p>
+        Take your best word and try its neighbors. If <span class="mono">machine</span> leads,
+        try <span class="mono">computer</span>, <span class="mono">engine</span>,
+        <span class="mono">tool</span>. Watch which one improves the rank and push in that direction.
+      </p>
+      <h3>Step 3 — Close the circle</h3>
+      <p>
+        Once you crack the top 100, think of the specific everyday things in that area.
+        Under rank 10? The answer is usually a direct neighbor — a synonym, a part, or the
+        whole of your current best word.
+      </p>
+
+      <h2>When You Get Stuck</h2>
+      <p>
+        Everyone hits a wall some days — that is what this site is for. Our
+        <a href="/">daily Contexto hints</a> open one level at a time so you can get
+        un-stuck without spoiling the win, and the <a href="/word-tester/">Word Tester</a>
+        lets you check a hunch without spending a guess. For finished puzzles, the
+        <a href="/archive/">answer archive</a> has every solution since #0.
+      </p>
+      <p>
+        Ready to go deeper? Our <a href="/tips-and-strategies/">tips and strategies guide</a>
+        covers starting-word theory, gradient reading, and the endgame.
+      </p>
+    </section>
+  </div>
+
+  <style>
+    .prose-page { max-width: 72ch; }
+    .prose-page li { margin-bottom: 0.5em; }
+  </style>
+</BaseLayout>

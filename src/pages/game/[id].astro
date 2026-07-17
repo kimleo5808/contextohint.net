@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import answers from '../../data/answers.json';
+
+export async function getStaticPaths() {
+  return Object.entries(answers as Record<string, { word: string; date: string }>).map(
+    ([id, data]) => ({ params: { id }, props: { data } })
+  );
+}
+
+const { id } = Astro.params;
+const { data } = Astro.props as { data: { word: string; date: string } };
+const n = Number(id);
+const { word, date } = data;
+
+const prettyDate = new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', {
+  month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+});
+const upper = word.toUpperCase();
+const all = answers as Record<string, { word: string; date: string }>;
+const prev = all[String(n - 1)];
+const next = all[String(n + 1)];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `Contexto #${n} Answer & Hints (${prettyDate})`,
+    datePublished: `${date}T00:05:00Z`,
+    author: { '@type': 'Organization', name: 'ContextoHint', url: 'https://contextohint.net/about/' },
+    mainEntityOfPage: `https://contextohint.net/game/${n}/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://contextohint.net/' },
+      { '@type': 'ListItem', position: 2, name: 'Archive', item: 'https://contextohint.net/archive/' },
+      { '@type': 'ListItem', position: 3, name: `Contexto #${n}`, item: `https://contextohint.net/game/${n}/` },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={`Contexto #${n} Answer & Hints (${prettyDate})`}
+  description={`The Contexto answer for puzzle #${n} on ${prettyDate}, with spoiler-safe hints: word length, first letter, and the full solution behind a reveal.`}
+  ogType="article"
+  schema={schema}
+>
+  <div class="container">
+    <section class="section">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="/archive/">Archive</a> / <span>#{n}</span>
+      </nav>
+
+      <span class="badge">PUZZLE #{n} · {date}</span>
+      <h1>Contexto #{n} Answer &amp; Hints ({prettyDate})</h1>
+      <p class="prose">
+        This page covers Contexto puzzle #{n}, which ran on {prettyDate}. If you are
+        replaying it from the game's archive mode, use the graded hints below before
+        revealing the solution — the answer stays hidden until you click.
+      </p>
+
+      <h2>Hints for Contexto #{n}</h2>
+      <div class="mini-hints">
+        <details class="card mini-hint">
+          <summary><h3>Hint 1 — Word Length</h3></summary>
+          <p>The answer is a single word of <strong>{word.length} letters</strong>.</p>
+        </details>
+        <details class="card mini-hint">
+          <summary><h3>Hint 2 — First Letter</h3></summary>
+          <p>It starts with the letter <strong class="mono">“{upper[0]}”</strong>.</p>
+        </details>
+        <details class="card mini-hint">
+          <summary><h3>Hint 3 — First and Last</h3></summary>
+          <p>It begins with <strong class="mono">“{upper.slice(0, 2)}”</strong> and ends with <strong class="mono">“{upper.slice(-1)}”</strong>.</p>
+        </details>
+      </div>
+
+      <h2 id="answer">The Answer</h2>
+      <div class="spoiler-box answer-box">
+        <p class="mono reveal-hint-label">Click to reveal the answer for #{n}</p>
+        <button class="blur-card word-reveal" type="button" aria-label="Reveal answer">
+          <span class="blur-word big-word">{upper}</span>
+        </button>
+      </div>
+
+      <p class="prose">
+        Want the full experience for today's puzzle — five graded hints, the top 10 closest
+        words, and a difficulty rating? Head to the
+        <a href="/">Contexto hint page for today's answer</a>, or check how close any word
+        was with the <a href="/word-tester/">Word Tester</a>.
+      </p>
+
+      <nav class="pager">
+        {prev ? (
+          <a class="btn btn-ghost" href={`/game/${n - 1}/`}>← #{n - 1} · {prev.date}</a>
+        ) : <span />}
+        {next ? (
+          <a class="btn btn-ghost" href={`/game/${n + 1}/`}>#{n + 1} · {next.date} →</a>
+        ) : (
+          <a class="btn btn-primary" href="/">Today's Puzzle →</a>
+        )}
+      </nav>
+    </section>
+  </div>
+
+  <script>
+    document.querySelectorAll('.word-reveal').forEach((btn) => {
+      btn.addEventListener('click', () => btn.classList.add('revealed'));
+    });
+  </script>
+
+  <style>
+    .crumbs { font-size: 0.78rem; color: var(--ink-faint); margin-bottom: 1.2rem; }
+    .crumbs a { color: var(--ink-faint); }
+    .crumbs a:hover { color: var(--accent); }
+
+    .mini-hints { display: flex; flex-direction: column; gap: 0.6rem; max-width: 560px; }
+    .mini-hint summary { display: flex; align-items: center; padding: 0.75rem 1.1rem; cursor: pointer; list-style: none; min-height: 48px; }
+    .mini-hint summary::-webkit-details-marker { display: none; }
+    .mini-hint summary h3 { margin: 0; font-size: 1rem; }
+    .mini-hint[open] summary h3 { color: var(--accent); }
+    .mini-hint p { padding: 0 1.1rem 0.9rem; margin: 0; color: var(--ink-soft); }
+
+    .answer-box { max-width: 560px; text-align: center; }
+    .reveal-hint-label { font-size: 0.78rem; color: var(--ink-faint); margin: 0 0 0.5rem; }
+    .word-reveal { background: none; border: none; cursor: pointer; padding: 0.4rem; }
+    .big-word {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(2rem, 7vw, 3.2rem); letter-spacing: 0.04em; color: var(--accent);
+    }
+    .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.4rem; flex-wrap: wrap; }
+  </style>
+</BaseLayout>
