@@ -127,8 +127,19 @@ const latestGames = Object.keys(answersMap)
           </ul>
         </div>
       </div>
+      <div class="footer-heat" aria-hidden="true"></div>
       <div class="container footer-bottom">
-        <span class="mono">© {new Date().getFullYear()} contextohint.net</span>
+        <span class="fb-copy">© {new Date().getFullYear()} <strong>ContextoHint</strong> · All rights reserved.</span>
+        <nav class="fb-links" aria-label="Legal">
+          <a href="/about/">About</a>
+          <span class="fb-dot" aria-hidden="true">·</span>
+          <a href="/contact/">Contact</a>
+          <span class="fb-dot" aria-hidden="true">·</span>
+          <a href="/privacy/">Privacy</a>
+          <span class="fb-dot" aria-hidden="true">·</span>
+          <a href="/terms/">Terms</a>
+        </nav>
+        <span class="fb-tag">Made with 🟩🟨🟥 for word-game fans. Not affiliated with the official game.</span>
       </div>
     </footer>
 
@@ -214,7 +225,25 @@ const latestGames = Object.keys(answersMap)
       .footer-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45em; }
       .footer-list a { color: var(--ink-soft); text-decoration: none; font-size: 0.9rem; }
       .footer-list a:hover { color: var(--accent); text-decoration: underline; }
-      .footer-bottom { padding: 1rem 1.1rem 1.6rem; color: var(--ink-faint); font-size: 0.8rem; }
+      .footer-heat {
+        height: 3px; margin: 0 auto;
+        background: linear-gradient(90deg, var(--red), var(--amber), var(--green));
+        opacity: 0.55;
+      }
+      .footer-bottom {
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        flex-wrap: wrap;
+        padding: 1.1rem 1.1rem 1.5rem; color: var(--ink-faint); font-size: 0.82rem;
+      }
+      .fb-copy strong { color: var(--ink-soft); font-weight: 600; }
+      .fb-links { display: flex; align-items: center; gap: 0.6rem; }
+      .fb-links a { color: var(--ink-faint); text-decoration: none; }
+      .fb-links a:hover { color: var(--accent); text-decoration: underline; }
+      .fb-dot { opacity: 0.5; }
+      .fb-tag { font-size: 0.76rem; }
+      @media (max-width: 720px) {
+        .footer-bottom { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+      }
 
       @media (max-width: 720px) {
         .footer-grid { grid-template-columns: 1fr; gap: 1.8rem; }
