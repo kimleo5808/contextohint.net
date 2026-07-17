@@ -9,7 +9,7 @@ const all = Object.entries(answers as Record<string, { word: string; date: strin
 const total = all.length;
 const latest = all[0];
 
-// group by YYYY-MM
+// group by YYYY-MM (newest first, cards within month newest first)
 const months = new Map<string, typeof all>();
 for (const g of all) {
   const key = g.date.slice(0, 7);
@@ -58,66 +58,112 @@ const schema = [
       </div>
 
       <div id="archive-months">
-        {[...months.entries()].map(([key, games], idx) => (
-          <details class="month-block" open={idx === 0}>
-            <summary><h2>{monthName(key)}</h2><span class="mono month-count">{games.length} puzzles</span></summary>
-            <div class="arc-grid">
-              {games.map((g) => (
-                <a
-                  class="card card-hover arc-card"
-                  href={`/game/${g.n}/`}
-                  data-search={`${g.n} ${g.date} ${g.word}`}
-                >
-                  <span class="arc-head">
-                    <span class="arc-badge mono">{g.n}</span>
-                    <span class="arc-title">Contexto #{g.n}</span>
-                    {g.n === latest.n && <span class="latest-tag">Latest</span>}
-                  </span>
-                  <span class="arc-word">{g.word.toUpperCase()}</span>
-                  <span class="arc-foot">
-                    <time class="arc-date mono" datetime={g.date}>{g.date}</time>
-                    <span class="arc-cta">View Answer →</span>
-                  </span>
-                </a>
-              ))}
-            </div>
-          </details>
-        ))}
+        {[...months.entries()].map(([key, games]) => {
+          const hi = games[0].n;
+          const lo = games[games.length - 1].n;
+          return (
+            <section class="month-section">
+              <h2 class="month-title">
+                Contexto #{lo}–#{hi} Answers <span class="month-title-date">({monthName(key)})</span>
+              </h2>
+              <div class="month-clip" data-collapsed="true">
+                <div class="arc-grid">
+                  {games.map((g) => (
+                    <a
+                      class="card card-hover arc-card"
+                      href={`/game/${g.n}/`}
+                      data-search={`${g.n} ${g.date} ${g.word}`}
+                    >
+                      <span class="arc-head">
+                        <span class="arc-badge mono">{g.n}</span>
+                        <span class="arc-title">Contexto #{g.n}</span>
+                        {g.n === latest.n && <span class="latest-tag">Latest</span>}
+                      </span>
+                      <span class="arc-word">{g.word.toUpperCase()}</span>
+                      <span class="arc-foot">
+                        <time class="arc-date mono" datetime={g.date}>{g.date}</time>
+                        <span class="arc-cta">View Answer →</span>
+                      </span>
+                    </a>
+                  ))}
+                </div>
+                <div class="month-fade" aria-hidden="true"></div>
+              </div>
+              <div class="month-more">
+                <button class="btn btn-ghost show-more" type="button" aria-expanded="false">
+                  Show More
+                  <svg class="chev" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+              </div>
+            </section>
+          );
+        })}
       </div>
     </section>
   </div>
 
   <script>
+    // Show More / Show Less per month
+    document.querySelectorAll<HTMLElement>('.month-section').forEach((section) => {
+      const clip = section.querySelector<HTMLElement>('.month-clip')!;
+      const btn = section.querySelector<HTMLButtonElement>('.show-more')!;
+      const moreWrap = section.querySelector<HTMLElement>('.month-more')!;
+
+      // hide the button when the month fits without clipping
+      requestAnimationFrame(() => {
+        if (clip.scrollHeight <= clip.clientHeight + 8) {
+          moreWrap.hidden = true;
+          clip.dataset.collapsed = 'false';
+        }
+      });
+
+      btn.addEventListener('click', () => {
+        const collapsed = clip.dataset.collapsed === 'true';
+        clip.dataset.collapsed = collapsed ? 'false' : 'true';
+        btn.setAttribute('aria-expanded', String(collapsed));
+        btn.firstChild!.textContent = collapsed ? 'Show Less ' : 'Show More ';
+        if (!collapsed) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // search: filter cards, expand everything while a query is active
     const input = document.getElementById('archive-search') as HTMLInputElement;
     const count = document.getElementById('search-count')!;
-    const blocks = [...document.querySelectorAll<HTMLDetailsElement>('.month-block')];
+    const sections = [...document.querySelectorAll<HTMLElement>('.month-section')];
     const cards = [...document.querySelectorAll<HTMLElement>('.arc-card')];
 
     input?.addEventListener('input', () => {
       const q = input.value.trim().toLowerCase();
-      if (!q) {
-        cards.forEach((c) => (c.hidden = false));
-        blocks.forEach((b, i) => { b.hidden = false; b.open = i === 0; });
-        count.textContent = '';
-        return;
-      }
-      let visible = 0;
+      const searching = q.length > 0;
+
       cards.forEach((c) => {
-        const hit = c.dataset.search!.toLowerCase().includes(q);
-        c.hidden = !hit;
-        if (hit) visible++;
+        c.hidden = searching && !c.dataset.search!.toLowerCase().includes(q);
       });
-      blocks.forEach((b) => {
-        const any = [...b.querySelectorAll<HTMLElement>('.arc-card')].some((c) => !c.hidden);
-        b.hidden = !any;
-        b.open = any;
+
+      let visible = 0;
+      sections.forEach((s) => {
+        const clip = s.querySelector<HTMLElement>('.month-clip')!;
+        const moreWrap = s.querySelector<HTMLElement>('.month-more')!;
+        const any = [...s.querySelectorAll<HTMLElement>('.arc-card')].filter((c) => !c.hidden).length;
+        visible += any;
+        s.hidden = searching && any === 0;
+        if (searching) {
+          clip.dataset.collapsed = 'false';
+          moreWrap.hidden = true;
+        } else {
+          clip.dataset.collapsed = 'true';
+          moreWrap.hidden = clip.scrollHeight <= 420 + 8;
+          const btn = s.querySelector<HTMLButtonElement>('.show-more')!;
+          btn.firstChild!.textContent = 'Show More ';
+          btn.setAttribute('aria-expanded', 'false');
+        }
       });
-      count.textContent = `${visible} match${visible === 1 ? '' : 'es'}`;
+      count.textContent = searching ? `${visible} match${visible === 1 ? '' : 'es'}` : '';
     });
   </script>
 
   <style>
-    .search-row { display: flex; align-items: center; gap: 1rem; margin: 1.6rem 0; }
+    .search-row { display: flex; align-items: center; gap: 1rem; margin: 1.6rem 0 0.5rem; }
     #archive-search {
       flex: 1; max-width: 420px;
       padding: 0.7em 1.1em; font-size: 0.95rem;
@@ -127,35 +173,44 @@ const schema = [
     #archive-search:focus { border-color: var(--accent); outline: none; }
     .search-count { color: var(--ink-faint); font-size: 0.85rem; }
 
-    .month-block { margin-bottom: 0.9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised); }
-    .month-block summary {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0.8rem 1.2rem; cursor: pointer; list-style: none; min-height: 48px;
+    .month-section { margin-top: 2.6rem; }
+    .month-title {
+      text-align: center; margin: 0 0 1.4rem; font-size: clamp(1.3rem, 2.6vw, 1.6rem);
     }
-    .month-block summary::-webkit-details-marker { display: none; }
-    .month-block summary h2 { margin: 0; font-size: 1.15rem; }
-    .month-block[open] summary { border-bottom: 1px solid var(--line); }
-    .month-block[open] summary h2 { color: var(--accent); }
-    .month-count { font-size: 0.78rem; color: var(--ink-faint); }
+    .month-title-date { color: var(--ink-faint); font-weight: 500; }
+
+    .month-clip { position: relative; overflow: hidden; }
+    .month-clip[data-collapsed='true'] { max-height: 420px; }
+    .month-fade {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 150px;
+      background: linear-gradient(to bottom, transparent, var(--bg));
+      pointer-events: none;
+      opacity: 1; transition: opacity 0.3s;
+    }
+    .month-clip[data-collapsed='false'] { max-height: none; }
+    .month-clip[data-collapsed='false'] .month-fade { opacity: 0; }
 
     .arc-grid {
       display: grid; gap: 0.9rem;
-      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-      padding: 1rem 1.2rem 1.2rem;
+      grid-template-columns: repeat(4, 1fr);
     }
+    @media (max-width: 1000px) { .arc-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 760px) { .arc-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .arc-grid { grid-template-columns: 1fr; } }
+
     .arc-card {
       display: flex; flex-direction: column; gap: 0.6rem;
       padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink);
-      background: var(--bg);
     }
-    .arc-head { display: flex; align-items: center; gap: 0.55rem; }
+    .arc-head { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
     .arc-badge {
       display: inline-flex; align-items: center; justify-content: center;
       min-width: 34px; height: 26px; padding: 0 0.4em;
       background: var(--accent); color: var(--accent-ink);
       border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+      flex-shrink: 0;
     }
-    .arc-title { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; }
+    .arc-title { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
     .latest-tag {
       margin-left: auto;
       font-family: var(--font-mono); font-size: 0.6rem; font-weight: 700;
@@ -164,9 +219,14 @@ const schema = [
       color: var(--accent); border: 1px solid var(--accent);
       padding: 0.2em 0.6em; border-radius: 999px;
     }
-    .arc-word { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; letter-spacing: 0.02em; }
+    .arc-word { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; letter-spacing: 0.02em; }
     .arc-foot { display: flex; align-items: center; justify-content: space-between; }
     .arc-date { font-size: 0.75rem; color: var(--ink-faint); }
     .arc-cta { font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+
+    .month-more { display: flex; justify-content: center; margin-top: 1.1rem; }
+    .show-more { padding: 0.55em 1.5em; font-size: 0.92rem; }
+    .show-more .chev { transition: transform 0.25s; }
+    .show-more[aria-expanded='true'] .chev { transform: rotate(180deg); }
   </style>
 </BaseLayout>
