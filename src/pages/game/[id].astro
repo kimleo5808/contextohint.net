@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import answers from '../../data/answers.json';
+import closestData from '../../data/closest.json';
 
 export async function getStaticPaths() {
   return Object.entries(answers as Record<string, { word: string; date: string }>).map(
@@ -16,19 +17,106 @@ const { word, date } = data;
 const prettyDate = new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', {
   month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
 });
+const weekday = new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', {
+  weekday: 'long', timeZone: 'UTC',
+});
 const upper = word.toUpperCase();
 const all = answers as Record<string, { word: string; date: string }>;
 const prev = all[String(n - 1)];
 const next = all[String(n + 1)];
+const closest: string[] = (closestData as Record<string, string[]>)[String(n)] ?? [];
+const hasClues = closest.length >= 3;
+
+/* ---------- generated editorial content (varied per puzzle) ---------- */
+const pick = <T,>(pool: T[], salt = 0) => pool[(n + salt) % pool.length];
+const vowels = (word.match(/[aeiou]/g) || []).length;
+const consonants = word.length - vowels;
+const q = (w: string) => `“${w}”`;
+const list3 = hasClues ? `${q(closest[0])}, ${q(closest[1])} and ${q(closest[2])}` : '';
+
+const teaser = hasClues
+  ? pick([
+      `What single word sits at the center of ${list3}? That was the challenge on ${weekday}, ${prettyDate}. Warm up with the clues below, then reveal the answer when you're ready — the full analysis is right underneath.`,
+      `On ${weekday}, ${prettyDate}, players had to find the one word the AI placed closest to ${list3}. Try the clue words first — you might crack it before the reveal.`,
+      `${q(closest[0].charAt(0).toUpperCase() + closest[0].slice(1))}. ${q(closest[1])}. ${q(closest[2])}. One hidden word tied them all together on ${prettyDate}. See if the clues get you there before you hit the reveal button.`,
+    ])
+  : `Contexto puzzle #${n} ran on ${weekday}, ${prettyDate}. Warm up with the graded hints below, then reveal the answer when you're ready.`;
+
+const storyOpen = hasClues
+  ? pick([
+      `Every Contexto puzzle is really a geography problem: somewhere in a giant map of English, one word is home, and every guess tells you how far away you are. On ${weekday}'s board, the fastest route ran straight through ${q(closest[0])}.`,
+      `Some puzzles reward wild leaps; #${n} rewarded patience. The rank list for this one formed a tight, well-defined neighborhood — once a guess landed anywhere near ${q(closest[1])} or ${q(closest[0])}, the numbers dropped fast.`,
+      `There are Contexto days where the semantic map feels foggy, and days where it snaps into focus with one lucky guess. Puzzle #${n} was the second kind — if you found the ${q(closest[2])} territory, the endgame almost played itself.`,
+      `The danger with a word like ${q(word)} is its neighbors: it lives in a dense part of the map, surrounded by close relatives. That density cut both ways in #${n} — easy to get close, surprisingly easy to circle without landing.`,
+    ])
+  : `Puzzle #${n} asked players to triangulate their way to a single hidden word, one semantic rank at a time.`;
+
+const storyMiddle = hasClues
+  ? pick([
+      `The AI's own similarity list tells the story. The single closest word was ${q(closest[0])} — one step from the answer. Right behind it came ${q(closest[1])} and ${q(closest[2])}${closest[4] ? `, with ${q(closest[3])} and ${q(closest[4])} rounding out the top five` : ''}. Read those five in a row and you can feel the shape of the target: they all orbit the same everyday concept, and the answer is the word that names it.`,
+      `Look at what the model ranked closest: ${q(closest[0])} at #1, then ${q(closest[1])}, ${q(closest[2])}${closest[4] ? `, ${q(closest[3])} and ${q(closest[4])}` : ''}. Individually, each one could belong to several topics. Together, they only make sense around one center of gravity — and that center was ${q(word)}.`,
+      `A useful habit for archive replays: study the top of the rank list. Here it went ${q(closest[0])} → ${q(closest[1])} → ${q(closest[2])}${closest[4] ? ` → ${q(closest[3])} → ${q(closest[4])}` : ''}. The gradient between them is exactly the path a good solve follows — each word a stepping stone, each rank a little warmer, until the target is the only word left that fits all of them at once.`,
+    ], 1)
+  : `With no letter feedback to lean on, the only way in was through meaning itself — broad guesses first, then narrowing toward whichever direction the rankings rewarded.`;
+
+const whyPara = pick([
+  `So why ${q(word)}? Because word embeddings reward the term that appears in the most shared contexts. ${upper} is the word English speakers actually use alongside ${hasClues ? `${q(closest[0])} and ${q(closest[1])}` : 'its neighbors'} — in the same sentences, the same articles, the same everyday situations. Guesses that treated the theme too literally, or chased a rarer synonym, scored respectably but never reached the top.`,
+  `The reason ${q(word)} beat its synonyms to the center is frequency of company: embedding models place a word by the words it keeps. ${hasClues ? `${q(closest[0].charAt(0).toUpperCase() + closest[0].slice(1))} and ${q(closest[1])} appear next to ${q(word)} constantly in real text` : `Its neighbors appear next to it constantly in real text`}, so the model welds them together. A player who said the closest words out loud and asked "what word would I naturally put in that sentence?" usually landed the solve.`,
+  `${upper} earned the center seat because similarity here is about usage, not definition. Dictionary logic suggests near-synonyms should win, but the model ranks whichever word actually co-occurs with ${hasClues ? `${q(closest[0])}, ${q(closest[1])} and company` : 'the surrounding cluster'} in real writing. That is also why perfectly reasonable guesses one category over stalled in the mid-ranks — related field, wrong habitat.`,
+]);
+
+const fitIntro = pick([
+  `Here is how each of the AI's top-ranked words relates to the answer — worth a skim if you want to sharpen your instinct for how the model clusters meaning:`,
+  `The table below breaks down the closest words and the role each one played in the semantic neighborhood around ${q(word)}:`,
+  `Study these relationships and future puzzles get easier — this is the model's own map of the territory around ${q(word)}:`,
+], 2);
+
+const fitRoles = [
+  `The #1 word — a single step from the answer. If any of your guesses hit it, the solve was effectively over: from here, the answer is the first natural association most players try next.`,
+  `Runner-up at #2. Close enough that the green bar would have been nearly full — the right move from here is to guess words that pair with both this and the #1 word.`,
+  `Third place. Still deep inside the answer's home territory; a guess landing here confirms the theme beyond doubt and rules out every competing interpretation.`,
+  `Fourth on the list — the kind of word that often shows up mid-solve and quietly steers you into the right corner of the map before you realize it.`,
+  `Rounding out the top five. On its own it could point several directions; next to the words above it, it locks the theme in place.`,
+];
+
+const faqs = [
+  {
+    q: `What was the Contexto answer for #${n}?`,
+    a: `The answer to Contexto puzzle #${n} on ${prettyDate} was “${upper}”. ${hasClues ? `The AI ranked ${q(closest[0])} as the single closest word, followed by ${q(closest[1])} and ${q(closest[2])}.` : `You can reveal it above after trying the hints.`}`,
+  },
+  {
+    q: `Can I still play Contexto #${n}?`,
+    a: `Yes — the official game's archive mode lets you replay any past puzzle, including #${n}. If you plan to play it, use the graded hints on this page instead of the answer reveal so you don't spoil the solve.`,
+  },
+  {
+    q: `How hard was Contexto #${n}?`,
+    a: hasClues
+      ? `A ${word.length}-letter everyday noun with a tight semantic cluster around it: players who found the ${q(closest[0])}/${q(closest[1])} territory finished quickly, while guesses that stayed one category away tended to stall in the mid-ranks.`
+      : `A ${word.length}-letter word — as always in Contexto, difficulty came down to how quickly your early guesses found the right semantic neighborhood.`,
+  },
+  {
+    q: `Where can I find hints for today's Contexto?`,
+    a: `Our homepage publishes five graded, spoiler-safe hints plus the verified answer for the current puzzle within minutes of the daily reset — and the Word Tester lets you check any word's rank without spending a guess.`,
+  },
+];
 
 const schema = [
   {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: `Contexto #${n} Answer & Hints (${prettyDate})`,
+    headline: `Contexto #${n} Answer & Analysis (${prettyDate})`,
     datePublished: `${date}T00:05:00Z`,
     author: { '@type': 'Organization', name: 'ContextoHint', url: 'https://contextohint.net/about/' },
     mainEntityOfPage: `https://contextohint.net/game/${n}/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
   },
   {
     '@context': 'https://schema.org',
@@ -43,8 +131,10 @@ const schema = [
 ---
 
 <BaseLayout
-  title={`Contexto #${n} Answer & Hints (${prettyDate})`}
-  description={`The Contexto answer for puzzle #${n} on ${prettyDate}, with hints (word length, first letter) and the full solution.`}
+  title={`Contexto #${n} Answer & Analysis (${prettyDate})`}
+  description={hasClues
+    ? `What connects ${closest[0]}, ${closest[1]} and ${closest[2]}? The Contexto #${n} answer for ${prettyDate}, with clues, full analysis, and the closest words explained.`
+    : `The Contexto answer for puzzle #${n} on ${prettyDate}, with hints, full analysis, and word breakdown.`}
   ogType="article"
   schema={schema}
 >
@@ -54,15 +144,90 @@ const schema = [
         <a href="/">Home</a> / <a href="/archive/">Archive</a> / <span>#{n}</span>
       </nav>
 
-      <span class="badge">PUZZLE #{n} · {date}</span>
-      <h1>Contexto #{n} Answer &amp; Hints ({prettyDate})</h1>
-      <p class="prose">
-        This page covers Contexto puzzle #{n}, which ran on {prettyDate}. If you are
-        replaying it from the game's archive mode, warm up with the graded hints below —
-        the full solution is right underneath when you want it.
-      </p>
+      <!-- ===== HERO ===== -->
+      <header class="g-hero">
+        <span class="badge">PUZZLE #{n} · {date}</span>
+        <h1 class="g-title">Contexto #{n}</h1>
+        <p class="g-sub">Answer <span class="g-amp">&amp;</span> Analysis <span class="g-sub-date">({prettyDate})</span></p>
+        <p class="g-teaser prose">{teaser}</p>
+      </header>
 
-      <h2>Hints for Contexto #{n}</h2>
+      <!-- ===== CLUES & ANSWER CARD ===== -->
+      <div class="clue-card card">
+        <div class="clue-card-head">
+          <h2 class="clue-card-title">Contexto #{n} Clues &amp; Answer</h2>
+        </div>
+        <div class="clue-card-body">
+          {hasClues && (
+            <>
+              <p class="clue-label mono">The 5 words the AI ranked closest:</p>
+              <div class="clue-chips">
+                {closest.slice(0, 5).map((w, i) => (
+                  <span class="clue-chip">
+                    <span class="clue-rank mono">#{i + 1}</span>
+                    <span class="clue-word">{w}</span>
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
+          <p class="clue-label mono">Contexto #{n} answer:</p>
+          <div class="g-answer-wrap">
+            <button class="btn btn-primary pulse g-reveal-btn" type="button">👉 Click to reveal the answer</button>
+            <div class="g-answer" hidden>
+              <span class="big-word">{upper}</span>
+            </div>
+          </div>
+          <p class="clue-scroll mono">ⓘ Scroll down for the full analysis</p>
+        </div>
+      </div>
+
+      <!-- ===== FULL ANALYSIS ===== -->
+      <article class="g-article prose">
+        <h2>Contexto #{n} Answer &amp; Full Analysis</h2>
+        <p>{storyOpen}</p>
+        <p>{storyMiddle}</p>
+        <h3>Why {q(word.toUpperCase())} Was the Center</h3>
+        <p>{whyPara}</p>
+
+        {hasClues && (
+          <>
+            <h2>Words &amp; How They Fit</h2>
+            <p>{fitIntro}</p>
+            <div class="fit-table-wrap">
+              <table class="fit-table">
+                <thead>
+                  <tr><th>Rank</th><th>Word</th><th>How it relates to the answer</th></tr>
+                </thead>
+                <tbody>
+                  {closest.slice(0, 5).map((w, i) => (
+                    <tr>
+                      <td class="mono">#{i + 1}</td>
+                      <td class="fit-word">{w}</td>
+                      <td>{fitRoles[i]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+
+        <h2>Word Shape Breakdown</h2>
+        <p>
+          {upper} is a {word.length}-letter word — {vowels} vowel{vowels === 1 ? '' : 's'} and
+          {' '}{consonants} consonant{consonants === 1 ? '' : 's'}. It starts with
+          {' '}<strong class="mono">“{upper[0]}”</strong> and ends with
+          {' '}<strong class="mono">“{upper.slice(-1)}”</strong>. In Contexto, none of that
+          matters until the endgame: letter patterns are invisible to the ranking, but knowing
+          the length and first letter is often the final nudge when you are circling below
+          rank ten and juggling two or three candidates.
+        </p>
+
+        <h2>Hints for Contexto #{n}</h2>
+        <p>Replaying this one from the archive? Use these instead of the reveal:</p>
+      </article>
+
       <div class="mini-hints">
         <details class="card mini-hint">
           <summary><h3>Hint 1 — Word Length</h3></summary>
@@ -78,36 +243,123 @@ const schema = [
         </details>
       </div>
 
-      <h2 id="answer">The Answer</h2>
-      <div class="card answer-box">
-        <p class="mono answer-label">The Contexto #{n} answer was</p>
-        <span class="big-word">{upper}</span>
-      </div>
+      <!-- ===== FAQ ===== -->
+      <section class="g-faq">
+        <h2>Contexto #{n} FAQ</h2>
+        {faqs.map((f, i) => (
+          <details class="card mini-hint" open={i === 0}>
+            <summary><h3>{f.q}</h3></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </section>
 
-      <p class="prose">
-        Want the full experience for today's puzzle — five graded hints, the top 10 closest
-        words, and a difficulty rating? Head to the
-        <a href="/">Contexto hint page for today's answer</a>, or check how close any word
-        was with the <a href="/word-tester/">Word Tester</a>.
-      </p>
-
-      <nav class="pager">
-        {prev ? (
-          <a class="btn btn-ghost" href={`/game/${n - 1}/`}>← #{n - 1} · {prev.date}</a>
-        ) : <span />}
-        {next ? (
-          <a class="btn btn-ghost" href={`/game/${n + 1}/`}>#{n + 1} · {next.date} →</a>
-        ) : (
-          <a class="btn btn-primary" href="/">Today's Puzzle →</a>
-        )}
-      </nav>
+      <!-- ===== DISCOVER MORE ===== -->
+      <section class="discover">
+        <h2>Discover More</h2>
+        <div class="discover-grid">
+          {prev && (
+            <a class="card card-hover discover-card" href={`/game/${n - 1}/`}>
+              <span class="dc-label mono">← Previous</span>
+              <strong>Contexto #{n - 1}</strong>
+              <span class="dc-sub">{prev.date}</span>
+            </a>
+          )}
+          {next ? (
+            <a class="card card-hover discover-card" href={`/game/${n + 1}/`}>
+              <span class="dc-label mono">Next →</span>
+              <strong>Contexto #{n + 1}</strong>
+              <span class="dc-sub">{next.date}</span>
+            </a>
+          ) : (
+            <a class="card card-hover discover-card" href="/">
+              <span class="dc-label mono">Live now</span>
+              <strong>Today's Hints &amp; Answer</strong>
+              <span class="dc-sub">Updated at midnight</span>
+            </a>
+          )}
+          <a class="card card-hover discover-card" href="/">
+            <span class="dc-label mono">Daily</span>
+            <strong>Today's Contexto Hints</strong>
+            <span class="dc-sub">5 graded, spoiler-safe hints</span>
+          </a>
+          <a class="card card-hover discover-card" href="/word-tester/">
+            <span class="dc-label mono">Tool</span>
+            <strong>Word Tester</strong>
+            <span class="dc-sub">Check any word's rank</span>
+          </a>
+          <a class="card card-hover discover-card" href="/archive/">
+            <span class="dc-label mono">Archive</span>
+            <strong>All Answers Since #0</strong>
+            <span class="dc-sub">Every puzzle, every month</span>
+          </a>
+          <a class="card card-hover discover-card" href="/tips-and-strategies/">
+            <span class="dc-label mono">Guide</span>
+            <strong>Tips &amp; Strategies</strong>
+            <span class="dc-sub">Starting words to endgame</span>
+          </a>
+        </div>
+      </section>
     </section>
   </div>
 
+  <script>
+    document.querySelectorAll<HTMLElement>('.g-answer-wrap').forEach((wrap) => {
+      const btn = wrap.querySelector<HTMLButtonElement>('.g-reveal-btn')!;
+      const ans = wrap.querySelector<HTMLElement>('.g-answer')!;
+      btn.addEventListener('click', () => {
+        btn.hidden = true;
+        ans.hidden = false;
+      });
+    });
+  </script>
+
   <style>
-    .crumbs { font-size: 0.78rem; color: var(--ink-faint); margin-bottom: 1.2rem; }
+    .crumbs { font-size: 0.78rem; color: var(--ink-faint); margin-bottom: 1.4rem; }
     .crumbs a { color: var(--ink-faint); }
     .crumbs a:hover { color: var(--accent); }
+
+    .g-hero { text-align: center; max-width: 720px; margin: 0 auto 2.2rem; }
+    .g-title { margin: 0.5em 0 0.1em; font-size: clamp(2.2rem, 6vw, 3.4rem); }
+    .g-sub {
+      font-family: var(--font-display); font-weight: 700;
+      font-size: clamp(1.3rem, 3.4vw, 1.9rem); margin: 0 0 0.2em;
+      background: linear-gradient(90deg, var(--accent), #8fae4a, var(--amber));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .g-amp { color: var(--ink-faint); -webkit-text-fill-color: var(--ink-faint); }
+    .g-sub-date { color: var(--ink-faint); -webkit-text-fill-color: var(--ink-faint); font-weight: 500; font-size: 0.75em; }
+    .g-teaser { margin: 0.8rem auto 0; color: var(--ink-soft); }
+
+    .clue-card { max-width: 720px; margin: 0 auto 2.5rem; overflow: hidden; }
+    .clue-card-head {
+      background: linear-gradient(100deg, var(--green-deep), var(--green) 55%, var(--amber));
+      padding: 1rem 1.4rem;
+    }
+    .clue-card-title { margin: 0; color: #fff; font-size: 1.2rem; text-align: center; }
+    .clue-card-body { padding: 1.4rem 1.5rem 1.2rem; text-align: center; }
+    .clue-label { font-size: 0.75rem; color: var(--ink-faint); letter-spacing: 0.05em; margin: 0 0 0.7rem; }
+    .clue-chips { display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; margin-bottom: 1.3rem; }
+    .clue-chip {
+      display: inline-flex; flex-direction: column; align-items: center; gap: 0.1em;
+      min-width: 86px; padding: 0.55em 1em;
+      background: var(--accent); color: var(--accent-ink);
+      border-radius: 10px; box-shadow: 0 3px 10px rgba(46, 158, 91, 0.3);
+    }
+    .clue-rank { font-size: 0.62rem; opacity: 0.8; }
+    .clue-word { font-family: var(--font-display); font-weight: 700; }
+    .g-answer-wrap { margin: 0 0 1rem; }
+    .g-answer .big-word {
+      display: block;
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(2rem, 7vw, 3rem); letter-spacing: 0.04em; color: var(--accent);
+    }
+    .clue-scroll { font-size: 0.72rem; color: var(--ink-faint); margin: 0; }
+
+    .g-article { max-width: 72ch; }
+    .fit-table-wrap { overflow-x: auto; }
+    .fit-table th { white-space: nowrap; }
+    .fit-word { font-weight: 700; font-family: var(--font-display); white-space: nowrap; }
 
     .mini-hints { display: flex; flex-direction: column; gap: 0.6rem; max-width: 560px; }
     .mini-hint summary { display: flex; align-items: center; padding: 0.75rem 1.1rem; cursor: pointer; list-style: none; min-height: 48px; }
@@ -116,13 +368,14 @@ const schema = [
     .mini-hint[open] summary h3 { color: var(--accent); }
     .mini-hint p { padding: 0 1.1rem 0.9rem; margin: 0; color: var(--ink-soft); }
 
-    .answer-box { max-width: 560px; text-align: center; padding: 1.4rem 1.6rem 1.6rem; }
-    .answer-label { font-size: 0.78rem; color: var(--ink-faint); margin: 0 0 0.4rem; letter-spacing: 0.05em; text-transform: uppercase; }
-    .big-word {
-      display: block;
-      font-family: var(--font-display); font-weight: 800;
-      font-size: clamp(2rem, 7vw, 3.2rem); letter-spacing: 0.04em; color: var(--accent);
-    }
-    .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.4rem; flex-wrap: wrap; }
+    .g-faq { max-width: 720px; margin-top: 2.6rem; }
+    .g-faq .mini-hint { margin-bottom: 0.6rem; }
+
+    .discover { margin-top: 2.6rem; }
+    .discover-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.9rem; }
+    .discover-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem 1.1rem; text-decoration: none; color: var(--ink); }
+    .dc-label { font-size: 0.68rem; color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; }
+    .discover-card strong { font-family: var(--font-display); }
+    .dc-sub { font-size: 0.82rem; color: var(--ink-soft); }
   </style>
 </BaseLayout>

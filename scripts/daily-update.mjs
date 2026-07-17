@@ -148,7 +148,15 @@ async function main() {
   answers[N] = { word, lemma: giveup.lemma, date };
   writeFileSync(answersPath, JSON.stringify(answers));
 
-  console.log('Wrote src/data/today.json and updated answers.json');
+  // top-5 closest words feed the per-game analysis pages
+  const closestPath = join(DATA, 'closest.json');
+  const closestAll = existsSync(closestPath)
+    ? JSON.parse(readFileSync(closestPath, 'utf8'))
+    : {};
+  closestAll[N] = closest.slice(0, 5);
+  writeFileSync(closestPath, JSON.stringify(closestAll));
+
+  console.log('Wrote src/data/today.json, updated answers.json and closest.json');
 }
 
 main().catch((e) => {
