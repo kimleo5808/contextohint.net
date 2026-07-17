@@ -4,45 +4,111 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="Privacy Policy — ContextoHint"
-  description="How contextohint.net handles data: what we store locally, what we don't collect, and third-party services."
+  description="How contextohint.net handles data: what stays in your browser, what our server sees, cookies, advertising, and your rights."
 >
   <div class="container">
     <section class="section prose-page">
       <h1>Privacy Policy</h1>
       <p class="mono">Last updated: July 17, 2026</p>
-
-      <h2>What We Collect</h2>
       <p>
-        We do not require accounts and do not collect personal information. Your hint
-        progress, theme preference, and difficulty votes are stored in your browser's
-        localStorage and never leave your device.
+        This policy explains what information contextohint.net ("we", "us") handles when
+        you use the site, and the choices you have. The short version: we don't require
+        accounts, we don't sell data, and almost everything stays in your own browser.
       </p>
 
-      <h2>Word Tester</h2>
+      <h2>Information We Do Not Collect</h2>
       <p>
-        When you test a word, the word and puzzle number are sent to our server-side proxy
-        to fetch its rank. We do not log these requests against any identity.
+        We do not require registration and do not ask for your name, email address, or any
+        personal details to use any part of the site.
       </p>
 
-      <h2>Analytics &amp; Advertising</h2>
+      <h2>Information Stored in Your Browser</h2>
       <p>
-        We may use privacy-respecting aggregate analytics to understand which pages are
-        useful. If advertising is introduced, this policy will be updated first, and any ad
-        provider's consent requirements (such as GDPR/CCPA consent management) will be
-        implemented before ads are served.
+        Your hint progress, answer-reveal state, theme preference, and difficulty votes
+        are stored in your browser's localStorage. This data never leaves your device, is
+        not transmitted to us, and you can clear it at any time through your browser
+        settings.
       </p>
 
-      <h2>Cookies</h2>
+      <h2>Word Tester Requests</h2>
       <p>
-        The site itself sets no tracking cookies. Hosting infrastructure (Cloudflare) may
-        set strictly necessary cookies for security purposes.
+        When you check a word in the Word Tester, the word and the puzzle number are sent
+        to our server-side proxy to look up its similarity rank. These requests are
+        processed to return the result and are not logged against any personal identity.
+      </p>
+
+      <h2>Hosting &amp; Server Logs</h2>
+      <p>
+        The site is served via Cloudflare, which may process standard technical data (IP
+        address, user agent, request URL) for security, caching, and DDoS protection, and
+        may set strictly necessary cookies for those purposes. See
+        <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener nofollow">Cloudflare's privacy policy</a>
+        for details.
+      </p>
+
+      <h2>Analytics</h2>
+      <p>
+        If we use analytics, we prefer privacy-respecting, aggregate-only measurement
+        (page views and referrers, no cross-site tracking profiles). Any change to a tool
+        that uses cookies or personal data will be reflected in this policy first.
+      </p>
+
+      <h2>Advertising &amp; Cookies</h2>
+      <p>
+        We may display advertising (such as Google AdSense) to keep the site free.
+        Third-party ad vendors, including Google, may use cookies or similar technologies
+        to serve ads based on your prior visits to this and other websites.
+      </p>
+      <ul>
+        <li>
+          Google's use of advertising cookies enables it and its partners to serve ads
+          based on your visits to this site and/or other sites on the Internet.
+        </li>
+        <li>
+          You may opt out of personalized advertising by visiting
+          <a href="https://www.google.com/settings/ads" rel="noopener nofollow">Google Ads Settings</a>,
+          or opt out of some third-party vendors' cookies at
+          <a href="https://www.aboutads.info/choices/" rel="noopener nofollow">aboutads.info</a>.
+        </li>
+        <li>
+          Where required by law (e.g. GDPR in the EEA/UK, CCPA/CPRA in California), a
+          consent banner will ask for your choice before any advertising cookies are set,
+          and you may withdraw consent at any time.
+        </li>
+      </ul>
+
+      <h2>Your Rights</h2>
+      <p>
+        Depending on where you live, you may have rights to access, correct, or delete
+        personal data (GDPR, CCPA/CPRA, and similar laws). Because we hold essentially no
+        personal data, most requests are satisfied by clearing your browser storage — but
+        you can always contact us and we will help:
+        <a href="mailto:hello@contextohint.net">hello@contextohint.net</a>.
+      </p>
+
+      <h2>Children's Privacy</h2>
+      <p>
+        The site is a general-audience word-game guide and does not knowingly collect
+        personal information from children under 13. If you believe a child has provided
+        us personal information, contact us and we will delete it.
+      </p>
+
+      <h2>Changes to This Policy</h2>
+      <p>
+        We will update this page when our practices change and revise the "Last updated"
+        date above. Material changes (such as introducing advertising) will be reflected
+        here before they go live.
       </p>
 
       <h2>Contact</h2>
       <p>
-        Questions about this policy: <a href="mailto:hello@contextohint.net">hello@contextohint.net</a>.
+        Questions about this policy: <a href="/contact/">contact us</a> or email
+        <a href="mailto:hello@contextohint.net">hello@contextohint.net</a>.
       </p>
     </section>
   </div>
-  <style>.prose-page { max-width: 72ch; }</style>
+  <style>
+    .prose-page { max-width: 72ch; }
+    .prose-page li { margin-bottom: 0.5em; }
+  </style>
 </BaseLayout>

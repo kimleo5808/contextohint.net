@@ -3,43 +3,62 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="About ContextoHint"
-  description="Who runs contextohint.net, how our daily Contexto hints are made, and how to get in touch."
+  title="About Us — ContextoHint"
+  description="Who runs contextohint.net, how our daily Contexto hints are made and verified, our editorial standards, and how to reach us."
 >
   <div class="container">
     <section class="section prose-page">
       <h1>About ContextoHint</h1>
       <p>
         ContextoHint publishes spoiler-safe hints and verified answers for the daily
-        Contexto word game. Every morning, minutes after the new puzzle goes live, we solve
-        it, analyze the semantic space around the solution, and publish a five-level hint
-        ladder — so you can get exactly as much help as you want and not a word more.
+        Contexto word game. Every morning, minutes after the new puzzle goes live, we
+        solve it, analyze the semantic space around the solution, and publish a
+        five-level hint ladder — so you can get exactly as much help as you want and not
+        a word more.
+      </p>
+
+      <h2>What We Believe</h2>
+      <p>
+        Most answer sites treat the solution as the product. We think the product is the
+        <em>solve</em>: the small daily satisfaction of cracking a puzzle yourself. That
+        is why everything here is graded — hints unlock one level at a time, answers sit
+        behind a deliberate click, and nothing leaks in a headline or a search preview.
       </p>
 
       <h2>How Our Hints Are Made</h2>
       <p>
-        Each day's page is built from the puzzle itself: we verify the solution, pull the
-        ten closest words by similarity rank, and write hints that walk from the general
-        neighborhood down to a near-giveaway. The answer is always behind a deliberate
-        reveal — never in a headline, never in a preview.
+        Each day's page is built from the puzzle itself. We verify the solution against
+        the live game, pull the closest words by similarity rank, and write hints that
+        walk from the general neighborhood down to a near-giveaway. The same data powers
+        the per-puzzle analysis pages and the Word Tester.
       </p>
+
+      <h2>Editorial Standards &amp; Corrections</h2>
+      <ul>
+        <li><strong>Verification:</strong> every published answer is checked against the live puzzle before it goes up — never copied from another site.</li>
+        <li><strong>Timeliness:</strong> the daily page updates within minutes of the midnight reset; each page shows its puzzle number and date so you can confirm freshness.</li>
+        <li><strong>Corrections:</strong> if you spot an error, <a href="/contact/">tell us</a> — verified corrections go live within hours, our top editorial priority.</li>
+        <li><strong>Spoiler discipline:</strong> answers never appear in titles, meta descriptions, or link previews for the current day's puzzle.</li>
+      </ul>
 
       <h2>Independence</h2>
       <p>
         ContextoHint is a fan-made guide. We are not affiliated with, endorsed by, or
         connected to the game or its creators. "Contexto" refers to the game for
         identification purposes only. Puzzle solutions are factual information published
-        after each puzzle is live; we encourage everyone to try the official game
-        first before reaching for a hint.
+        after each puzzle is live; we encourage everyone to try the official game first
+        before reaching for a hint.
       </p>
 
       <h2>Contact</h2>
       <p>
-        Spotted an error, or got a suggestion? Email us at
-        <a href="mailto:hello@contextohint.net">hello@contextohint.net</a> — corrections to
-        a published answer are verified and fixed within hours.
+        Spotted an error, or got a suggestion? Visit our <a href="/contact/">contact page</a>
+        or email <a href="mailto:hello@contextohint.net">hello@contextohint.net</a>.
       </p>
     </section>
   </div>
-  <style>.prose-page { max-width: 72ch; }</style>
+  <style>
+    .prose-page { max-width: 72ch; }
+    .prose-page li { margin-bottom: 0.6em; }
+  </style>
 </BaseLayout>

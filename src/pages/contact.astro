@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Contact Us — ContextoHint"
+  description="Get in touch with the ContextoHint team: report a wrong answer, suggest a feature, or ask about the site."
+>
+  <div class="container">
+    <section class="section prose-page">
+      <h1>Contact Us</h1>
+      <p>
+        We read everything. Whether you've spotted an error, have a feature idea, or just
+        want to say the hints saved your streak — drop us a line.
+      </p>
+
+      <div class="card contact-card">
+        <p class="contact-label mono">Email</p>
+        <p class="contact-mail"><a href="mailto:hello@contextohint.net">hello@contextohint.net</a></p>
+        <p class="contact-note">We typically reply within 1–2 days.</p>
+      </div>
+
+      <h2>Before You Write</h2>
+      <h3>Reporting a wrong answer</h3>
+      <p>
+        Include the puzzle number (e.g. #1398) and what the game showed you. Answer
+        corrections are our top priority — verified fixes go live within hours.
+      </p>
+      <h3>Hints arrived late?</h3>
+      <p>
+        New hints publish within minutes of your local midnight. If the homepage shows
+        yesterday's puzzle number, try a hard refresh first (Ctrl/Cmd+Shift+R) — if it
+        persists, tell us your time zone and we'll investigate.
+      </p>
+      <h3>Feature requests &amp; feedback</h3>
+      <p>
+        The Word Tester and the per-puzzle analysis pages both started as reader
+        suggestions. If something would make your daily solve better, we want to hear it.
+      </p>
+      <h3>Business &amp; press</h3>
+      <p>
+        For partnership or media inquiries, use the same address with "Business" in the
+        subject line.
+      </p>
+
+      <p class="contact-disclaimer">
+        Note: we are an independent fan-made guide and cannot help with issues in the
+        official game itself (accounts, bugs, or app problems).
+      </p>
+    </section>
+  </div>
+
+  <style>
+    .prose-page { max-width: 72ch; }
+    .contact-card { padding: 1.5rem 1.8rem; margin: 1.6rem 0 2rem; max-width: 420px; text-align: center; }
+    .contact-label { font-size: 0.72rem; color: var(--ink-faint); letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 0.3rem; }
+    .contact-mail { margin: 0 0 0.4rem; }
+    .contact-mail a { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; }
+    .contact-note { margin: 0; font-size: 0.85rem; color: var(--ink-faint); }
+    .contact-disclaimer { margin-top: 2rem; font-size: 0.9rem; color: var(--ink-faint); border-top: 1px solid var(--line); padding-top: 1.2rem; }
+  </style>
+</BaseLayout>
