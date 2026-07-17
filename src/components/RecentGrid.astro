@@ -18,12 +18,17 @@ const latest = list[0]?.n;
 
 <div class="recent-grid">
   {list.map((g) => (
-    <a class="card card-hover blur-card recent-card" href={`/game/${g.n}/`}>
-      {g.n === latest && <span class="latest-tag">Latest</span>}
-      <span class="rc-num mono">#{g.n}</span>
-      <time class="rc-date" datetime={g.date}>{g.date}</time>
-      <span class="rc-word blur-word">{g.word.toUpperCase()}</span>
-      <span class="rc-cta">View hints →</span>
+    <a class="card card-hover recent-card" href={`/game/${g.n}/`}>
+      <span class="rc-head">
+        <span class="rc-badge mono">{g.n}</span>
+        <span class="rc-title">Contexto #{g.n}</span>
+        {g.n === latest && <span class="latest-tag">Latest</span>}
+      </span>
+      <span class="rc-word">{g.word.toUpperCase()}</span>
+      <span class="rc-foot">
+        <time class="rc-date mono" datetime={g.date}>{g.date}</time>
+        <span class="rc-cta">View Answer →</span>
+      </span>
     </a>
   ))}
 </div>
@@ -31,22 +36,30 @@ const latest = list[0]?.n;
 <style>
   .recent-grid {
     display: grid; gap: 0.9rem;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
   }
   .recent-card {
-    position: relative;
-    display: flex; flex-direction: column; gap: 0.25rem;
+    display: flex; flex-direction: column; gap: 0.6rem;
     padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink);
   }
-  .latest-tag {
-    position: absolute; top: 0.8rem; right: 0.9rem;
-    font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700;
-    letter-spacing: 0.1em; text-transform: uppercase;
+  .rc-head { display: flex; align-items: center; gap: 0.55rem; }
+  .rc-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 34px; height: 26px; padding: 0 0.4em;
     background: var(--accent); color: var(--accent-ink);
-    padding: 0.25em 0.7em; border-radius: 999px;
+    border-radius: 8px; font-size: 0.78rem; font-weight: 700;
   }
-  .rc-num { font-size: 0.82rem; font-weight: 700; color: var(--ink-faint); }
-  .rc-date { font-size: 0.8rem; color: var(--ink-faint); }
-  .rc-word { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; margin: 0.3rem 0; letter-spacing: 0.02em; }
+  .rc-title { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; }
+  .latest-tag {
+    margin-left: auto;
+    font-family: var(--font-mono); font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    background: color-mix(in srgb, var(--accent) 15%, var(--bg-raised));
+    color: var(--accent); border: 1px solid var(--accent);
+    padding: 0.2em 0.6em; border-radius: 999px;
+  }
+  .rc-word { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; letter-spacing: 0.02em; }
+  .rc-foot { display: flex; align-items: center; justify-content: space-between; }
+  .rc-date { font-size: 0.75rem; color: var(--ink-faint); }
   .rc-cta { font-size: 0.85rem; font-weight: 600; color: var(--accent); }
 </style>

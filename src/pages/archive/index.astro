@@ -33,7 +33,7 @@ const schema = [
 
 <BaseLayout
   title={`Contexto Answer Archive — All ${total} Puzzles (#0–#${latest.n})`}
-  description={`Every Contexto answer ever, from puzzle #0 (September 2022) to today's #${latest.n}. Searchable, spoiler-safe, with a dedicated page for each puzzle.`}
+  description={`Every Contexto answer ever, from puzzle #0 (September 2022) to today's #${latest.n}. Searchable, with a dedicated hints page for each puzzle.`}
   schema={schema}
 >
   <div class="container">
@@ -42,9 +42,8 @@ const schema = [
       <p class="prose">
         Every Contexto solution ever published — {total} puzzles, from
         <a href="/game/0/">#0 on September 18, 2022</a> to
-        <a href={`/game/${latest.n}/`}>today's #{latest.n}</a>. Answers are blurred until
-        you hover or tap them, so you can browse without spoiling a puzzle you still plan
-        to play from the game's own archive.
+        <a href={`/game/${latest.n}/`}>today's #{latest.n}</a>. Click any card for that
+        puzzle's hints and full breakdown.
       </p>
 
       <div class="search-row">
@@ -62,22 +61,25 @@ const schema = [
         {[...months.entries()].map(([key, games], idx) => (
           <details class="month-block" open={idx === 0}>
             <summary><h2>{monthName(key)}</h2><span class="mono month-count">{games.length} puzzles</span></summary>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>#</th><th>Date</th><th>Answer</th><th></th></tr>
-                </thead>
-                <tbody>
-                  {games.map((g) => (
-                    <tr class="blur-card arc-row" data-search={`${g.n} ${g.date} ${g.word}`}>
-                      <td class="mono">#{g.n}</td>
-                      <td><time datetime={g.date}>{g.date}</time></td>
-                      <td><span class="blur-word arc-word">{g.word.toUpperCase()}</span></td>
-                      <td><a href={`/game/${g.n}/`}>Details →</a></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div class="arc-grid">
+              {games.map((g) => (
+                <a
+                  class="card card-hover arc-card"
+                  href={`/game/${g.n}/`}
+                  data-search={`${g.n} ${g.date} ${g.word}`}
+                >
+                  <span class="arc-head">
+                    <span class="arc-badge mono">{g.n}</span>
+                    <span class="arc-title">Contexto #{g.n}</span>
+                    {g.n === latest.n && <span class="latest-tag">Latest</span>}
+                  </span>
+                  <span class="arc-word">{g.word.toUpperCase()}</span>
+                  <span class="arc-foot">
+                    <time class="arc-date mono" datetime={g.date}>{g.date}</time>
+                    <span class="arc-cta">View Answer →</span>
+                  </span>
+                </a>
+              ))}
             </div>
           </details>
         ))}
@@ -89,24 +91,24 @@ const schema = [
     const input = document.getElementById('archive-search') as HTMLInputElement;
     const count = document.getElementById('search-count')!;
     const blocks = [...document.querySelectorAll<HTMLDetailsElement>('.month-block')];
-    const rows = [...document.querySelectorAll<HTMLElement>('.arc-row')];
+    const cards = [...document.querySelectorAll<HTMLElement>('.arc-card')];
 
     input?.addEventListener('input', () => {
       const q = input.value.trim().toLowerCase();
       if (!q) {
-        rows.forEach((r) => (r.hidden = false));
+        cards.forEach((c) => (c.hidden = false));
         blocks.forEach((b, i) => { b.hidden = false; b.open = i === 0; });
         count.textContent = '';
         return;
       }
       let visible = 0;
-      rows.forEach((r) => {
-        const hit = r.dataset.search!.toLowerCase().includes(q);
-        r.hidden = !hit;
+      cards.forEach((c) => {
+        const hit = c.dataset.search!.toLowerCase().includes(q);
+        c.hidden = !hit;
         if (hit) visible++;
       });
       blocks.forEach((b) => {
-        const any = [...b.querySelectorAll<HTMLElement>('.arc-row')].some((r) => !r.hidden);
+        const any = [...b.querySelectorAll<HTMLElement>('.arc-card')].some((c) => !c.hidden);
         b.hidden = !any;
         b.open = any;
       });
@@ -125,7 +127,7 @@ const schema = [
     #archive-search:focus { border-color: var(--accent); outline: none; }
     .search-count { color: var(--ink-faint); font-size: 0.85rem; }
 
-    .month-block { margin-bottom: 0.7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised); overflow: hidden; }
+    .month-block { margin-bottom: 0.9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised); }
     .month-block summary {
       display: flex; align-items: center; justify-content: space-between;
       padding: 0.8rem 1.2rem; cursor: pointer; list-style: none; min-height: 48px;
@@ -135,7 +137,36 @@ const schema = [
     .month-block[open] summary { border-bottom: 1px solid var(--line); }
     .month-block[open] summary h2 { color: var(--accent); }
     .month-count { font-size: 0.78rem; color: var(--ink-faint); }
-    .table-wrap { overflow-x: auto; padding: 0 0.6rem 0.6rem; }
-    .arc-word { font-weight: 700; font-family: var(--font-display); }
+
+    .arc-grid {
+      display: grid; gap: 0.9rem;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      padding: 1rem 1.2rem 1.2rem;
+    }
+    .arc-card {
+      display: flex; flex-direction: column; gap: 0.6rem;
+      padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink);
+      background: var(--bg);
+    }
+    .arc-head { display: flex; align-items: center; gap: 0.55rem; }
+    .arc-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 34px; height: 26px; padding: 0 0.4em;
+      background: var(--accent); color: var(--accent-ink);
+      border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+    }
+    .arc-title { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; }
+    .latest-tag {
+      margin-left: auto;
+      font-family: var(--font-mono); font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: color-mix(in srgb, var(--accent) 15%, var(--bg-raised));
+      color: var(--accent); border: 1px solid var(--accent);
+      padding: 0.2em 0.6em; border-radius: 999px;
+    }
+    .arc-word { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; letter-spacing: 0.02em; }
+    .arc-foot { display: flex; align-items: center; justify-content: space-between; }
+    .arc-date { font-size: 0.75rem; color: var(--ink-faint); }
+    .arc-cta { font-size: 0.85rem; font-weight: 600; color: var(--accent); }
   </style>
 </BaseLayout>

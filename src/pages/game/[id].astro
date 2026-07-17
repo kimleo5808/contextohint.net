@@ -44,7 +44,7 @@ const schema = [
 
 <BaseLayout
   title={`Contexto #${n} Answer & Hints (${prettyDate})`}
-  description={`The Contexto answer for puzzle #${n} on ${prettyDate}, with spoiler-safe hints: word length, first letter, and the full solution behind a reveal.`}
+  description={`The Contexto answer for puzzle #${n} on ${prettyDate}, with hints (word length, first letter) and the full solution.`}
   ogType="article"
   schema={schema}
 >
@@ -58,8 +58,8 @@ const schema = [
       <h1>Contexto #{n} Answer &amp; Hints ({prettyDate})</h1>
       <p class="prose">
         This page covers Contexto puzzle #{n}, which ran on {prettyDate}. If you are
-        replaying it from the game's archive mode, use the graded hints below before
-        revealing the solution — the answer stays hidden until you click.
+        replaying it from the game's archive mode, warm up with the graded hints below —
+        the full solution is right underneath when you want it.
       </p>
 
       <h2>Hints for Contexto #{n}</h2>
@@ -79,11 +79,9 @@ const schema = [
       </div>
 
       <h2 id="answer">The Answer</h2>
-      <div class="spoiler-box answer-box">
-        <p class="mono reveal-hint-label">Click to reveal the answer for #{n}</p>
-        <button class="blur-card word-reveal" type="button" aria-label="Reveal answer">
-          <span class="blur-word big-word">{upper}</span>
-        </button>
+      <div class="card answer-box">
+        <p class="mono answer-label">The Contexto #{n} answer was</p>
+        <span class="big-word">{upper}</span>
       </div>
 
       <p class="prose">
@@ -106,12 +104,6 @@ const schema = [
     </section>
   </div>
 
-  <script>
-    document.querySelectorAll('.word-reveal').forEach((btn) => {
-      btn.addEventListener('click', () => btn.classList.add('revealed'));
-    });
-  </script>
-
   <style>
     .crumbs { font-size: 0.78rem; color: var(--ink-faint); margin-bottom: 1.2rem; }
     .crumbs a { color: var(--ink-faint); }
@@ -124,10 +116,10 @@ const schema = [
     .mini-hint[open] summary h3 { color: var(--accent); }
     .mini-hint p { padding: 0 1.1rem 0.9rem; margin: 0; color: var(--ink-soft); }
 
-    .answer-box { max-width: 560px; text-align: center; }
-    .reveal-hint-label { font-size: 0.78rem; color: var(--ink-faint); margin: 0 0 0.5rem; }
-    .word-reveal { background: none; border: none; cursor: pointer; padding: 0.4rem; }
+    .answer-box { max-width: 560px; text-align: center; padding: 1.4rem 1.6rem 1.6rem; }
+    .answer-label { font-size: 0.78rem; color: var(--ink-faint); margin: 0 0 0.4rem; letter-spacing: 0.05em; text-transform: uppercase; }
     .big-word {
+      display: block;
       font-family: var(--font-display); font-weight: 800;
       font-size: clamp(2rem, 7vw, 3.2rem); letter-spacing: 0.04em; color: var(--accent);
     }

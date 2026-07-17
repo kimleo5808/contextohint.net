@@ -203,12 +203,6 @@ img, svg { max-width: 100%; }
 .rank-track { position: relative; width: clamp(70px, 18vw, 180px); height: 6px; background: var(--bg-sunken); border-radius: 999px; overflow: hidden; }
 .rank-fill { position: absolute; top: 0; left: 0; bottom: 0; width: 100%; border-radius: 999px; background: var(--heat); transform-origin: left; transform: scaleX(var(--fill, 0.5)); transition: transform 0.5s ease; }
 
-/* answer blur cards (archive) */
-.blur-word { filter: blur(6px); transition: filter 0.25s ease; user-select: none; }
-.blur-card:hover .blur-word,
-.blur-card:focus-within .blur-word,
-.blur-card.revealed .blur-word { filter: blur(0); user-select: auto; }
-
 /* table */
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: 0.55em 0.8em; border-bottom: 1px solid var(--line); }
