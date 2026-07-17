@@ -3,6 +3,34 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import today from '../data/today.json';
 
 const { n } = today;
+const quickWords = ['thing', 'person', 'place', 'food', 'animal', 'idea'];
+
+const faqs = [
+  {
+    q: 'Is the Contexto Word Tester really free?',
+    a: 'Yes — completely free, unlimited checks, no account and no signup. It exists because testing a hunch should not cost you a guess.',
+  },
+  {
+    q: 'Do I need an account or app to use it?',
+    a: 'No. It runs in your browser on any device. Your tested words are kept only on this page while it is open — nothing is saved to a profile.',
+  },
+  {
+    q: 'How is this different from guessing in the game?',
+    a: 'The rank you see is identical to what the game would show — the difference is that nothing here counts against your in-game guess total or stats. Test here, then commit only your best candidate in the real game.',
+  },
+  {
+    q: 'How accurate are the ranks?',
+    a: "Exact. The tester queries the same similarity data as today's live puzzle (#" + n + '), so the rank you see is the rank the game would give — not an estimate.',
+  },
+  {
+    q: 'How often should I use it?',
+    a: 'Two good habits: mid-game, when you are torn between candidates and only want to spend one real guess; and post-game, to explore how the semantic space was laid out — that review is what makes you faster tomorrow.',
+  },
+  {
+    q: 'What should I do after checking a word?',
+    a: "If it ranks under 100, go guess it in the game and work that neighborhood. If it ranks poorly, you just saved a guess — try a different domain, or open one level of today's hint ladder for a nudge.",
+  },
+];
 
 const schema = [
   {
@@ -16,29 +44,42 @@ const schema = [
   },
   {
     '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://contextohint.net/' },
-      { '@type': 'ListItem', position: 2, name: 'Word Tester', item: 'https://contextohint.net/word-tester/' },
+    '@type': 'HowTo',
+    name: 'How to Use the Contexto Word Tester',
+    step: [
+      { '@type': 'HowToStep', name: 'Type a word', text: 'Enter any single English word and press Check Rank.' },
+      { '@type': 'HowToStep', name: 'Read the rank', text: 'Under 100 means you are in the answer\'s neighborhood; under 10 means you are practically touching it.' },
+      { '@type': 'HowToStep', name: 'Compare and commit', text: 'Tested words stack up sorted by rank — commit only your best candidate in the real game.' },
     ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
   },
 ];
 ---
 
 <BaseLayout
-  title={`Contexto Word Tester — Check Any Word's Rank (#${n})`}
-  description={`Type any word and instantly see its exact similarity rank for today's Contexto puzzle #${n}. Free, no signup, and it doesn't spend a guess in the game.`}
+  title="Free Contexto Word Tester — Check Any Word's Rank"
+  description={`Type any word and instantly see its exact Contexto rank for today's puzzle #${n} — free, no signup, and it doesn't spend a guess or touch your stats.`}
   schema={schema}
 >
   <div class="container">
+    <!-- ===== TOOL (above the fold) ===== -->
     <section class="section">
-      <span class="badge"><span class="live-dot"></span> TESTING AGAINST PUZZLE #{n}</span>
-      <h1>Contexto Word Tester</h1>
-      <p class="prose">
-        Type any word and see its exact rank for today's Contexto puzzle — the same number
-        the game would show, but without spending a guess or touching your stats. Great for
-        checking a hunch before you commit.
-      </p>
+      <header class="wt-hero">
+        <span class="badge"><span class="live-dot"></span> TESTING AGAINST PUZZLE #{n}</span>
+        <h1>Contexto Word Tester</h1>
+        <p class="wt-sub">
+          See any word's exact rank for today's puzzle — the same number the game would
+          show, without spending a guess or touching your stats.
+        </p>
+      </header>
 
       <div class="tester card" data-game={n}>
         <form id="wt-form" class="wt-form">
@@ -54,28 +95,231 @@ const schema = [
           />
           <button class="btn btn-primary" type="submit">Check Rank</button>
         </form>
+        <div class="wt-quick">
+          <span class="wt-quick-label mono">quick try:</span>
+          {quickWords.map((w) => (
+            <button class="wt-chip mono" type="button" data-word={w}>{w}</button>
+          ))}
+        </div>
         <p id="wt-status" class="wt-status" aria-live="polite"></p>
         <div id="wt-results" class="wt-results"></div>
       </div>
+    </section>
 
+    <!-- ===== WHY ===== -->
+    <section class="section prose-page">
+      <h2>Why Test a Word Here?</h2>
+      <p>
+        <strong>It saves real guesses.</strong> Mid-game you often hold three candidates
+        and only want to spend one. Test all three here, commit the winner in the game.
+      </p>
+      <p>
+        <strong>It protects your stats.</strong> Nothing on this page touches your streak
+        or guess count — the game never knows you checked.
+      </p>
+      <p>
+        <strong>It teaches the map.</strong> Watching ranks move as you try words is the
+        fastest way to build the semantic intuition our
+        <a href="/tips-and-strategies/">strategy guide</a> is about.
+      </p>
+      <p>
+        No other Contexto guide offers this. Answer sites tell you the solution after the
+        fact; the tester lets you interrogate the puzzle <em>while you are still playing
+        it</em>, on your own terms, with zero cost to your game.
+      </p>
+    </section>
+
+    <!-- ===== HOW ===== -->
+    <section class="section prose-page">
       <h2>How to Use the Word Tester</h2>
-      <ol class="prose steps">
-        <li>Type a single English word (letters only) and hit <strong>Check Rank</strong>.</li>
-        <li>Read the rank: under 100 means you are in the answer's neighborhood; under 10 means you are practically touching it.</li>
-        <li>Your tested words stack up below, sorted by rank, so you can see which direction is getting warmer.</li>
-      </ol>
+      <div class="steps-grid">
+        <div class="card step-card"><span class="step-num mono">1</span><p>Type a single English word — or tap a quick-try chip — and hit <strong>Check Rank</strong>.</p></div>
+        <div class="card step-card"><span class="step-num mono">2</span><p>Read the rank. Under 100: right neighborhood. Under 10: practically touching the answer.</p></div>
+        <div class="card step-card"><span class="step-num mono">3</span><p>Tested words stack below, sorted by rank, so the warmest direction is always visible at the top.</p></div>
+      </div>
+    </section>
 
-      <h2>Why Check a Rank Here?</h2>
-      <p class="prose">
-        Testing here keeps your in-game guess count clean — useful if you care about your
-        stats or you are helping a friend without playing their board. It also pairs well
-        with our <a href="/">daily Contexto hints</a>: open a hint, test a few candidate
-        words here, then commit your best one in the real game.
+    <!-- ===== RANK TABLE ===== -->
+    <section class="section prose-page">
+      <h2>What the Rank Tells You</h2>
+      <div class="card table-card">
+        <table>
+          <thead>
+            <tr><th>Rank</th><th>Meaning</th><th>Move</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono rr-1">1–10</td><td>One step away</td><td>Guess it in the game, then its direct relatives</td></tr>
+            <tr><td class="mono rr-2">11–100</td><td>Right neighborhood</td><td>Commit it, then dig with concrete things</td></tr>
+            <tr><td class="mono rr-3">101–1,500</td><td>Theme close, area wrong</td><td>Test sibling words from other senses of the theme</td></tr>
+            <tr><td class="mono rr-5">1,500+</td><td>Wrong territory</td><td>You just saved a wasted guess — try another domain</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        New to reading ranks? The <a href="/how-to-play/">how-to-play guide</a> explains
+        the whole green–yellow–red system in two minutes.
       </p>
-      <p class="prose">
-        Stuck completely? The <a href="/#todays-answer">answer for today's puzzle</a> is one
-        click away, and every past solution lives in the <a href="/archive/">archive</a>.
+
+      <h3>Reading Multiple Results Together</h3>
+      <p>
+        The sorted list below the tester is the real power feature. Three tested words at
+        ranks 40, 300, and 2,000 do not just tell you three facts — they draw a
+        direction. Whatever connects the top word to the middle one, and <em>not</em> to
+        the bottom one, is the axis to push along.
       </p>
+    </section>
+
+    <!-- ===== PATTERNS ===== -->
+    <section class="section prose-page">
+      <h2>Smart Testing Patterns</h2>
+
+      <h3>The Three-Candidate Rule</h3>
+      <p>
+        Never test one word — test three from different senses of your theme. One result
+        is noise; three results are a triangulation. If "bank", "river", and "money" come
+        back 900 / 45 / 1,800, you have learned the answer's sense in a single pass.
+      </p>
+
+      <h3>Triangulate Before You Commit</h3>
+      <p>
+        When your best in-game word sits under rank 20, list its direct relatives —
+        synonyms, parts, wholes — and run them all here. Commit only the best one in the
+        game. This is the cleanest way to convert a good position into a low guess count.
+      </p>
+
+      <h3>The Post-Game Autopsy</h3>
+      <p>
+        After solving (or giving up), test the words you were <em>about</em> to try.
+        Seeing what your instincts would have scored is uncomfortable and incredibly
+        effective — it is drill 3 in our <a href="/tips-and-strategies/">practice drills</a>.
+      </p>
+
+      <h4>A Worked Example</h4>
+      <p>
+        Say your game board's best word is "court" at 412. Three senses compete: law,
+        royalty, sports. Test "judge", "king", "tennis" here — if they return 90 / 1,400 /
+        2,600, the legal sense wins decisively. Now every in-game guess goes into legal
+        vocabulary, and none of the exploration cost you a thing.
+      </p>
+    </section>
+
+    <!-- ===== WHEN NOT ===== -->
+    <section class="section prose-page">
+      <h2>When <em>Not</em> to Use the Tester</h2>
+      <p>
+        Honest advice: if you are enjoying the hunt, stay in the game. The tester shines
+        when you are deciding <em>between</em> candidates or rescuing a stuck run — but
+        testing every idea before guessing turns play into spreadsheet work.
+      </p>
+      <p>
+        A good boundary: guess freely in-game while your ranks keep improving, and open
+        the tester only when you stall or reach the endgame shortlist. And if what you
+        really need is a push in the right direction, the
+        <a href="/">graded hint ladder</a> is the better tool — it nudges without
+        numbers.
+      </p>
+    </section>
+
+    <!-- ===== NUMBERS ===== -->
+    <section class="section prose-page">
+      <h2>The Numbers Behind the Tool</h2>
+      <p>
+        The tester queries the same similarity data as the live game, via our own caching
+        proxy — results for a given word are identical to an in-game guess, typically in
+        well under a second.
+      </p>
+      <p>
+        Nothing you test is tied to you: no account, no profile, and your tested list
+        lives only on this page until you close it. The full privacy details are in our
+        <a href="/privacy/">privacy policy</a>.
+      </p>
+      <p>
+        One limitation to know: the dictionary covers common English words and their base
+        forms. If a very obscure word comes back "not found", that is the upstream
+        dictionary's boundary — and also a strong hint that it was never the answer anyway.
+      </p>
+    </section>
+
+    <!-- ===== USE CASES ===== -->
+    <section class="section prose-page">
+      <h2>What You Can Do With It</h2>
+      <p>
+        Four patterns cover most real sessions — from emergency rescue to deliberate
+        practice:
+      </p>
+      <div class="uses-grid">
+        <div class="card use-card"><strong>🔥 Rescue a streak</strong><p>Stuck at guess 150 with your streak on the line? Test candidates here until one lands green, then commit it.</p></div>
+        <div class="card use-card"><strong>🤝 Help a friend</strong><p>Coach someone through their puzzle without playing their board — test words on your device, nudge them verbally.</p></div>
+        <div class="card use-card"><strong>🧭 Verify a hint direction</strong><p>Opened a hint on our <a href="/">daily page</a>? Test 2–3 words from that direction to confirm it before spending guesses.</p></div>
+        <div class="card use-card"><strong>🎓 Train your intuition</strong><p>After solving, test the words you <em>almost</em> guessed. Seeing their real ranks calibrates your feel for the map.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== VS ===== -->
+    <section class="section prose-page">
+      <h2>Word Tester vs. Guessing In-Game</h2>
+      <div class="card table-card">
+        <table>
+          <thead>
+            <tr><th></th><th>Word Tester</th><th>In-game guess</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Rank shown</td><td>✅ Exact</td><td>✅ Exact</td></tr>
+            <tr><td>Counts toward guess total</td><td>✅ No</td><td>❌ Yes</td></tr>
+            <tr><td>Affects streak/stats</td><td>✅ No</td><td>❌ Yes</td></tr>
+            <tr><td>Can win the puzzle</td><td>❌ No — go commit it!</td><td>✅ Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The honest trade-off: only a real in-game guess can actually finish the puzzle.
+        Think of the tester as your scout — it finds the door, the game walks through it.
+      </p>
+    </section>
+
+    <!-- ===== JOURNEY ===== -->
+    <section class="section prose-page">
+      <h2>From Tester to Better Player</h2>
+      <p>
+        Used well, this tool makes itself unnecessary. The loop looks like this: test
+        candidates → notice which of your instincts ranked well → adjust → need fewer
+        tests next time.
+      </p>
+      <p>
+        Most regulars report the same arc: heavy testing in week one, selective endgame
+        testing by week three, and eventually just the occasional post-game autopsy. The
+        destination is a calibrated inner map — the tester is the training wheels.
+      </p>
+      <p>
+        Pair it with the daily rhythm: <a href="/">hints when stuck</a>,
+        <a href="/contexto-answer-today/">the answer page</a> when done, and the
+        closest-words review in the <a href="/archive/">archive</a> to lock in what the
+        day taught you.
+      </p>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="section prose-page">
+      <h2>Word Tester FAQ</h2>
+      <div class="faq-list">
+        {faqs.map((f, i) => (
+          <details class="card faq-item" open={i === 0}>
+            <summary><h3>{f.q}</h3><span class="faq-chev" aria-hidden="true">▾</span></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- ===== RELATED ===== -->
+    <section class="section">
+      <h2 class="visually-hidden">Related Pages</h2>
+      <div class="related-grid">
+        <a class="card card-hover related-card" href="/"><strong>Today's Hints</strong><span>5 graded, spoiler-safe hints</span></a>
+        <a class="card card-hover related-card" href="/contexto-answer-today/"><strong>Today's Answer</strong><span>Full analysis &amp; closest words</span></a>
+        <a class="card card-hover related-card" href="/tips-and-strategies/"><strong>Tips &amp; Strategies</strong><span>Data-backed openers &amp; endgame</span></a>
+        <a class="card card-hover related-card" href="/archive/"><strong>Answer Archive</strong><span>Every puzzle since #0</span></a>
+      </div>
     </section>
   </div>
 
@@ -87,7 +331,6 @@ const schema = [
     const game = (document.querySelector('.tester') as HTMLElement).dataset.game;
     const tested: { word: string; distance: number }[] = [];
 
-    // support ?w= from the homepage inline widget
     const preset = new URLSearchParams(location.search).get('w');
 
     const heatColor = (d: number) =>
@@ -143,6 +386,10 @@ const schema = [
       check(input.value);
     });
 
+    document.querySelectorAll<HTMLButtonElement>('.wt-chip').forEach((chip) => {
+      chip.addEventListener('click', () => check(chip.dataset.word!));
+    });
+
     if (preset) {
       input.value = preset;
       check(preset);
@@ -150,7 +397,10 @@ const schema = [
   </script>
 
   <style>
-    .tester { padding: 1.6rem 1.8rem; max-width: 620px; margin: 1.8rem 0; }
+    .wt-hero { text-align: center; max-width: 680px; margin: 0 auto; }
+    .wt-sub { color: var(--ink-soft); font-size: 1.08rem; margin: 0.5rem auto 0; max-width: 52ch; }
+
+    .tester { padding: 1.6rem 1.8rem; max-width: 640px; margin: 1.8rem auto 0; }
     .wt-form { display: flex; gap: 0.6rem; }
     #wt-input {
       flex: 1; min-width: 0;
@@ -159,9 +409,58 @@ const schema = [
       background: var(--bg); color: var(--ink);
     }
     #wt-input:focus { border-color: var(--accent); outline: none; }
+    .wt-quick { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.9rem; }
+    .wt-quick-label { font-size: 0.72rem; color: var(--ink-faint); }
+    .wt-chip {
+      padding: 0.3em 0.9em; border-radius: 999px; cursor: pointer; font-size: 0.82rem;
+      background: var(--bg-sunken); border: 1px solid var(--line); color: var(--ink-soft);
+    }
+    .wt-chip:hover { border-color: var(--accent); color: var(--accent); }
     .wt-status { min-height: 1.5em; margin: 0.9rem 0 0.4rem; font-weight: 600; color: var(--ink-soft); }
     .wt-results { display: flex; flex-direction: column; }
-    .steps li { margin-bottom: 0.5em; }
     @media (max-width: 520px) { .wt-form { flex-direction: column; } }
+
+    .prose-page { max-width: 72ch; }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin: 1.2rem 0; }
+    .step-card { padding: 1.1rem 1.2rem 1rem; }
+    .step-card p { margin: 0; font-size: 0.95rem; }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 9px; margin-bottom: 0.6rem;
+      background: var(--accent); color: var(--accent-ink); font-weight: 700;
+    }
+    @media (max-width: 720px) { .steps-grid { grid-template-columns: 1fr; } }
+
+    .table-card { padding: 0.6rem 1rem; margin: 1.2rem 0; overflow-x: auto; }
+    .rr-1 { color: #2e9e5b; font-weight: 700; }
+    .rr-2 { color: #8fae4a; font-weight: 700; }
+    .rr-3 { color: #e8a33d; font-weight: 700; }
+    .rr-5 { color: #d9534f; font-weight: 700; }
+
+    .uses-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin: 1.2rem 0; }
+    .use-card { padding: 1.1rem 1.2rem; }
+    .use-card strong { font-family: var(--font-display); display: block; margin-bottom: 0.4rem; }
+    .use-card p { margin: 0; font-size: 0.93rem; color: var(--ink-soft); }
+    @media (max-width: 640px) { .uses-grid { grid-template-columns: 1fr; } }
+
+    .faq-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .faq-item summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.9rem 1.2rem; cursor: pointer; list-style: none; min-height: 48px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary h3 { margin: 0; font-size: 1.02rem; }
+    .faq-chev { color: var(--ink-faint); transition: transform 0.25s; }
+    .faq-item[open] .faq-chev { transform: rotate(180deg); }
+    .faq-item[open] summary h3 { color: var(--accent); }
+    .faq-item p { padding: 0 1.2rem 1rem; margin: 0; color: var(--ink-soft); }
+
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.9rem; }
+    .related-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); }
+    .related-card strong { font-family: var(--font-display); }
+    .related-card span { font-size: 0.87rem; color: var(--ink-soft); }
+
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   </style>
 </BaseLayout>

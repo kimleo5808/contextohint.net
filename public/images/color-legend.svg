@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" role="img" aria-label="Contexto color legend: green means roughly top 300 ranks, yellow the middle distance, red far away">
+  <defs>
+    <style>
+      .lab { font: 700 15px 'Segoe UI', sans-serif; }
+      .sub { font: 500 12.5px Consolas, monospace; }
+    </style>
+  </defs>
+  <g>
+    <rect x="10" y="18" width="170" height="26" rx="13" fill="#2e9e5b"/>
+    <text x="95" y="36" text-anchor="middle" class="lab" fill="#ffffff">GREEN</text>
+    <text x="95" y="72" text-anchor="middle" class="sub" fill="#2e9e5b">rank ≈ 1–300</text>
+    <text x="95" y="94" text-anchor="middle" class="sub" fill="#8a988f">right neighborhood — dig</text>
+  </g>
+  <g>
+    <rect x="195" y="18" width="170" height="26" rx="13" fill="#e8a33d"/>
+    <text x="280" y="36" text-anchor="middle" class="lab" fill="#ffffff">YELLOW</text>
+    <text x="280" y="72" text-anchor="middle" class="sub" fill="#e8a33d">rank ≈ 300–1,500</text>
+    <text x="280" y="94" text-anchor="middle" class="sub" fill="#8a988f">theme close, area wrong</text>
+  </g>
+  <g>
+    <rect x="380" y="18" width="170" height="26" rx="13" fill="#d9534f"/>
+    <text x="465" y="36" text-anchor="middle" class="lab" fill="#ffffff">RED</text>
+    <text x="465" y="72" text-anchor="middle" class="sub" fill="#d9534f">rank &gt; 1,500</text>
+    <text x="465" y="94" text-anchor="middle" class="sub" fill="#8a988f">change direction entirely</text>
+  </g>
+</svg>

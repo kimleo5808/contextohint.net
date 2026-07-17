@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" role="img" aria-label="A map of word meanings: guesses move from far red words through warmer amber words to the green target">
+  <defs>
+    <linearGradient id="path-heat" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9534f"/>
+      <stop offset="0.55" stop-color="#e8a33d"/>
+      <stop offset="1" stop-color="#2e9e5b"/>
+    </linearGradient>
+    <radialGradient id="target-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2e9e5b" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#2e9e5b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- background dot cloud: the vector space -->
+  <g fill="#8a988f" opacity="0.35">
+    <circle cx="40" cy="60" r="3"/><circle cx="90" cy="140" r="2.5"/><circle cx="60" cy="230" r="3"/>
+    <circle cx="130" cy="40" r="2.5"/><circle cx="150" cy="300" r="3"/><circle cx="210" cy="70" r="2.5"/>
+    <circle cx="250" cy="280" r="3"/><circle cx="300" cy="40" r="2.5"/><circle cx="330" cy="310" r="2.5"/>
+    <circle cx="390" cy="60" r="3"/><circle cx="460" cy="40" r="2.5"/><circle cx="520" cy="90" r="3"/>
+    <circle cx="500" cy="300" r="2.5"/><circle cx="420" cy="320" r="3"/><circle cx="30" cy="300" r="2.5"/>
+    <circle cx="540" cy="200" r="2.5"/><circle cx="200" cy="180" r="2.5"/><circle cx="120" cy="190" r="2"/>
+    <circle cx="280" cy="120" r="2"/><circle cx="350" cy="90" r="2"/>
+  </g>
+
+  <!-- guess path -->
+  <path d="M70 90 C 150 120, 200 220, 285 235 S 420 210, 452 176"
+        fill="none" stroke="url(#path-heat)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
+
+  <!-- guess stops -->
+  <g font-family="Consolas, monospace" font-size="13">
+    <circle cx="70" cy="90" r="9" fill="#d9534f"/>
+    <text x="86" y="84" fill="#d9534f">“ocean” · #4,821</text>
+
+    <circle cx="285" cy="235" r="9" fill="#e8a33d"/>
+    <text x="300" y="262" fill="#e8a33d">“screen” · #310</text>
+
+    <circle cx="400" cy="212" r="9" fill="#8fae4a"/>
+    <text x="292" y="196" fill="#8fae4a">“toolbar” · #2</text>
+  </g>
+
+  <!-- target -->
+  <circle cx="452" cy="176" r="56" fill="url(#target-glow)"/>
+  <circle cx="452" cy="176" r="13" fill="#2e9e5b"/>
+  <circle cx="452" cy="176" r="20" fill="none" stroke="#2e9e5b" stroke-width="2" opacity="0.5"/>
+  <text x="452" y="140" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#2e9e5b">SECRET WORD</text>
+</svg>

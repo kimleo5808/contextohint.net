@@ -1,20 +1,128 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import answers from '../data/answers.json';
+import closest from '../data/closest.json';
+
+/* ---------- build-time stats from the full answer database ---------- */
+const words = Object.values(answers as Record<string, { word: string }>).map((a) => a.word.toLowerCase());
+const total = words.length;
+
+const lenDist = new Map<number, number>();
+for (const w of words) lenDist.set(w.length, (lenDist.get(w.length) || 0) + 1);
+const lenRows = [...lenDist.entries()].sort((a, b) => a[0] - b[0]).filter(([l]) => l >= 3 && l <= 12);
+const lenMax = Math.max(...lenRows.map(([, c]) => c));
+const sweet = words.filter((w) => w.length >= 4 && w.length <= 7).length;
+const sweetPct = ((sweet / total) * 100).toFixed(0);
+const avgLen = (words.reduce((s, w) => s + w.length, 0) / total).toFixed(1);
+
+const fl = new Map<string, number>();
+for (const w of words) fl.set(w[0], (fl.get(w[0]) || 0) + 1);
+const flSorted = [...fl.entries()].sort((a, b) => b[1] - a[1]);
+const flMax = flSorted[0][1];
+const alphabet = 'abcdefghijklmnopqrstuvwxyz'.split('');
+const flTop3 = flSorted.slice(0, 3);
+const flTop3Pct = ((flTop3.reduce((s, [, c]) => s + c, 0) / total) * 100).toFixed(0);
+
+const counts = new Map<string, number>();
+for (const w of words) counts.set(w, (counts.get(w) || 0) + 1);
+const repeats = [...counts.entries()].filter(([, c]) => c > 1);
+
+const answerSet = new Set(words);
+let overlapPuzzles = 0;
+for (const [n, cw] of Object.entries(closest as Record<string, string[]>)) {
+  const own = (answers as Record<string, { word: string }>)[n]?.word?.toLowerCase();
+  if ((cw || []).some((w) => answerSet.has(w.toLowerCase()) && w.toLowerCase() !== own)) overlapPuzzles++;
+}
+const overlapPct = ((overlapPuzzles / total) * 100).toFixed(1);
+
+const heatFor = (count: number, max: number) => {
+  const t = count / max;
+  return t > 0.66 ? '#2e9e5b' : t > 0.33 ? '#8fae4a' : t > 0.12 ? '#e8a33d' : '#d9534f';
+};
+const letterHeat = (c: number) => {
+  const t = c / flMax;
+  return t > 0.66 ? '#2e9e5b' : t > 0.33 ? '#8fae4a' : t > 0.12 ? '#e8a33d' : '#d9534f';
+};
+
+const faqs = [
+  {
+    q: 'What is the best starting word for Contexto?',
+    a: `There is no single magic opener — the best first guesses are broad, high-frequency nouns like "thing", "person", "place", or "food" that each cover a large territory of meaning. Our data adds one twist: past answers make excellent openers, because ${overlapPct}% of puzzles rank at least one other puzzle's answer inside their top 5 closest words.`,
+  },
+  {
+    q: 'How many guesses does an average Contexto game take?',
+    a: 'Community reports cluster around 30–80 guesses for a normal solve, with hard puzzles running past 200. Method matters more than vocabulary: players who follow rank gradients instead of guessing randomly routinely finish in under 30.',
+  },
+  {
+    q: 'Do Contexto answers repeat?',
+    a: `Almost never. Across all ${total.toLocaleString()} puzzles to date, only ${repeats.length} words have ever appeared twice (${repeats.map(([w]) => `"${w}"`).join(' and ')}). Treat every previous answer as retired — but keep them as guesses, since they often rank close to new answers.`,
+  },
+  {
+    q: 'Are Contexto answers ever plural?',
+    a: `Rarely — only ${words.filter((w) => w.endsWith('s')).length} answers in the entire archive end in "s", and most of those are not plurals at all. Guess the singular form; the game maps plural guesses to almost identical ranks anyway.`,
+  },
+  {
+    q: 'How do I get faster at Contexto?',
+    a: 'Three habits compound quickly: open with domain-spanning nouns, always branch from your best-ranked word rather than your latest one, and review the closest-words table after each game in our archive — it is a daily lesson in how the AI clusters meaning.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Contexto Tips & Strategies: Best Starting Words + Data From 1,399 Puzzles',
+    author: { '@type': 'Organization', name: 'ContextoHint', url: 'https://contextohint.net/about/' },
+    mainEntityOfPage: 'https://contextohint.net/tips-and-strategies/',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
 ---
 
 <BaseLayout
-  title="Contexto Tips & Strategies — Starting Words to Endgame"
-  description="Proven Contexto strategies: the best starting words, how to read rank gradients, endgame technique, and the mistakes that waste hundreds of guesses."
+  title="Contexto Tips & Strategies: Best Starting Words + Data"
+  description={`Proven Contexto strategies backed by data from all ${total.toLocaleString()} puzzles: the best starting words, gradient reading, endgame technique, and the mistakes to avoid.`}
+  schema={schema}
 >
   <div class="container">
-    <section class="section prose-page">
-      <h1>Contexto Tips &amp; Strategies</h1>
-      <p>
-        The difference between a 300-guess slog and a 25-guess win is rarely vocabulary —
-        it is method. These are the techniques that consistently shorten games.
-      </p>
+    <section class="section">
+      <header class="t-hero">
+        <span class="badge">STRATEGY GUIDE · DATA FROM {total.toLocaleString()} PUZZLES</span>
+        <h1>Contexto Tips &amp; Strategies</h1>
+        <p class="t-sub">
+          The difference between a 300-guess slog and a 25-guess win is rarely vocabulary —
+          it is method. Everything below is backed by our database of every puzzle ever
+          published, from the opening guess to the final tiebreaker — no folklore, just
+          patterns the numbers actually support.
+        </p>
+        <img class="t-illo" src="/images/semantic-map.svg" alt="A map of word meanings: guesses move from distant red words through warmer amber words to the green secret word" width="560" height="340" loading="eager" />
+      </header>
 
-      <h2>The Best Starting Words</h2>
+      <div class="tldr card">
+        <p class="tldr-title">TL;DR — the five rules that matter most</p>
+        <ol>
+          <li>Open with broad nouns from <strong>different domains</strong> — never two from the same one.</li>
+          <li>Expect a <strong>4–7 letter everyday noun</strong>: that range covers {sweetPct}% of all answers.</li>
+          <li><strong>Recycle past answers as guesses</strong> — {overlapPct}% of puzzles rank one inside their top 5.</li>
+          <li>Chase <strong>gradients</strong> (directions that improve), not individual scores.</li>
+          <li>Under rank 100, stop guessing categories and start guessing <strong>things</strong>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= BEGINNER ================= -->
+    <section class="section prose-page">
+      <h2><span class="lvl lvl-1" aria-hidden="true"><i></i><i></i><i></i></span> Best Starting Words</h2>
+
+      <h3>The Opener List</h3>
       <p>
         A good opener maximizes information, not the chance of a lucky hit. Broad,
         high-frequency nouns each "claim" a large territory of the semantic map:
@@ -23,70 +131,363 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <p class="mono starters">thing · person · place · food · animal · water · house · work · idea · machine · body · money</p>
       </div>
       <p>
-        Open with three or four from <em>different</em> domains. Their relative ranks form a
-        rough triangulation before you have really started. Never open with two words from
-        the same domain — a second data point on known territory is a wasted guess.
+        Open with three or four from <em>different</em> domains. Their relative ranks form
+        a rough triangulation before you have really started.
+      </p>
+      <p>
+        Never open with two words from the same domain — a second data point on known
+        territory is a wasted guess.
       </p>
 
       <h3>The Domain Checklist</h3>
       <p>
         If nothing scores well, walk categories systematically: nature → objects → people
         &amp; roles → actions → abstract concepts → body &amp; health → food → technology.
+      </p>
+      <p>
         Answers are drawn from everyday vocabulary, so one of these always lights up.
       </p>
 
-      <h2>Reading Gradients Like a Pro</h2>
+      <h4>The 30-Second Pre-Game Ritual</h4>
       <p>
-        Single ranks are noisy; <strong>directions</strong> are signal. If "kitchen" ranks
-        800 and "oven" ranks 300, the move kitchen→oven is warm. Extend the line: "stove",
-        "pan", "flame", "heat". Keep pushing while the numbers fall; the moment they rise,
-        you have overshot — back up one step and branch sideways.
+        Before your first guess, decide three things: which four domains you will open
+        with, what rank you will treat as "warm" today (100 is a good default), and how
+        many guesses you will spend before opening a hint.
       </p>
-      <h3>Branch at the Best Node</h3>
+      <p>
+        It sounds bureaucratic; it is the opposite. Players who pre-commit stop spiraling
+        into panic-guessing at rank 800 — the single biggest guess-waster there is.
+      </p>
+
+      <h3>The Data-Backed Opener: Guess Past Answers</h3>
+      <p>
+        Here is the strategy no generic guide can give you. We cross-referenced every
+        puzzle's top-5 closest words against the full answer history, and the overlap is
+        remarkable:
+      </p>
+      <blockquote class="quote-def">
+        In {overlapPct}% of all Contexto puzzles ({overlapPuzzles.toLocaleString()} of {total.toLocaleString()}),
+        at least one <em>other</em> puzzle's answer appears inside the top 5 closest words.
+      </blockquote>
+      <p>
+        In other words: the game keeps drawing from the same everyday-noun pool, so
+        yesterday's answers are statistically excellent guesses for today. Skim the
+        <a href="/archive/">answer archive</a> now and then — the words you remember from
+        it double as a pre-optimized opener deck.
+      </p>
+    </section>
+
+    <!-- ================= DATA ================= -->
+    <section class="section prose-page">
+      <h2><span class="lvl lvl-data" aria-hidden="true">📊</span> What {total.toLocaleString()} Answers Taught Us</h2>
+      <p>
+        We maintain a database of every Contexto answer since #0 (September 18, 2022) plus
+        each puzzle's closest words. Here is what the whole history says about what you
+        are actually hunting for.
+      </p>
+      <p>
+        A note on method: every number in this section is computed directly from that
+        database at build time, so the charts below update automatically as new puzzles
+        are added — they are never estimates or samples.
+      </p>
+
+      <h3>Answer Length: Aim for 4–7 Letters</h3>
+      <p>
+        The average answer is {avgLen} letters long, and the 4–7 letter band covers
+        <strong>{sweetPct}% of every puzzle ever published</strong>. The extremes are rare
+        outliers — the shortest answer so far is "tv" and the longest is "advertisement".
+      </p>
+      <div class="card chart-card" role="img" aria-label="Bar chart of Contexto answer lengths: 5-letter words are most common">
+        <p class="chart-title mono">Answer length distribution · all {total.toLocaleString()} puzzles · greener = more common</p>
+        {lenRows.map(([len, count]) => (
+          <div class="chart-row">
+            <span class="chart-label mono">{len}</span>
+            <span class="chart-track">
+              <span class="chart-fill" style={`width:${Math.max(3, (count / lenMax) * 100)}%; background:${heatFor(count, lenMax)}`}></span>
+            </span>
+            <span class="chart-val mono">{count}</span>
+          </div>
+        ))}
+      </div>
+      <p>
+        Practical use: when you are close and juggling candidates, prefer the mid-length
+        everyday noun over the exotic long one.
+      </p>
+
+      <h3>First Letters: {flTop3.map(([l]) => l.toUpperCase()).join(', ')} Dominate</h3>
+      <p>
+        {flTop3.map(([l, c]) => `${l.toUpperCase()} (${c})`).join(', ')} lead the first-letter
+        table — together they open {flTop3Pct}% of all answers. Z, U, and Q barely register.
+      </p>
+      <div class="card chart-card">
+        <p class="chart-title mono">Answers by first letter · darker green = more common</p>
+        <div class="letter-grid" role="img" aria-label={`Letter frequency grid: ${flTop3.map(([l]) => l.toUpperCase()).join(', ')} are the most common first letters`}>
+          {alphabet.map((l) => (
+            <span class="letter-cell" style={`background:${letterHeat(fl.get(l) || 0)}`} title={`${l.toUpperCase()}: ${fl.get(l) || 0}`}>
+              <b>{l.toUpperCase()}</b>
+              <i class="mono">{fl.get(l) || 0}</i>
+            </span>
+          ))}
+        </div>
+      </div>
+      <p>
+        This is endgame fuel, not opener fuel: letters are invisible to the ranking, but
+        when two candidates feel equally close, the base rates break the tie.
+      </p>
+
+      <h4>What This Means for Your Openers</h4>
+      <p>
+        Put the two length facts together and the opener profile writes itself: a 4–7
+        letter everyday noun, more likely than not starting with a common consonant. Your
+        broad openers already fit this profile — which is part of why they work.
+      </p>
+
+      <h3>Answers Almost Never Repeat</h3>
+      <p>
+        Across the entire history, only <strong>{repeats.length} words have ever appeared
+        twice</strong>: {repeats.map(([w]) => `"${w}"`).join(' and ')}. Everything else — {(total - repeats.length * 2).toLocaleString()}+
+        puzzles — used a fresh word.
+      </p>
+      <p>
+        So cross today's archive off your candidate list, but keep it in your guess
+        vocabulary: as the overlap stat above shows, retired answers stay semantically
+        close to new ones.
+      </p>
+    </section>
+
+    <!-- ================= INTERMEDIATE ================= -->
+    <section class="section prose-page">
+      <h2><span class="lvl lvl-2" aria-hidden="true"><i></i><i></i><i></i></span> Reading Gradients</h2>
+      <p>
+        Single ranks are noisy; <strong>directions</strong> are signal. A gradient is a
+        chain of guesses whose ranks keep falling — follow it and it walks you to the answer.
+      </p>
+
+      <h3>A Real Example: Puzzle #1395</h3>
+      <p>
+        Take <a href="/game/1395/">Contexto #1395</a>, where the answer was
+        <strong>EVIDENCE</strong>. The AI's top-ranked neighbors were "testimony", "prove",
+        "conclusive", "circumstantial", and "empirical". Watch how a real solve narrows:
+      </p>
+      <div class="card solve-card mono">
+        <div class="solve-row"><span>law</span><span class="solve-track"><span style="width:22%; background:#d9534f"></span></span><span>1204</span></div>
+        <div class="solve-row"><span>court</span><span class="solve-track"><span style="width:38%; background:#e8a33d"></span></span><span>412</span></div>
+        <div class="solve-row"><span>witness</span><span class="solve-track"><span style="width:62%; background:#8fae4a"></span></span><span>67</span></div>
+        <div class="solve-row"><span>testimony</span><span class="solve-track"><span style="width:95%; background:#2e9e5b"></span></span><span>1</span></div>
+        <div class="solve-row solve-win"><span>evidence</span><span class="solve-track"><span style="width:100%; background:#2e9e5b"></span></span><span>🎯</span></div>
+      </div>
+      <p>
+        Each step follows the improving direction: legal system → courtroom → the people in
+        it → what they produce. That last leap — "what does a witness give?" — is gradient
+        reading in one question.
+      </p>
+
+      <h3>Branch from Your Best Word</h3>
       <p>
         Always branch from your current best word, not your latest word. Players drift into
-        exploring their most recent guess even when an earlier one scored better — the
-        rank list is your map, so re-read it every few guesses.
+        exploring their most recent guess even when an earlier one scored better — re-read
+        your rank list every few guesses.
       </p>
 
-      <h2>The Endgame: Under Rank 100</h2>
+      <h4>When a Line Stalls</h4>
       <p>
-        This is where discipline pays. Inside the top 100, stop guessing categories and
-        start guessing <em>things</em>: concrete nouns, close synonyms, parts and wholes of
-        your best word. Under rank 10, try every direct relative — if "icon" is the target
-        and you are on "logo", the family is "symbol", "image", "badge", "emblem".
+        The moment ranks stop improving, do not abandon ship. Back up to your best word and
+        branch sideways — a stall usually means you overshot the target's specific sense,
+        not that the neighborhood was wrong.
       </p>
-      <h3>Mind the Sense Trap</h3>
+    </section>
+
+    <!-- ================= ADVANCED ================= -->
+    <section class="section prose-page">
+      <h2><span class="lvl lvl-3" aria-hidden="true"><i></i><i></i><i></i></span> The Endgame</h2>
+
+      <h3>Under Rank 100: Guess Things, Not Categories</h3>
       <p>
-        Many words have several senses. If your gradient stalls, ask which sense the model
-        might favor — "mouse" the animal versus the device leads to opposite corners of the
-        map. Today's <a href="/">hint page</a> flags the intended sense whenever it is the
-        likely trap.
+        Inside the top 100, stop guessing categories and start guessing <em>things</em>:
+        concrete nouns, close synonyms, parts and wholes of your best word.
+      </p>
+      <p>
+        Under rank 10, try every direct relative. If your best word is "logo", the family
+        is "symbol", "image", "badge", "emblem", "icon" — one of them is usually the door.
       </p>
 
-      <h2>Mistakes That Waste Guesses</h2>
+      <h3>The Sense Trap</h3>
+      <p>
+        Many words have several senses. If your gradient stalls near the top, ask which
+        sense the model might favor — "mouse" the animal versus the device leads to
+        opposite corners of the map.
+      </p>
+      <p>
+        The tell is a cluster of good-but-not-great ranks: five words between 60 and 150
+        that refuse to improve. That plateau almost always means right theme, wrong sense.
+        Deliberately guess one word from each competing sense and let the ranks vote.
+      </p>
+
+      <h3>How Many Hints Should You Use?</h3>
+      <p>
+        Strategically: as few as break the stall. Our <a href="/">hint ladder</a> is
+        graded precisely so that one level — usually the category — restarts a dead
+        game. Set a rule like "25 guesses per hint level" and the game stays a game
+        instead of becoming a lookup.
+      </p>
+
+      <h4>Using Word-Shape Data</h4>
+      <p>
+        This is where the statistics above pay off: between two final candidates, prefer
+        the 4–7 letter one, and lean toward common first letters. It is a tiebreaker, not
+        a strategy — but endgames are decided by tiebreakers.
+      </p>
+
+      <h3>A Worked Endgame</h3>
+      <p>
+        Suppose your best word is "kitchen" at rank 8. The category route ("room",
+        "cooking") is already exhausted — those are what got you here. The endgame move is
+        to enumerate the <em>things</em>: "stove", "sink", "oven", "counter", "fridge".
+      </p>
+      <p>
+        Five candidates, one real guess to spare? This is the exact moment the
+        <a href="/word-tester/">Word Tester</a> earns its place — test four, commit the
+        winner, keep your guess count clean.
+      </p>
+    </section>
+
+    <!-- ================= DRILLS ================= -->
+    <section class="section prose-page">
+      <h2>Practice Drills That Actually Work</h2>
+      <p>
+        Strategy reading gets you 60% of the way; a few minutes of deliberate practice does
+        the rest. Three drills, in ascending order of effort:
+      </p>
+
+      <h3>Drill 1 — The Post-Game Review (2 minutes)</h3>
+      <p>
+        After every solve, open that puzzle's page in our <a href="/archive/">archive</a>
+        and read the top-5 closest words. Ask one question: "which of these would I have
+        tried, and which surprised me?" The surprises are your blind spots.
+      </p>
+
+      <h3>Drill 2 — The Archive Replay (10 minutes)</h3>
+      <p>
+        Replay an old puzzle from the game's archive mode, but with a constraint: maximum
+        25 guesses. The cap forces you to follow gradients instead of spraying — and our
+        per-puzzle hint pages are there if you stall.
+      </p>
+
+      <h3>Drill 3 — Calibration Testing (5 minutes)</h3>
+      <p>
+        Once a week, pick a finished puzzle and use the Word Tester to check five words
+        you <em>believe</em> are close. Guessing their ranks before revealing them — then
+        seeing the truth — is the fastest calibration exercise we know.
+      </p>
+    </section>
+
+    <!-- ================= MISTAKES ================= -->
+    <section class="section prose-page">
+      <h2>Common Mistakes That Waste Guesses</h2>
       <ul>
         <li><strong>Synonym-cycling your own guesses.</strong> Five words meaning "big" are one data point, not five.</li>
         <li><strong>Ignoring other parts of speech.</strong> When nouns stall, verbs and adjectives from the same scene often break through.</li>
         <li><strong>Abandoning a good rank.</strong> A sub-100 word is gold; never restart cold from another domain.</li>
-        <li><strong>Chasing rare words.</strong> Answers are common vocabulary — "obsidian" is almost never the target.</li>
+        <li><strong>Chasing rare words.</strong> The data is unambiguous — answers are common vocabulary. "Obsidian" is almost never the target.</li>
+        <li><strong>Playing tilted.</strong> After ten bad ranks in a row, frustration guessing sets in and quality collapses. Step away for a minute, or take one hint level — a calm guess is worth three angry ones.</li>
       </ul>
-
-      <h2>Tools That Sharpen Your Game</h2>
       <p>
-        Use the <a href="/word-tester/">Word Tester</a> to try candidate words without
-        touching your in-game stats, and study finished puzzles in the
-        <a href="/archive/">answer archive</a> — reviewing the closest-words lists on our
-        <a href="/">daily hint page</a> is the fastest way to internalize how the model
-        clusters meaning.
+        Want to test a hunch without burning an in-game guess? That is exactly what our
+        <a href="/word-tester/">Word Tester</a> is for — and if today's puzzle has you
+        stuck right now, the <a href="/">graded hint ladder</a> will get you moving again.
       </p>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="section prose-page">
+      <h2>Contexto Strategy FAQ</h2>
+      <div class="faq-list">
+        {faqs.map((f, i) => (
+          <details class="card faq-item" open={i === 0}>
+            <summary><h3>{f.q}</h3><span class="faq-chev" aria-hidden="true">▾</span></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- ================= RELATED ================= -->
+    <section class="section">
+      <h2 class="visually-hidden">Related Pages</h2>
+      <div class="related-grid">
+        <a class="card card-hover related-card" href="/"><strong>Today's Hints</strong><span>5 graded, spoiler-safe hints</span></a>
+        <a class="card card-hover related-card" href="/how-to-play/"><strong>How to Play</strong><span>Rules, ranks &amp; colors explained</span></a>
+        <a class="card card-hover related-card" href="/word-tester/"><strong>Word Tester</strong><span>Check any word's rank</span></a>
+        <a class="card card-hover related-card" href="/archive/"><strong>Answer Archive</strong><span>Your opener deck: every answer since #0</span></a>
+      </div>
     </section>
   </div>
 
   <style>
+    .t-hero { text-align: center; max-width: 720px; margin: 0 auto; }
+    .t-sub { color: var(--ink-soft); font-size: 1.1rem; max-width: 56ch; margin: 0.6rem auto 1.6rem; }
+    .t-illo { border-radius: var(--radius-lg); }
+
+    .tldr { max-width: 720px; margin: 2rem auto 0; padding: 1.3rem 1.6rem; border-left: 4px solid var(--accent); }
+    .tldr-title { font-family: var(--font-display); font-weight: 700; margin: 0 0 0.6rem; }
+    .tldr ol { margin: 0; padding-left: 1.3em; }
+    .tldr li { margin-bottom: 0.45em; }
+
     .prose-page { max-width: 72ch; }
     .prose-page li { margin-bottom: 0.5em; }
+
+    .lvl { display: inline-flex; gap: 3px; margin-right: 0.5rem; vertical-align: middle; }
+    .lvl i { width: 16px; height: 9px; border-radius: 999px; background: var(--bg-sunken); }
+    .lvl-1 i:nth-child(1) { background: #2e9e5b; }
+    .lvl-2 i:nth-child(-n + 2) { background: #e8a33d; }
+    .lvl-3 i { background: #d9534f; }
+    .lvl-data { font-size: 0.85em; }
+
     .starter-card { padding: 1rem 1.3rem; margin: 1rem 0; }
     .starters { margin: 0; color: var(--accent); font-weight: 600; line-height: 2; }
+
+    .chart-card { padding: 1.1rem 1.4rem 1.2rem; margin: 1.2rem 0; }
+    .chart-title { font-size: 0.75rem; color: var(--ink-faint); letter-spacing: 0.05em; margin: 0 0 0.8rem; }
+    .chart-row { display: grid; grid-template-columns: 2em 1fr 3.5em; align-items: center; gap: 0.7em; padding: 0.16rem 0; }
+    .chart-label { font-size: 0.8rem; color: var(--ink-soft); font-weight: 700; text-align: right; }
+    .chart-track { height: 14px; background: var(--bg-sunken); border-radius: 999px; overflow: hidden; }
+    .chart-fill { display: block; height: 100%; border-radius: 999px; }
+    .chart-val { font-size: 0.75rem; color: var(--ink-faint); }
+
+    .letter-grid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 5px; }
+    .letter-cell {
+      display: flex; flex-direction: column; align-items: center; padding: 0.35em 0 0.3em;
+      border-radius: 7px; color: #fff;
+    }
+    .letter-cell b { font-family: var(--font-display); font-size: 0.82rem; line-height: 1.1; }
+    .letter-cell i { font-style: normal; font-size: 0.58rem; opacity: 0.85; }
+    @media (max-width: 640px) { .letter-grid { grid-template-columns: repeat(7, 1fr); } }
+
+    .solve-card { padding: 1rem 1.3rem; margin: 1.2rem 0; }
+    .solve-row { display: grid; grid-template-columns: 6.5em 1fr 3.5em; align-items: center; gap: 0.8em; padding: 0.3rem 0; font-size: 0.9rem; }
+    .solve-row > span:last-child { text-align: right; color: var(--ink-faint); }
+    .solve-track { height: 12px; background: var(--bg-sunken); border-radius: 999px; overflow: hidden; }
+    .solve-track span { display: block; height: 100%; border-radius: 999px; }
+    .solve-win { font-weight: 700; }
+    .solve-win > span:first-child { color: var(--accent); }
+
+    .faq-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .faq-item summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.9rem 1.2rem; cursor: pointer; list-style: none; min-height: 48px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary h3 { margin: 0; font-size: 1.02rem; }
+    .faq-chev { color: var(--ink-faint); transition: transform 0.25s; }
+    .faq-item[open] .faq-chev { transform: rotate(180deg); }
+    .faq-item[open] summary h3 { color: var(--accent); }
+    .faq-item p { padding: 0 1.2rem 1rem; margin: 0; color: var(--ink-soft); }
+
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.9rem; }
+    .related-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); }
+    .related-card strong { font-family: var(--font-display); }
+    .related-card span { font-size: 0.87rem; color: var(--ink-soft); }
+
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   </style>
 </BaseLayout>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" role="img" aria-label="Example Contexto guess list: closer guesses get greener, longer bars">
+  <defs>
+    <style>
+      .w { font: 600 16px 'Segoe UI', sans-serif; }
+      .r { font: 700 14px Consolas, monospace; }
+    </style>
+  </defs>
+  <rect width="520" height="300" rx="18" fill="none"/>
+
+  <!-- input box -->
+  <rect x="24" y="22" width="472" height="44" rx="10" fill="none" stroke="#8a988f" stroke-width="2" opacity="0.6"/>
+  <text x="42" y="50" class="w" fill="#8a988f">type a word…</text>
+
+  <!-- guess rows -->
+  <g>
+    <rect x="24" y="86" width="440" height="40" rx="8" fill="#2e9e5b" opacity="0.92"/>
+    <text x="42" y="112" class="w" fill="#ffffff">toolbar</text>
+    <text x="446" y="112" class="r" fill="#ffffff" text-anchor="end">2</text>
+  </g>
+  <g>
+    <rect x="24" y="136" width="360" height="40" rx="8" fill="#8fae4a" opacity="0.92"/>
+    <text x="42" y="162" class="w" fill="#ffffff">image</text>
+    <text x="366" y="162" class="r" fill="#ffffff" text-anchor="end">3</text>
+  </g>
+  <g>
+    <rect x="24" y="186" width="250" height="40" rx="8" fill="#e8a33d" opacity="0.92"/>
+    <text x="42" y="212" class="w" fill="#ffffff">screen</text>
+    <text x="256" y="212" class="r" fill="#ffffff" text-anchor="end">310</text>
+  </g>
+  <g>
+    <rect x="24" y="236" width="150" height="40" rx="8" fill="#d9534f" opacity="0.92"/>
+    <text x="42" y="262" class="w" fill="#ffffff">ocean</text>
+    <text x="156" y="262" class="r" fill="#ffffff" text-anchor="end">4821</text>
+  </g>
+</svg>

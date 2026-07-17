@@ -1,7 +1,44 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import today from '../data/today.json';
+
+const { n } = today;
+
+const faqs = [
+  {
+    q: 'Is Contexto free to play?',
+    a: 'Yes — the game is free in any browser with no account required, and it also has official mobile apps. Our hints, answers, and Word Tester are free too.',
+  },
+  {
+    q: 'How many guesses do you get in Contexto?',
+    a: 'Unlimited. There is no guess cap and no timer — the challenge is finishing in as few guesses as possible, not beating a limit.',
+  },
+  {
+    q: 'What does the number next to my guess mean?',
+    a: 'It is your word\'s similarity rank: its position in the full closeness list for today\'s secret word. Rank #1 is the closest word in the dictionary that is not the answer itself; #5,000 is far away.',
+  },
+  {
+    q: 'Does spelling or word length matter?',
+    a: 'No. Contexto compares meanings, not letters — "cat" and "category" are unrelated to the game despite sharing letters. Letter patterns only help you at the very end, when choosing between two close candidates.',
+  },
+  {
+    q: 'Can I play past Contexto puzzles?',
+    a: 'Yes. The game\'s archive mode lets you replay any previous puzzle — and our answer archive has hints and full analysis for every one of them, back to #0.',
+  },
+  {
+    q: 'What is a good score in Contexto?',
+    a: 'Under 30 guesses is a strong solve, under 15 is excellent, and single digits usually mean a lucky opener. Anything under 80 is perfectly respectable — the community average sits somewhere in that band on normal days.',
+  },
+];
 
 const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'How to Play Contexto: Rules, Ranks & Colors Explained',
+    author: { '@type': 'Organization', name: 'ContextoHint', url: 'https://contextohint.net/about/' },
+    mainEntityOfPage: 'https://contextohint.net/how-to-play/',
+  },
   {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
@@ -10,89 +47,411 @@ const schema = [
       { '@type': 'HowToStep', name: 'Open the game', text: 'Open the official Contexto game — a new puzzle goes live at midnight local time.' },
       { '@type': 'HowToStep', name: 'Guess any word', text: 'Type any English word. The AI ranks it by how close its meaning is to the secret word.' },
       { '@type': 'HowToStep', name: 'Follow the ranks', text: 'Lower rank = closer meaning. Use each result to steer your next guess toward warmer territory.' },
-      { '@type': 'HowToStep', name: 'Find the word', text: 'Keep narrowing the semantic neighborhood until you hit rank zero — the answer.' },
+      { '@type': 'HowToStep', name: 'Find the word', text: 'Keep narrowing the semantic neighborhood until you hit the answer.' },
     ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
   },
 ];
 ---
 
 <BaseLayout
-  title="How to Play Contexto — Complete Beginner's Guide"
-  description="Learn how to play Contexto: how the AI ranking works, what the green, yellow, and red bars mean, and how to go from 300 guesses to 30."
+  title="How to Play Contexto: Rules, Ranks & Colors Explained"
+  description="Learn how to play Contexto in 2 minutes: how the AI ranking works, what the green, yellow, and red bars mean, and a step-by-step first-game walkthrough."
   schema={schema}
 >
   <div class="container">
-    <section class="section prose-page">
-      <h1>How to Play Contexto</h1>
-      <p>
-        Contexto looks simple — a text box and a list of guesses — but the first time the
-        game tells you that "ocean" is rank 4,821 you realize this is not Wordle. This
-        guide covers everything a new player needs.
-      </p>
+    <!-- ===== HERO ===== -->
+    <section class="section">
+      <div class="h-hero">
+        <div class="h-copy">
+          <span class="badge">BEGINNER'S GUIDE</span>
+          <h1>How to Play Contexto</h1>
+          <p class="h-sub">
+            Contexto looks simple — a text box and a list of guesses — until the game tells
+            you "ocean" is rank 4,821. Two minutes here and the numbers will make sense —
+            and by the end you will know exactly what to do with every color the game
+            throws at you.
+          </p>
+          <div class="h-ctas">
+            <a class="btn btn-primary" href="#rules">Start with the Rules</a>
+            <a class="btn btn-ghost" href="/">Today's Hints (#{n})</a>
+          </div>
+        </div>
+        <img class="h-illo" src="/images/rank-bars.svg" alt="Example Contexto guess list: closer guesses get greener, longer bars — toolbar ranks 2, ocean ranks 4821" width="520" height="300" loading="eager" />
+      </div>
+    </section>
 
+    <!-- ===== RULES ===== -->
+    <section class="section prose-page" id="rules">
       <h2>The Rules in 30 Seconds</h2>
-      <ol>
-        <li>A secret word is chosen every day. It is always a single English word, usually a common noun.</li>
-        <li>You type any word, and the game ranks it: <strong>rank #1 is the closest word in the dictionary</strong> to the secret word, higher numbers are further away.</li>
-        <li>There is no guess limit and no time limit. You win when you type the secret word itself.</li>
-      </ol>
+      <div class="steps-grid">
+        <div class="card step-card"><span class="step-num mono">1</span><p>A secret word is chosen every day — always a single English word, usually a common noun.</p></div>
+        <div class="card step-card"><span class="step-num mono">2</span><p>Type any word. The game ranks it: <strong>#1 is the closest word</strong> to the secret one, higher numbers are further away.</p></div>
+        <div class="card step-card"><span class="step-num mono">3</span><p>No guess limit, no timer. You win by typing the secret word itself — the score is how few guesses it took.</p></div>
+      </div>
+      <p>
+        That is the entire rulebook. The skill is in what the numbers mean — and that is
+        where most new players get lost.
+      </p>
+      <p>
+        A new puzzle arrives at midnight in your local time zone, numbered sequentially —
+        today's is #{n}. Miss a day and nothing is lost: the archive mode keeps every past
+        puzzle playable, and our <a href="/archive/">answer archive</a> covers them all.
+      </p>
+    </section>
 
-      <h2>What the Ranking Actually Measures</h2>
+    <!-- ===== RANKING ===== -->
+    <section class="section prose-page">
+      <h2>How the Ranking Works</h2>
+
+      <h3>A Map of Meaning</h3>
       <p>
         The game uses a word-embedding model — a map of English where words that appear in
-        similar contexts sit close together. "Coffee" is near "tea" and "cup", far from
-        "algebra". Your rank is your word's position in the full closeness list for today's
-        secret word.
+        similar contexts sit close together. "Coffee" lives near "tea" and "cup", and far
+        from "algebra".
       </p>
+      <p>
+        The map was built by an AI reading enormous amounts of real text and noting which
+        words keep each other's company. No human curated it — which is why it sometimes
+        disagrees with your dictionary instincts, and why learning its quirks is half the
+        fun.
+      </p>
+      <img class="body-illo" src="/images/semantic-map.svg" alt="Guesses tracing a path across a map of meanings, from a distant red word to the green secret word" width="560" height="340" loading="lazy" />
       <blockquote class="quote-def">
-        You are not guessing spellings or letters — you are navigating a map of meaning,
-        and every guess is a compass reading.
+        You are not guessing spellings — you are navigating a map of meaning, and every
+        guess is a compass reading.
       </blockquote>
 
-      <h2>Reading the Bars</h2>
-      <ul>
-        <li><strong style="color:#2e9e5b">Green</strong> — roughly the top 300 ranks. You are in the right neighborhood; stay and dig.</li>
-        <li><strong style="color:#e8a33d">Yellow</strong> — the middle distance. The general theme may be right but the specific area is not.</li>
-        <li><strong style="color:#d9534f">Red</strong> — far away. Change direction entirely rather than trying variations.</li>
-      </ul>
+      <h4>What the Rank Number Means</h4>
+      <p>
+        Your rank is your word's position in the full closeness list for today's secret
+        word. The dictionary behind the game holds tens of thousands of entries, so even
+        rank 2,000 has already ruled out most of the map.
+      </p>
+      <p>
+        One consequence surprises everyone: a "bad" rank is still information. Three red
+        guesses in different domains eliminate three whole territories.
+      </p>
 
+      <h4>Green, Yellow &amp; Red</h4>
+      <p>The colored bar under each guess is a quick visual for the same number:</p>
+      <img class="body-illo" src="/images/color-legend.svg" alt="Color legend: green is roughly ranks 1 to 300 (right neighborhood), yellow 300 to 1500 (theme close), red beyond 1500 (change direction)" width="560" height="120" loading="lazy" />
+
+      <h3>Why Your "Perfect" Guess Ranked Badly</h3>
+      <p>
+        Every new player hits this: you guess what feels like an obvious synonym and it
+        lands at rank 900. The model is not judging dictionary meaning — it is judging
+        <em>company</em>: which words actually appear together in real writing.
+      </p>
+      <p>
+        A formal synonym that nobody uses in everyday sentences can rank worse than a
+        loosely related common word. When a "perfect" guess flops, do not argue with the
+        map — ask what ordinary word people would actually say in that context instead.
+      </p>
+    </section>
+
+    <!-- ===== VS OTHER GAMES ===== -->
+    <section class="section prose-page">
+      <h2>Contexto vs. Wordle vs. Semantle</h2>
+      <p>
+        If you arrive from another daily word game, the fastest way to understand this one
+        is by contrast:
+      </p>
+      <div class="card table-card">
+        <table>
+          <thead>
+            <tr><th></th><th>Contexto</th><th>Wordle</th><th>Semantle</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Feedback</td><td>Similarity rank</td><td>Letter positions</td><td>Raw similarity score</td></tr>
+            <tr><td>Guess limit</td><td>Unlimited</td><td>6</td><td>Unlimited</td></tr>
+            <tr><td>Core skill</td><td>Meaning navigation</td><td>Letter deduction</td><td>Meaning navigation</td></tr>
+            <tr><td>Readability</td><td>Rank + color bars</td><td>Green/yellow tiles</td><td>Decimal scores</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Wordle instincts transfer poorly — letters are irrelevant here until the endgame.
+        Semantle instincts transfer well, and most players find ranks far easier to read
+        than Semantle's raw similarity decimals.
+      </p>
+      <p>
+        The unlimited guess count changes the psychology too: there is no fail state, so
+        experimentation is free. The players who improve fastest are the ones who treat
+        early guesses as questions rather than attempts.
+      </p>
+    </section>
+
+    <!-- ===== FIRST GAME ===== -->
+    <section class="section prose-page">
       <h2>Your First Game, Step by Step</h2>
-      <h3>Step 1 — Open wide</h3>
+
+      <h3>Step 1 — Open Wide</h3>
       <p>
-        Start with three or four broad nouns from different domains: <span class="mono">person</span>,
-        <span class="mono">food</span>, <span class="mono">machine</span>, <span class="mono">nature</span>.
-        Whichever scores best tells you which quarter of the map to explore.
+        Start with three or four broad nouns from different domains:
+        <span class="mono">person</span>, <span class="mono">food</span>,
+        <span class="mono">machine</span>, <span class="mono">nature</span>.
       </p>
-      <h3>Step 2 — Follow the gradient</h3>
       <p>
-        Take your best word and try its neighbors. If <span class="mono">machine</span> leads,
-        try <span class="mono">computer</span>, <span class="mono">engine</span>,
-        <span class="mono">tool</span>. Watch which one improves the rank and push in that direction.
+        Whichever scores best tells you which quarter of the map to explore. (Our
+        <a href="/tips-and-strategies/">strategy guide</a> has a data-backed opener list.)
       </p>
-      <h3>Step 3 — Close the circle</h3>
+
+      <h3>Step 2 — Follow the Gradient</h3>
+      <p>
+        Take your best word and try its neighbors. If <span class="mono">machine</span>
+        leads, try <span class="mono">computer</span>, <span class="mono">engine</span>,
+        <span class="mono">tool</span> — and push in whichever direction the rank improves.
+      </p>
+      <p>
+        Think of it as a warmer/colder game played on meaning: each guess is a probe, and
+        the trend across your last few probes matters far more than any single number.
+      </p>
+
+      <h3>Step 3 — Close the Circle</h3>
       <p>
         Once you crack the top 100, think of the specific everyday things in that area.
-        Under rank 10? The answer is usually a direct neighbor — a synonym, a part, or the
+        Under rank 10, the answer is usually a direct neighbor — a synonym, a part, or the
         whole of your current best word.
       </p>
 
-      <h2>When You Get Stuck</h2>
+      <h4>A Full Mini-Solve, Annotated</h4>
       <p>
-        Everyone hits a wall some days — that is what this site is for. Our
-        <a href="/">daily Contexto hints</a> open one level at a time so you can get
-        un-stuck without spoiling the win, and the <a href="/word-tester/">Word Tester</a>
-        lets you check a hunch without spending a guess. For finished puzzles, the
-        <a href="/archive/">answer archive</a> has every solution since #0.
+        Here is how those three steps chain together in a real game. Openers:
+        "person" (2,100), "machine" (450), "nature" (3,800) — machine's quarter it is.
       </p>
       <p>
-        Ready to go deeper? Our <a href="/tips-and-strategies/">tips and strategies guide</a>
-        covers starting-word theory, gradient reading, and the endgame.
+        Neighbors of machine: "computer" (120), "engine" (900) — the computer direction is
+        warm. Digging: "screen" (35), "keyboard" (60), "desktop" (4). At rank 4, enumerate
+        desktop's direct relatives — "icon" wins the game.
       </p>
+      <p>
+        Eight meaningful guesses, no luck involved. That is the whole method; everything in
+        our <a href="/tips-and-strategies/">strategy guide</a> is refinement of these moves.
+      </p>
+    </section>
+
+    <!-- ===== READ RESULTS ===== -->
+    <section class="section prose-page">
+      <h2>How to Read Your Results</h2>
+      <p>Bookmark this table — it maps every rank range to what you should do next:</p>
+      <div class="card table-card">
+        <table>
+          <thead>
+            <tr><th>Rank</th><th>What it means</th><th>Your next move</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono rr-1">1–10</td><td>Practically touching it</td><td>Guess direct relatives: synonyms, parts, wholes</td></tr>
+            <tr><td class="mono rr-2">11–100</td><td>Right neighborhood</td><td>Stay here — guess concrete <em>things</em>, not categories</td></tr>
+            <tr><td class="mono rr-3">101–300</td><td>Edge of the neighborhood</td><td>Branch sideways from your best word</td></tr>
+            <tr><td class="mono rr-4">301–1,500</td><td>Theme close, area wrong</td><td>Try a different sense or sub-topic of the theme</td></tr>
+            <tr><td class="mono rr-5">1,500+</td><td>Wrong territory</td><td>Change domain entirely — the red guess still ruled one out</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Want to practice reading ranks without touching your game stats? Type a few words
+        into our <a href="/word-tester/">Word Tester</a> — it shows the exact rank for
+        today's puzzle.
+      </p>
+    </section>
+
+    <!-- ===== MODES ===== -->
+    <section class="section prose-page">
+      <h2>Modes &amp; Features Worth Knowing</h2>
+
+      <h3>Give Up</h3>
+      <p>
+        The menu's "give up" option reveals the answer and ends the day's run. Before you
+        use it, try the <a href="/">graded hint ladder</a> — a category nudge rescues most
+        stuck games without spoiling the win. If you do fold, read the closest words
+        afterwards; a lost game reviewed is worth more than a lucky one forgotten.
+      </p>
+
+      <h3>Archive Replay</h3>
+      <p>
+        You can replay any past puzzle from the game's archive. Pair it with our
+        <a href="/archive/">answer archive</a> — every past puzzle has its own hints page,
+        so you can rescue an archive run the same way as today's.
+      </p>
+
+      <h3>Streaks &amp; Stats</h3>
+      <p>
+        The game tracks your solve streak and guess counts. Nothing on this site touches
+        those numbers — checking a hint or testing a word here is invisible to your stats.
+      </p>
+
+      <h3>Sharing Your Result</h3>
+      <p>
+        After solving, the game generates a spoiler-free share card showing your guess
+        count as colored squares. Sharing it never reveals the answer — which is why your
+        group chat can compare scores before everyone has played.
+      </p>
+    </section>
+
+    <!-- ===== MISTAKES ===== -->
+    <section class="section prose-page">
+      <h2>Seven Mistakes Every New Player Makes</h2>
+      <ul>
+        <li><strong>Treating it like Wordle.</strong> Letters and word length are invisible to the ranking — meaning is everything.</li>
+        <li><strong>Quitting on red.</strong> A far rank is information: one whole territory eliminated in one guess.</li>
+        <li><strong>Guessing rare words.</strong> Answers are everyday vocabulary; "obsidian" flatters your ego and wastes a guess.</li>
+        <li><strong>Synonym-cycling.</strong> Five words meaning "big" are one data point, not five.</li>
+        <li><strong>Chasing the latest guess.</strong> Always branch from your <em>best</em> word, not your most recent one.</li>
+        <li><strong>Ignoring verbs and adjectives.</strong> When nouns stall, the same scene's actions and qualities often break through.</li>
+        <li><strong>Panic-guessing after rank 500.</strong> Slow down, re-read your list, pick one direction — speed comes from method, not typing.</li>
+      </ul>
+      <p>
+        Recognize yourself in a few of these? Good — every experienced player does. The
+        <a href="/tips-and-strategies/">strategy guide</a> is the systematic cure.
+      </p>
+    </section>
+
+    <!-- ===== GLOSSARY ===== -->
+    <section class="section prose-page">
+      <h2>Contexto Glossary</h2>
+
+      <h3>Rank</h3>
+      <p>
+        A word's position in the similarity list for today's secret word. Rank #1 is the
+        closest word in the dictionary that is not the answer itself.
+      </p>
+
+      <h3>Semantic Similarity</h3>
+      <p>
+        How close two words are in meaning, measured by how often they appear in the same
+        real-world contexts — the metric behind every rank in the game.
+      </p>
+
+      <h3>Embedding</h3>
+      <p>
+        The AI technique that turns each word into coordinates on a map of meaning, so
+        that "distance between words" becomes something a computer can calculate.
+      </p>
+
+      <h3>Gradient</h3>
+      <p>
+        A chain of guesses whose ranks keep improving. Following gradients — rather than
+        judging guesses one at a time — is the core skill of the game.
+      </p>
+
+      <h3>Lemma</h3>
+      <p>
+        The base form of a word. The game maps inflections to their lemma — "running" and
+        "ran" score like "run" — which is why guessing plural or past-tense variants
+        rarely changes anything.
+      </p>
+
+      <h3>Neighborhood</h3>
+      <p>
+        Informal term for the cluster of words closest to the answer. "Finding the
+        neighborhood" (any guess under ~100) is the halfway point of every solve.
+      </p>
+    </section>
+
+    <!-- ===== WEEK TWO ===== -->
+    <section class="section prose-page">
+      <h2>Your Second Week: From Finishing to Finishing Fast</h2>
+      <p>
+        The first few games are about finishing at all. Once that is routine, three
+        habits compress your guess count quickly.
+      </p>
+      <p>
+        <strong>Log your openers.</strong> Notice which of your standard openers scored
+        best each day. Over a week you will see which domains the game favors — and our
+        <a href="/tips-and-strategies/">data section</a> confirms the pattern with numbers.
+      </p>
+      <p>
+        <strong>Review the closest words.</strong> Every puzzle page in our
+        <a href="/archive/">archive</a> lists what actually ranked near the answer.
+        Two minutes of review per day rewires your intuition faster than any rule.
+      </p>
+      <p>
+        <strong>Set a hint budget.</strong> Decide in advance: 25 guesses, then one level
+        of the <a href="/">hint ladder</a>, then ten more guesses. Structure keeps the
+        game fun on the days the map feels foggy.
+      </p>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="section prose-page">
+      <h2>How-to-Play FAQ</h2>
+      <div class="faq-list">
+        {faqs.map((f, i) => (
+          <details class="card faq-item" open={i === 0}>
+            <summary><h3>{f.q}</h3><span class="faq-chev" aria-hidden="true">▾</span></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- ===== RELATED ===== -->
+    <section class="section">
+      <h2 class="visually-hidden">Related Pages</h2>
+      <div class="related-grid">
+        <a class="card card-hover related-card" href="/"><strong>Today's Hints</strong><span>Stuck already? Start here</span></a>
+        <a class="card card-hover related-card" href="/tips-and-strategies/"><strong>Tips &amp; Strategies</strong><span>Data-backed openers &amp; endgame</span></a>
+        <a class="card card-hover related-card" href="/word-tester/"><strong>Word Tester</strong><span>Practice reading ranks</span></a>
+        <a class="card card-hover related-card" href="/archive/"><strong>Answer Archive</strong><span>Every puzzle since #0</span></a>
+      </div>
     </section>
   </div>
 
   <style>
+    .h-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; }
+    .h-sub { color: var(--ink-soft); font-size: 1.1rem; max-width: 48ch; }
+    .h-ctas { display: flex; gap: 0.8rem; margin-top: 1.3rem; flex-wrap: wrap; }
+    .h-illo { border-radius: var(--radius-lg); background: var(--bg-raised); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 0.6rem; }
+    @media (max-width: 820px) { .h-hero { grid-template-columns: 1fr; } }
+
     .prose-page { max-width: 72ch; }
     .prose-page li { margin-bottom: 0.5em; }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin: 1.2rem 0; }
+    .step-card { position: relative; padding: 1.1rem 1.2rem 1rem; }
+    .step-card p { margin: 0; font-size: 0.95rem; }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 9px; margin-bottom: 0.6rem;
+      background: var(--accent); color: var(--accent-ink); font-weight: 700;
+    }
+    @media (max-width: 720px) { .steps-grid { grid-template-columns: 1fr; } }
+
+    .body-illo { margin: 1rem 0; border-radius: var(--radius); }
+
+    .table-card { padding: 0.6rem 1rem; margin: 1.2rem 0; overflow-x: auto; }
+    .rr-1 { color: #2e9e5b; font-weight: 700; }
+    .rr-2 { color: #8fae4a; font-weight: 700; }
+    .rr-3 { color: #e8a33d; font-weight: 700; }
+    .rr-4 { color: #e07a45; font-weight: 700; }
+    .rr-5 { color: #d9534f; font-weight: 700; }
+
+    .faq-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .faq-item summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.9rem 1.2rem; cursor: pointer; list-style: none; min-height: 48px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary h3 { margin: 0; font-size: 1.02rem; }
+    .faq-chev { color: var(--ink-faint); transition: transform 0.25s; }
+    .faq-item[open] .faq-chev { transform: rotate(180deg); }
+    .faq-item[open] summary h3 { color: var(--accent); }
+    .faq-item p { padding: 0 1.2rem 1rem; margin: 0; color: var(--ink-soft); }
+
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.9rem; }
+    .related-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); }
+    .related-card strong { font-family: var(--font-display); }
+    .related-card span { font-size: 0.87rem; color: var(--ink-soft); }
+
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   </style>
 </BaseLayout>
