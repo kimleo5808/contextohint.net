@@ -1,14 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HintAccordion from '../components/HintAccordion.astro';
-import AnswerReveal from '../components/AnswerReveal.astro';
 import Countdown from '../components/Countdown.astro';
 import RecentGrid from '../components/RecentGrid.astro';
 import WordTesterInline from '../components/WordTesterInline.astro';
 import today from '../data/today.json';
 import answers from '../data/answers.json';
 
-const { n, date, word, closest, hints, narrative, why, difficulty } = today;
+const { n, date, word, hints, narrative, difficulty } = today;
 const prettyDate = new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', {
   month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
 });
@@ -16,6 +15,7 @@ const shortDate = new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
 });
 const yesterday = (answers as Record<string, { word: string; date: string }>)[String(n - 1)];
+const letters = word.toUpperCase().split('');
 
 const faqs = [
   {
@@ -32,7 +32,7 @@ const faqs = [
   },
   {
     q: 'How do you get the Contexto answer every day?',
-    a: 'We solve and verify each puzzle as soon as it goes live, then analyze the semantic space around the solution to write the hint ladder and the closest-words table you see above.',
+    a: 'We solve and verify each puzzle as soon as it goes live, then analyze the semantic space around the solution to write the hint ladder and the analysis on our answer page.',
   },
   {
     q: 'Where can I find old Contexto answers?',
@@ -84,7 +84,7 @@ const heroBars = [
 
 <BaseLayout
   title={`Contexto Hint Today: Answer & Hints #${n} (${shortDate})`}
-  description={`Stuck on today's Contexto? Get 5 spoiler-free hints, the top 10 closest words, and reveal the answer for puzzle #${n} only when you're ready.`}
+  description={`Stuck on today's Contexto? Get 5 spoiler-free hints for puzzle #${n}, check any word's rank, and reveal the answer only when you're ready.`}
   ogType="article"
   schema={schema}
 >
@@ -96,11 +96,18 @@ const heroBars = [
         <h1 class="rise rise-1">
           Contexto Hint Today — Hints &amp; Answer for #{n} <span class="h1-date">({prettyDate})</span>
         </h1>
-        <p class="byline rise rise-2 mono">Updated {prettyDate}, shortly after midnight</p>
-        <p class="narrative rise rise-2">{narrative}</p>
+        <p class="hero-tag rise rise-2">
+          Five graded hints that unlock one level at a time — get exactly as much help as
+          you want, and not a word more.
+        </p>
         <div class="hero-ctas rise rise-3">
           <a class="btn btn-primary" href="#todays-hints">Show Me Hints</a>
-          <a class="btn btn-ghost" href="#todays-answer">Reveal Answer</a>
+          <a class="btn btn-ghost" href="/contexto-answer-today/">Today's Answer</a>
+        </div>
+        <div class="trust-row rise rise-4">
+          <div class="trust"><strong>Daily</strong><span>updated at midnight</span></div>
+          <div class="trust"><strong>Spoiler-safe</strong><span>graded reveals</span></div>
+          <div class="trust"><strong>Free</strong><span>no signup</span></div>
         </div>
       </div>
 
@@ -129,31 +136,41 @@ const heroBars = [
     <!-- ============ TODAY'S HINTS ============ -->
     <section class="section" id="todays-hints">
       <h2>Today's Contexto Hints (#{n})</h2>
-      <p class="prose">
-        The five Contexto hints below go from a gentle nudge to a near-giveaway, and each
-        one stays hidden until you open it. Our advice: read one hint, close this tab, and
-        give the game another ten guesses. Come back for the next level only if you are
+      <p class="prose module-intro">
+        Read one hint, go back and play — come back for the next level only if you are
         still stuck.
       </p>
-      <p class="prose">
-        Unlike most answer sites, every Contexto hint here is written from the puzzle's
-        actual semantic space — the same similarity rankings the game uses — so a hint
-        never points you toward a direction the AI would score badly.
-      </p>
       <HintAccordion n={n} hints={hints} />
-      <p class="prose hint-outro">
-        Opened all five Contexto hints and still circling? You have two options: scroll
-        down and reveal the full answer, or keep your streak honest and check how close
-        your best guess really is with the <a href="/word-tester/">Word Tester</a>.
-      </p>
     </section>
 
-    <div class="dot-sep"><span></span><span></span><span></span></div>
-
-    <!-- ============ TODAY'S ANSWER ============ -->
+    <!-- ============ TODAY'S ANSWER (compact) ============ -->
     <section class="section" id="todays-answer">
       <h2>Today's Contexto Answer (#{n})</h2>
-      <AnswerReveal n={n} word={word} why={why} difficulty={difficulty} closest={closest} />
+      <div class="answer-compact" data-game={n}>
+        <div class="spoiler-box">
+          <p class="spoiler-warn">
+            <strong>⚠️ Spoiler ahead.</strong> Opened all five hints and still circling?
+            Reveal the answer below, or check your best guess with the
+            <a href="/word-tester/">Word Tester</a> first.
+          </p>
+          <button class="btn btn-primary pulse reveal-btn" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            Reveal Today's Answer
+          </button>
+        </div>
+        <div class="answer-content" hidden>
+          <div class="answer-tiles" aria-label={`The answer is ${word}`}>
+            {letters.map((ch, i) => (
+              <span class="tile" style={`--i: ${i}`}>{ch}</span>
+            ))}
+          </div>
+          <p class="answer-meta">
+            Difficulty <strong>{difficulty}/5</strong> · Want the why, the top 10 closest
+            words, and the full breakdown?
+            <a href="/contexto-answer-today/">Read today's full answer analysis →</a>
+          </p>
+        </div>
+      </div>
     </section>
 
     <!-- ============ YESTERDAY + COUNTDOWN ============ -->
@@ -164,7 +181,7 @@ const heroBars = [
           <p>
             The solution for {yesterday.date} was <strong class="mono">{yesterday.word.toUpperCase()}</strong>.
             Missed it? Read the full breakdown:
-            <a href={`/game/${n - 1}/`}>What was the Contexto answer for #{n - 1} on {yesterday.date}?</a>
+            <a href={`/game/${n - 1}/`}>What was the Contexto answer for #{n - 1}?</a>
           </p>
         ) : (
           <p>Yesterday's puzzle breakdown is in the <a href="/archive/">archive</a>.</p>
@@ -176,19 +193,32 @@ const heroBars = [
     <!-- ============ RECENT ANSWERS ============ -->
     <section class="section">
       <h2>Recent Contexto Answers</h2>
-      <p class="prose">
-        Catching up after a few days away? Every recent solution is below — click any card
-        for that puzzle's hints, breakdown, and closest words.
-      </p>
       <RecentGrid count={8} exclude={n} />
       <p class="view-all">
         <a class="btn btn-ghost" href="/archive/">View the full Contexto answer archive (every puzzle since #0) →</a>
       </p>
     </section>
 
+    <!-- ============ WORD TESTER ============ -->
+    <section class="section" id="word-tester">
+      <h2>Test Any Word with Our Contexto Word Tester</h2>
+      <WordTesterInline n={n} />
+    </section>
+
     <div class="dot-sep"><span></span><span></span><span></span></div>
 
-    <!-- ============ WHAT IS CONTEXTO ============ -->
+    <!-- ============ SEO CONTENT (below the functional modules) ============ -->
+
+    <section class="section prose-section">
+      <h2>Today's Solve Notes (#{n})</h2>
+      <p class="prose">{narrative}</p>
+      <p class="prose">
+        Unlike most answer sites, every Contexto hint here is written from the puzzle's
+        actual semantic space — the same similarity rankings the game uses — so a hint
+        never points you toward a direction the AI would score badly.
+      </p>
+    </section>
+
     <section class="section prose-section">
       <h2>What Is Contexto?</h2>
       <blockquote class="quote-def">
@@ -243,7 +273,6 @@ const heroBars = [
       </p>
     </section>
 
-    <!-- ============ HOW TO USE HINTS ============ -->
     <section class="section prose-section">
       <h2>How to Use a Contexto Hint Without Spoiling the Game</h2>
       <p class="prose">
@@ -268,20 +297,16 @@ const heroBars = [
         the puzzle fun and trains your semantic intuition, which genuinely makes you faster
         on future puzzles.
       </p>
-      <p class="prose">
-        If a hint confirms you were already in the right area, do not read further — narrow
-        by trying more specific words within that area instead.
-      </p>
 
       <h3>When to Just Reveal the Answer</h3>
       <p class="prose">
         There is no shame in it. If you have passed 200 guesses, opened all five hints, and
-        the puzzle is eating your evening, reveal the answer, read the "why", and come back
-        fresh tomorrow. Protecting your enjoyment matters more than protecting a streak.
+        the puzzle is eating your evening, head to
+        <a href="/contexto-answer-today/">today's answer page</a>, read the "why", and come
+        back fresh tomorrow. Protecting your enjoyment matters more than protecting a streak.
       </p>
     </section>
 
-    <!-- ============ TIPS ============ -->
     <section class="section prose-section">
       <h2>Contexto Tips &amp; Strategies</h2>
 
@@ -292,10 +317,7 @@ const heroBars = [
         <span class="mono">place</span>, <span class="mono">food</span>,
         <span class="mono">animal</span>, <span class="mono">idea</span>,
         <span class="mono">work</span>, <span class="mono">home</span>.
-      </p>
-      <p class="prose">
-        Whichever scores best tells you which continent of meaning to explore next. It is
-        the word-game equivalent of a binary search.
+        Whichever scores best tells you which continent of meaning to explore next.
       </p>
 
       <h3>How to Read the Rankings Like a Pro</h3>
@@ -304,31 +326,47 @@ const heroBars = [
         and "oven" ranks 300, the direction kitchen→oven is warm; push further along it
         ("stove", "pan", "heat") and watch whether the numbers keep falling.
       </p>
+      <p class="prose">
+        The moment a line of guesses stops improving, resist the urge to abandon ship
+        entirely. Back up to your best word and branch sideways instead — a stall usually
+        means you overshot the target's specific sense, not that the whole neighborhood
+        was wrong.
+      </p>
 
       <h3>Common Mistakes That Waste Guesses</h3>
       <p class="prose">
         The three classics: guessing synonyms of your own guesses instead of new
         directions, ignoring verbs and adjectives when nouns stall, and abandoning a
         sub-100 rank to start over somewhere else. Full breakdowns live in our
-        <a href="/tips-and-strategies/">complete guide to Contexto starting words and strategies</a>.
+        <a href="/tips-and-strategies/">complete guide to starting words and strategies</a>.
       </p>
     </section>
 
-    <!-- ============ WORD TESTER ============ -->
-    <section class="section" id="word-tester">
-      <h2>Test Any Word with Our Contexto Word Tester</h2>
-      <WordTesterInline n={n} />
+    <section class="section prose-section">
+      <h2>Why a Daily Word Puzzle Is Worth Two Minutes</h2>
+      <p class="prose">
+        Daily games are popular for a reason. A single round takes a couple of minutes,
+        but that tiny ritual gives your brain a focused warm-up that isn't doom-scrolling.
+        It's a contained challenge with a clear finish line — you either crack it or you
+        don't, and either way it's over in minutes.
+      </p>
+      <p class="prose">
+        The streak is half the fun, which is exactly why a well-placed nudge matters. It
+        lets you keep a run alive on the mornings your brain simply won't cooperate,
+        without handing you the whole solution outright. A graded ladder preserves the
+        satisfaction of solving it yourself while still getting unstuck — you climb only
+        as far as you need, then stop.
+      </p>
+      <p class="prose">
+        There is also a quieter benefit: the more puzzles you finish, the sharper your
+        feel for how words cluster becomes. Regular players report needing fewer and fewer
+        guesses over time — pattern recognition compounds, and the closest-words tables in
+        our archive are a surprisingly good training set for it.
+      </p>
     </section>
 
-    <div class="dot-sep"><span></span><span></span><span></span></div>
-
-    <!-- ============ WHY TRUST ============ -->
     <section class="section prose-section">
       <h2>Why Use Our Contexto Hints?</h2>
-      <p class="prose">
-        There are plenty of places to find today's answer. What makes a Contexto hint
-        useful is everything around the answer: the grading, the timing, and the restraint.
-      </p>
       <p class="prose">
         <strong>Graded, not dumped.</strong> Each Contexto hint sits behind its own click,
         ordered from vaguest to most specific. You choose your spoiler level — the page
@@ -336,13 +374,14 @@ const heroBars = [
       </p>
       <p class="prose">
         <strong>Fast.</strong> Our pipeline verifies the new puzzle and publishes fresh
-        Contexto hints within minutes of the midnight reset, while many answer pages lag
-        hours — or a full day — behind.
+        hints within minutes of the midnight reset, while many answer pages lag hours — or
+        a full day — behind.
       </p>
       <p class="prose">
-        <strong>Complete.</strong> Beyond the daily Contexto hint ladder you get the top 10
-        closest words, a difficulty rating, a full <a href="/archive/">answer archive back
-        to #0</a>, and a <a href="/word-tester/">rank checker</a> no other guide offers.
+        <strong>Complete.</strong> Beyond the daily hint ladder you get a
+        dedicated <a href="/contexto-answer-today/">answer page</a> with the top 10 closest
+        words, a full <a href="/archive/">archive back to #0</a>, and a
+        <a href="/word-tester/">rank checker</a> no other guide offers.
       </p>
     </section>
 
@@ -363,14 +402,33 @@ const heroBars = [
     <section class="section">
       <h2 class="visually-hidden">Related Pages</h2>
       <div class="related-grid">
+        <a class="card card-hover related-card" href="/contexto-answer-today/"><strong>Today's Answer</strong><span>Full analysis &amp; closest words</span></a>
         <a class="card card-hover related-card" href="/how-to-play/"><strong>How to Play Contexto</strong><span>The complete beginner's guide</span></a>
         <a class="card card-hover related-card" href="/tips-and-strategies/"><strong>Tips &amp; Strategies</strong><span>Starting words, gradients, endgame</span></a>
-        <a class="card card-hover related-card" href="/word-tester/"><strong>Word Tester</strong><span>Check any word's rank instantly</span></a>
         <a class="card card-hover related-card" href="/archive/"><strong>Answer Archive</strong><span>Every puzzle since #0</span></a>
       </div>
     </section>
   </div>
 </BaseLayout>
+
+<script>
+  const widget = document.querySelector<HTMLElement>('.answer-compact');
+  if (widget) {
+    const game = widget.dataset.game;
+    const box = widget.querySelector<HTMLElement>('.spoiler-box')!;
+    const btn = widget.querySelector<HTMLButtonElement>('.reveal-btn')!;
+    const content = widget.querySelector<HTMLElement>('.answer-content')!;
+    const key = `revealed-${game}`;
+    const reveal = (instant = false) => {
+      box.hidden = true;
+      content.hidden = false;
+      if (instant) content.classList.add('instant');
+      localStorage.setItem(key, '1');
+    };
+    if (localStorage.getItem(key)) reveal(true);
+    btn.addEventListener('click', () => reveal());
+  }
+</script>
 
 <style>
   .hero {
@@ -384,9 +442,13 @@ const heroBars = [
     display: grid; grid-template-columns: 55fr 45fr; gap: 3rem; align-items: center;
   }
   .h1-date { color: var(--ink-faint); font-weight: 500; font-size: 0.6em; display: block; margin-top: 0.3em; }
-  .byline { font-size: 0.8rem; color: var(--ink-faint); margin: -0.2rem 0 1rem; }
-  .narrative { font-size: 1.1rem; color: var(--ink-soft); max-width: 52ch; }
+  .hero-tag { font-size: 1.12rem; color: var(--ink-soft); max-width: 46ch; margin: 0.4rem 0 0; }
   .hero-ctas { display: flex; gap: 0.8rem; margin-top: 1.4rem; flex-wrap: wrap; }
+
+  .trust-row { display: flex; gap: 2.2rem; margin-top: 1.6rem; }
+  .trust { display: flex; flex-direction: column; }
+  .trust strong { font-family: var(--font-display); font-size: 1.15rem; color: var(--accent); }
+  .trust span { font-size: 0.8rem; color: var(--ink-faint); }
 
   .hero-card-wrap { display: flex; justify-content: center; }
   .hero-card {
@@ -405,7 +467,26 @@ const heroBars = [
   .hc-lock { color: var(--ink-faint); flex-shrink: 0; }
   .hc-foot { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px dashed var(--line); font-size: 0.68rem; color: var(--ink-faint); letter-spacing: 0.04em; }
 
-  .hint-outro { margin-top: 1.4rem; }
+  .module-intro { color: var(--ink-soft); }
+
+  .answer-compact { max-width: 720px; }
+  .spoiler-warn { margin: 0 0 0.9rem; }
+  .answer-tiles { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1.2rem 0 0.8rem; perspective: 600px; }
+  .tile {
+    display: flex; align-items: center; justify-content: center;
+    width: clamp(44px, 9vw, 60px); height: clamp(52px, 10.5vw, 70px);
+    background: var(--accent); color: var(--accent-ink);
+    font-family: var(--font-display); font-weight: 800; font-size: clamp(1.5rem, 4vw, 2.1rem);
+    border-radius: 10px; box-shadow: 0 4px 14px rgba(46, 158, 91, 0.35);
+    animation: flip-in 0.55s cubic-bezier(0.34, 1.3, 0.5, 1) both;
+    animation-delay: calc(var(--i) * 0.12s);
+  }
+  @keyframes flip-in {
+    from { transform: rotateX(-90deg); opacity: 0; }
+    to { transform: rotateX(0); opacity: 1; }
+  }
+  .answer-content.instant .tile { animation-duration: 0.01ms; animation-delay: 0s; }
+  .answer-meta { color: var(--ink-soft); }
 
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: stretch; }
   .y-card { padding: 1.3rem 1.5rem; }
@@ -414,7 +495,7 @@ const heroBars = [
 
   .view-all { margin-top: 1.4rem; }
 
-  .prose-section h2 { max-width: 30ch; }
+  .prose-section h2 { max-width: 34ch; }
 
   .faq-list { display: flex; flex-direction: column; gap: 0.7rem; max-width: 760px; }
   .faq-item summary {
@@ -442,5 +523,6 @@ const heroBars = [
     .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
     .hero-card { transform: none; max-width: 100%; }
     .two-col { grid-template-columns: 1fr; }
+    .trust-row { gap: 1.6rem; }
   }
 </style>
