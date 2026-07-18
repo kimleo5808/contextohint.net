@@ -7,9 +7,16 @@ export interface Props {
   description: string;
   ogType?: string;
   schema?: object[];
+  keywords?: string;
 }
 
-const { title, description, ogType = 'website', schema = [] } = Astro.props;
+const {
+  title,
+  description,
+  ogType = 'website',
+  schema = [],
+  keywords = 'contexto hint, contexto hints, contexto answer today, contexto answers, contexto game, contexto help',
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 // footer: latest 10 puzzles for internal link equity
@@ -28,7 +35,11 @@ const latestGames = Object.keys(answersMap)
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={canonical} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:title" content={title} />
