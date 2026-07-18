@@ -356,19 +356,19 @@ const schema = [
     }
     .clue-scroll { font-size: 0.72rem; color: var(--ink-faint); margin: 0; }
 
-    .g-article { max-width: 72ch; }
+    .g-article { max-width: var(--prose); margin-inline: auto; }
     .fit-table-wrap { overflow-x: auto; }
     .fit-table th { white-space: nowrap; }
     .fit-word { font-weight: 700; font-family: var(--font-display); white-space: nowrap; }
 
-    .mini-hints { display: flex; flex-direction: column; gap: 0.6rem; max-width: 560px; }
+    .mini-hints { display: flex; flex-direction: column; gap: 0.6rem; max-width: 640px; margin-inline: auto; }
     .mini-hint summary { display: flex; align-items: center; padding: 0.75rem 1.1rem; cursor: pointer; list-style: none; min-height: 48px; }
     .mini-hint summary::-webkit-details-marker { display: none; }
     .mini-hint summary h3 { margin: 0; font-size: 1rem; }
     .mini-hint[open] summary h3 { color: var(--accent); }
     .mini-hint p { padding: 0 1.1rem 0.9rem; margin: 0; color: var(--ink-soft); }
 
-    .g-faq { max-width: 720px; margin-top: 2.6rem; }
+    .g-faq { max-width: var(--prose); margin: 2.6rem auto 0; }
     .g-faq .mini-hint { margin-bottom: 0.6rem; }
 
     .discover { margin-top: 2.6rem; }

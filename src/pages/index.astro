@@ -495,7 +495,8 @@ const heroBars = [
 
   .view-all { margin-top: 1.4rem; }
 
-  .prose-section h2 { max-width: 34ch; }
+  .prose-section { max-width: var(--prose); margin-inline: auto; }
+  .prose-section .faq-list { max-width: none; }
 
   .faq-list { display: flex; flex-direction: column; gap: 0.7rem; max-width: 760px; }
   .faq-item summary {

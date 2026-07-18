@@ -197,7 +197,9 @@ const schema = [
   .a-amp { color: var(--ink-faint); -webkit-text-fill-color: var(--ink-faint); }
   .a-teaser { color: var(--ink-soft); margin: 0 auto; max-width: 56ch; }
 
-  .a-main { max-width: 720px; }
+  .a-main { max-width: var(--prose); margin-inline: auto; }
+  .prose-section { max-width: var(--prose); margin-inline: auto; }
+  .prose-section .faq-list { max-width: none; }
 
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: stretch; }
   .y-card { padding: 1.3rem 1.5rem; }

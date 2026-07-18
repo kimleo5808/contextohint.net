@@ -420,7 +420,7 @@ const schema = [
     .wt-results { display: flex; flex-direction: column; }
     @media (max-width: 520px) { .wt-form { flex-direction: column; } }
 
-    .prose-page { max-width: 72ch; }
+    .prose-page { max-width: var(--prose); margin-inline: auto; }
 
     .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin: 1.2rem 0; }
     .step-card { padding: 1.1rem 1.2rem 1rem; }
