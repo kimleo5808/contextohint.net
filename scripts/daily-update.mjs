@@ -2,7 +2,10 @@
 // generate layered hints, write src/data/today.json and append answers.json.
 // Optional: set ANTHROPIC_API_KEY to get LLM-written hints & narrative;
 // otherwise a deterministic template generator is used.
-// Usage: node scripts/daily-update.mjs [--game N]
+// Idempotent: re-running for a puzzle that is already written exits without
+// touching the data files, so the safety-retry crons cost nothing and never
+// rewrite published hints. Pass --force to regenerate anyway.
+// Usage: node scripts/daily-update.mjs [--game N] [--force]
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +21,7 @@ const dateForGame = (n) => new Date(EPOCH + n * 86400000).toISOString().slice(0,
 const args = process.argv.slice(2);
 const gameArg = args.indexOf('--game');
 const N = gameArg >= 0 ? Number(args[gameArg + 1]) : todayGameNumber();
+const FORCE = args.includes('--force');
 
 const UA = { 'user-agent': 'Mozilla/5.0 (contextohint.net daily builder)' };
 
@@ -105,8 +109,25 @@ Return strict JSON with keys:
   }
 }
 
+const readJSON = (path, fallback) =>
+  existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : fallback;
+
+// True when every data file already holds a complete record for puzzle N.
+function alreadyWritten(n) {
+  const today = readJSON(join(DATA, 'today.json'), null);
+  if (today?.n !== n || !today.word || !today.hints?.h5) return false;
+  if (!readJSON(join(DATA, 'answers.json'), {})[n]?.word) return false;
+  return (readJSON(join(DATA, 'closest.json'), {})[n] ?? []).length >= 5;
+}
+
 async function main() {
   const date = dateForGame(N);
+
+  if (!FORCE && alreadyWritten(N)) {
+    console.log(`Contexto #${N} (${date}) is already written — nothing to do.`);
+    return;
+  }
+
   console.log(`Building daily data for Contexto #${N} (${date})…`);
 
   const giveup = await getJSON(`${API}/giveup/${N}`);
@@ -142,17 +163,13 @@ async function main() {
 
   // append to archive
   const answersPath = join(DATA, 'answers.json');
-  const answers = existsSync(answersPath)
-    ? JSON.parse(readFileSync(answersPath, 'utf8'))
-    : {};
+  const answers = readJSON(answersPath, {});
   answers[N] = { word, lemma: giveup.lemma, date };
   writeFileSync(answersPath, JSON.stringify(answers));
 
   // top-5 closest words feed the per-game analysis pages
   const closestPath = join(DATA, 'closest.json');
-  const closestAll = existsSync(closestPath)
-    ? JSON.parse(readFileSync(closestPath, 'utf8'))
-    : {};
+  const closestAll = readJSON(closestPath, {});
   closestAll[N] = closest.slice(0, 5);
   writeFileSync(closestPath, JSON.stringify(closestAll));
 
