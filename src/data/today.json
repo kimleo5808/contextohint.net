@@ -1,28 +1,28 @@
 {
-  "n": 1401,
-  "date": "2026-07-20",
-  "word": "celery",
+  "n": 1402,
+  "date": "2026-07-21",
+  "word": "actor",
   "closest": [
-    "carrot",
-    "onion",
-    "parsley",
-    "cabbage",
-    "garlic",
-    "dice",
-    "cauliflower",
-    "leek",
-    "broccoli",
-    "lettuce"
+    "actress",
+    "star",
+    "film",
+    "acting",
+    "cast",
+    "role",
+    "movie",
+    "comedy",
+    "hollywood",
+    "filmmaker"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “parsley”, “cabbage”, “garlic”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 6 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “C”.",
-    "h4": "Words the AI ranks very close to the answer include “dice”, “cauliflower”, “leek”, “broccoli”, “lettuce”. The answer is the concept that ties them together.",
-    "h5": "It begins with “CE” and ends with “Y”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “film”, “acting”, “cast”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “A”.",
+    "h4": "Words the AI ranks very close to the answer include “role”, “movie”, “comedy”, “hollywood”, “filmmaker”. The answer is the concept that ties them together.",
+    "h5": "It begins with “AC” and ends with “R”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “garlic” and then “onion”. Once “carrot” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“CELERY” sits at the center of a tight semantic cluster — the AI ranks “carrot” and “onion” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “cast” and then “star”. Once “actress” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“ACTOR” sits at the center of a tight semantic cluster — the AI ranks “actress” and “star” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-07-20T12:25:12.963Z"
+  "generatedAt": "2026-07-21T11:57:41.614Z"
 }
