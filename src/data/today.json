@@ -1,28 +1,28 @@
 {
-  "n": 1409,
-  "date": "2026-07-28",
-  "word": "stork",
+  "n": 1410,
+  "date": "2026-07-29",
+  "word": "knot",
   "closest": [
-    "heron",
-    "egret",
-    "spoonbill",
-    "ibis",
-    "crane",
-    "dove",
-    "marabou",
-    "goose",
-    "flamingo",
-    "gull"
+    "rope",
+    "tie",
+    "braid",
+    "bow",
+    "stitch",
+    "strand",
+    "weave",
+    "twist",
+    "untie",
+    "loop"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “spoonbill”, “ibis”, “crane”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “S”.",
-    "h4": "Words the AI ranks very close to the answer include “dove”, “marabou”, “goose”, “flamingo”, “gull”. The answer is the concept that ties them together.",
-    "h5": "It begins with “ST” and ends with “K”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “braid”, “bow”, “stitch”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 4 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “K”.",
+    "h4": "Words the AI ranks very close to the answer include “strand”, “weave”, “twist”, “untie”, “loop”. The answer is the concept that ties them together.",
+    "h5": "It begins with “KN” and ends with “T”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “crane” and then “egret”. Once “heron” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“STORK” sits at the center of a tight semantic cluster — the AI ranks “heron” and “egret” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “stitch” and then “tie”. Once “rope” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“KNOT” sits at the center of a tight semantic cluster — the AI ranks “rope” and “tie” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-07-28T12:07:47.129Z"
+  "generatedAt": "2026-07-29T12:14:07.825Z"
 }
