@@ -1,28 +1,28 @@
 {
-  "n": 1411,
-  "date": "2026-07-30",
-  "word": "fudge",
+  "n": 1413,
+  "date": "2026-08-01",
+  "word": "pendulum",
   "closest": [
-    "brownie",
-    "chocolate",
-    "toffee",
-    "truffle",
-    "caramel",
-    "cheesecake",
-    "candy",
-    "pecan",
-    "butterscotch",
-    "frost"
+    "clock",
+    "swing",
+    "chime",
+    "bell",
+    "balance",
+    "spin",
+    "time",
+    "ball",
+    "turn",
+    "hand"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “toffee”, “truffle”, “caramel”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “F”.",
-    "h4": "Words the AI ranks very close to the answer include “cheesecake”, “candy”, “pecan”, “butterscotch”, “frost”. The answer is the concept that ties them together.",
-    "h5": "It begins with “FU” and ends with “E”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “chime”, “bell”, “balance”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 8 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “P”.",
+    "h4": "Words the AI ranks very close to the answer include “spin”, “time”, “ball”, “turn”, “hand”. The answer is the concept that ties them together.",
+    "h5": "It begins with “PE” and ends with “M”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “caramel” and then “chocolate”. Once “brownie” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“FUDGE” sits at the center of a tight semantic cluster — the AI ranks “brownie” and “chocolate” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “balance” and then “swing”. Once “clock” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“PENDULUM” sits at the center of a tight semantic cluster — the AI ranks “clock” and “swing” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-07-30T12:01:06.112Z"
+  "generatedAt": "2026-08-01T11:32:23.779Z"
 }
