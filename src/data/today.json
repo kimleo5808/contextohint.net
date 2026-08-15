@@ -1,28 +1,28 @@
 {
-  "n": 1426,
-  "date": "2026-08-14",
-  "word": "clone",
+  "n": 1427,
+  "date": "2026-08-15",
+  "word": "journal",
   "closest": [
-    "copy",
-    "duplicate",
-    "twin",
-    "carbon",
-    "replica",
-    "original",
-    "create",
-    "identical",
-    "similar",
-    "one"
+    "publication",
+    "publish",
+    "article",
+    "paper",
+    "literature",
+    "archive",
+    "magazine",
+    "research",
+    "scholarly",
+    "science"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “twin”, “carbon”, “replica”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “C”.",
-    "h4": "Words the AI ranks very close to the answer include “original”, “create”, “identical”, “similar”, “one”. The answer is the concept that ties them together.",
-    "h5": "It begins with “CL” and ends with “E”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “article”, “paper”, “literature”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 7 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “J”.",
+    "h4": "Words the AI ranks very close to the answer include “archive”, “magazine”, “research”, “scholarly”, “science”. The answer is the concept that ties them together.",
+    "h5": "It begins with “JO” and ends with “L”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “replica” and then “duplicate”. Once “copy” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“CLONE” sits at the center of a tight semantic cluster — the AI ranks “copy” and “duplicate” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “literature” and then “publish”. Once “publication” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“JOURNAL” sits at the center of a tight semantic cluster — the AI ranks “publication” and “publish” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-08-14T11:05:51.169Z"
+  "generatedAt": "2026-08-15T10:34:25.954Z"
 }
