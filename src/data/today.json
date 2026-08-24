@@ -1,28 +1,28 @@
 {
-  "n": 1435,
-  "date": "2026-08-23",
-  "word": "adverb",
+  "n": 1436,
+  "date": "2026-08-24",
+  "word": "chimney",
   "closest": [
-    "adjective",
-    "preposition",
-    "prepositional",
-    "noun",
-    "verb",
-    "pronoun",
-    "adverbial",
-    "interrogative",
-    "conjunction",
-    "infinitive"
+    "flue",
+    "roof",
+    "masonry",
+    "fireplace",
+    "vent",
+    "pipe",
+    "gutter",
+    "furnace",
+    "stove",
+    "skylight"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “prepositional”, “noun”, “verb”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 6 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “A”.",
-    "h4": "Words the AI ranks very close to the answer include “pronoun”, “adverbial”, “interrogative”, “conjunction”, “infinitive”. The answer is the concept that ties them together.",
-    "h5": "It begins with “AD” and ends with “B”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “masonry”, “fireplace”, “vent”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 7 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “C”.",
+    "h4": "Words the AI ranks very close to the answer include “pipe”, “gutter”, “furnace”, “stove”, “skylight”. The answer is the concept that ties them together.",
+    "h5": "It begins with “CH” and ends with “Y”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “verb” and then “preposition”. Once “adjective” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“ADVERB” sits at the center of a tight semantic cluster — the AI ranks “adjective” and “preposition” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “vent” and then “roof”. Once “flue” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“CHIMNEY” sits at the center of a tight semantic cluster — the AI ranks “flue” and “roof” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-08-23T10:35:57.731Z"
+  "generatedAt": "2026-08-24T10:49:34.360Z"
 }
