@@ -1,28 +1,28 @@
 {
-  "n": 1438,
-  "date": "2026-08-26",
-  "word": "tarp",
+  "n": 1439,
+  "date": "2026-08-27",
+  "word": "culinary",
   "closest": [
-    "canvas",
-    "covering",
-    "sheet",
-    "plastic",
-    "protection",
-    "cover",
-    "fabric",
-    "paper",
-    "material",
-    "wall"
+    "cuisine",
+    "gastronomic",
+    "chef",
+    "cook",
+    "gourmet",
+    "food",
+    "delight",
+    "recipe",
+    "dish",
+    "restaurant"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “sheet”, “plastic”, “protection”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 4 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “T”.",
-    "h4": "Words the AI ranks very close to the answer include “cover”, “fabric”, “paper”, “material”, “wall”. The answer is the concept that ties them together.",
-    "h5": "It begins with “TA” and ends with “P”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “chef”, “cook”, “gourmet”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 8 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “C”.",
+    "h4": "Words the AI ranks very close to the answer include “food”, “delight”, “recipe”, “dish”, “restaurant”. The answer is the concept that ties them together.",
+    "h5": "It begins with “CU” and ends with “Y”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “protection” and then “covering”. Once “canvas” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“TARP” sits at the center of a tight semantic cluster — the AI ranks “canvas” and “covering” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “gourmet” and then “gastronomic”. Once “cuisine” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“CULINARY” sits at the center of a tight semantic cluster — the AI ranks “cuisine” and “gastronomic” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-08-26T10:48:12.688Z"
+  "generatedAt": "2026-08-27T20:21:29.139Z"
 }
