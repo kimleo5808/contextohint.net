@@ -1,28 +1,28 @@
 {
-  "n": 1451,
-  "date": "2026-09-08",
-  "word": "cardigan",
+  "n": 1452,
+  "date": "2026-09-09",
+  "word": "gecko",
   "closest": [
-    "sweater",
-    "knit",
-    "tunic",
-    "turtleneck",
-    "pullover",
-    "blouse",
-    "knitwear",
-    "cashmere",
-    "sleeveless",
-    "scarf"
+    "lizard",
+    "leopard",
+    "iguana",
+    "reptile",
+    "frog",
+    "tortoise",
+    "snake",
+    "skink",
+    "chameleon",
+    "tokay"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “tunic”, “turtleneck”, “pullover”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 8 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “C”.",
-    "h4": "Words the AI ranks very close to the answer include “blouse”, “knitwear”, “cashmere”, “sleeveless”, “scarf”. The answer is the concept that ties them together.",
-    "h5": "It begins with “CA” and ends with “N”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “iguana”, “reptile”, “frog”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “G”.",
+    "h4": "Words the AI ranks very close to the answer include “tortoise”, “snake”, “skink”, “chameleon”, “tokay”. The answer is the concept that ties them together.",
+    "h5": "It begins with “GE” and ends with “O”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “pullover” and then “knit”. Once “sweater” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“CARDIGAN” sits at the center of a tight semantic cluster — the AI ranks “sweater” and “knit” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “frog” and then “leopard”. Once “lizard” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“GECKO” sits at the center of a tight semantic cluster — the AI ranks “lizard” and “leopard” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-09-08T14:28:10.357Z"
+  "generatedAt": "2026-09-09T14:29:38.679Z"
 }
