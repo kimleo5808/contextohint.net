@@ -1,28 +1,28 @@
 {
-  "n": 1460,
-  "date": "2026-09-17",
-  "word": "bison",
+  "n": 1461,
+  "date": "2026-09-18",
+  "word": "milestone",
   "closest": [
-    "buffalo",
-    "moose",
-    "badger",
-    "deer",
-    "leopard",
-    "wolf",
-    "herd",
-    "elk",
-    "coyote",
-    "bull"
+    "progress",
+    "accomplishment",
+    "achievement",
+    "momentous",
+    "completion",
+    "success",
+    "anniversary",
+    "celebrate",
+    "achieve",
+    "near"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “badger”, “deer”, “leopard”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “B”.",
-    "h4": "Words the AI ranks very close to the answer include “wolf”, “herd”, “elk”, “coyote”, “bull”. The answer is the concept that ties them together.",
-    "h5": "It begins with “BI” and ends with “N”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “achievement”, “momentous”, “completion”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 9 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “M”.",
+    "h4": "Words the AI ranks very close to the answer include “success”, “anniversary”, “celebrate”, “achieve”, “near”. The answer is the concept that ties them together.",
+    "h5": "It begins with “MI” and ends with “E”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “leopard” and then “moose”. Once “buffalo” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“BISON” sits at the center of a tight semantic cluster — the AI ranks “buffalo” and “moose” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “completion” and then “accomplishment”. Once “progress” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“MILESTONE” sits at the center of a tight semantic cluster — the AI ranks “progress” and “accomplishment” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-09-17T14:54:59.222Z"
+  "generatedAt": "2026-09-18T14:25:46.989Z"
 }
