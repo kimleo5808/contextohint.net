@@ -1,28 +1,28 @@
 {
-  "n": 1468,
-  "date": "2026-09-25",
-  "word": "papaya",
+  "n": 1469,
+  "date": "2026-09-26",
+  "word": "bark",
   "closest": [
-    "mango",
-    "pineapple",
-    "guava",
-    "banana",
-    "cantaloupe",
-    "avocado",
-    "apricot",
-    "peach",
-    "coconut",
-    "orange"
+    "sap",
+    "tree",
+    "trunk",
+    "grass",
+    "leaf",
+    "branch",
+    "pine",
+    "plant",
+    "root",
+    "wood"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “guava”, “banana”, “cantaloupe”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 6 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “P”.",
-    "h4": "Words the AI ranks very close to the answer include “avocado”, “apricot”, “peach”, “coconut”, “orange”. The answer is the concept that ties them together.",
-    "h5": "It begins with “PA” and ends with “A”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “trunk”, “grass”, “leaf”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 4 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “B”.",
+    "h4": "Words the AI ranks very close to the answer include “branch”, “pine”, “plant”, “root”, “wood”. The answer is the concept that ties them together.",
+    "h5": "It begins with “BA” and ends with “K”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “cantaloupe” and then “pineapple”. Once “mango” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“PAPAYA” sits at the center of a tight semantic cluster — the AI ranks “mango” and “pineapple” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “leaf” and then “tree”. Once “sap” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“BARK” sits at the center of a tight semantic cluster — the AI ranks “sap” and “tree” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-09-25T15:11:19.447Z"
+  "generatedAt": "2026-09-26T14:24:25.468Z"
 }
