@@ -1,28 +1,28 @@
 {
-  "n": 1474,
-  "date": "2026-10-01",
-  "word": "eggnog",
+  "n": 1475,
+  "date": "2026-10-02",
+  "word": "cloth",
   "closest": [
-    "fruitcake",
-    "latte",
-    "pudding",
-    "spice",
-    "mull",
-    "cheesecake",
-    "amaretto",
-    "cinnamon",
-    "fudge",
-    "cranberry"
+    "towel",
+    "linen",
+    "clothes",
+    "fabric",
+    "microfiber",
+    "wipe",
+    "diaper",
+    "rag",
+    "wash",
+    "cotton"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “pudding”, “spice”, “mull”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 6 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “E”.",
-    "h4": "Words the AI ranks very close to the answer include “cheesecake”, “amaretto”, “cinnamon”, “fudge”, “cranberry”. The answer is the concept that ties them together.",
-    "h5": "It begins with “EG” and ends with “G”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “clothes”, “fabric”, “microfiber”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “C”.",
+    "h4": "Words the AI ranks very close to the answer include “wipe”, “diaper”, “rag”, “wash”, “cotton”. The answer is the concept that ties them together.",
+    "h5": "It begins with “CL” and ends with “H”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “mull” and then “latte”. Once “fruitcake” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“EGGNOG” sits at the center of a tight semantic cluster — the AI ranks “fruitcake” and “latte” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “microfiber” and then “linen”. Once “towel” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“CLOTH” sits at the center of a tight semantic cluster — the AI ranks “towel” and “linen” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-10-01T16:59:51.260Z"
+  "generatedAt": "2026-10-02T16:14:13.208Z"
 }
