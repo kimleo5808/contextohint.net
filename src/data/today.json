@@ -1,28 +1,28 @@
 {
-  "n": 1485,
-  "date": "2026-10-12",
-  "word": "grape",
+  "n": 1486,
+  "date": "2026-10-13",
+  "word": "area",
   "closest": [
-    "fruit",
-    "vine",
-    "wine",
-    "berry",
-    "apple",
-    "tomato",
-    "strawberry",
-    "chardonnay",
-    "varietal",
-    "variety"
+    "surrounding",
+    "region",
+    "within",
+    "place",
+    "outside",
+    "locate",
+    "vicinity",
+    "well",
+    "location",
+    "across"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “wine”, “berry”, “apple”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “G”.",
-    "h4": "Words the AI ranks very close to the answer include “tomato”, “strawberry”, “chardonnay”, “varietal”, “variety”. The answer is the concept that ties them together.",
-    "h5": "It begins with “GR” and ends with “E”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “within”, “place”, “outside”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 4 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “A”.",
+    "h4": "Words the AI ranks very close to the answer include “locate”, “vicinity”, “well”, “location”, “across”. The answer is the concept that ties them together.",
+    "h5": "It begins with “AR” and ends with “A”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “apple” and then “vine”. Once “fruit” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“GRAPE” sits at the center of a tight semantic cluster — the AI ranks “fruit” and “vine” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “outside” and then “region”. Once “surrounding” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“AREA” sits at the center of a tight semantic cluster — the AI ranks “surrounding” and “region” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-10-12T19:46:18.223Z"
+  "generatedAt": "2026-10-13T01:59:02.904Z"
 }
