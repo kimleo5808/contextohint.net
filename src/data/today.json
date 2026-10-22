@@ -1,28 +1,28 @@
 {
-  "n": 1494,
-  "date": "2026-10-21",
-  "word": "flash",
+  "n": 1495,
+  "date": "2026-10-22",
+  "word": "melon",
   "closest": [
-    "light",
-    "camera",
-    "blink",
-    "screen",
-    "strobe",
-    "clip",
-    "video",
-    "usb",
-    "mode",
-    "display"
+    "cantaloupe",
+    "watermelon",
+    "honeydew",
+    "cucumber",
+    "peach",
+    "pineapple",
+    "pear",
+    "fruit",
+    "strawberry",
+    "ripe"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “blink”, “screen”, “strobe”. Today's word lives among them — it names something you interact with in that same world.",
+    "h1": "Think about the semantic neighborhood of “honeydew”, “cucumber”, “peach”. Today's word lives among them — it names something you interact with in that same world.",
     "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “F”.",
-    "h4": "Words the AI ranks very close to the answer include “clip”, “video”, “usb”, “mode”, “display”. The answer is the concept that ties them together.",
-    "h5": "It begins with “FL” and ends with “H”. Say the closest words out loud — the answer should click."
+    "h3": "The word starts with the letter “M”.",
+    "h4": "Words the AI ranks very close to the answer include “pineapple”, “pear”, “fruit”, “strawberry”, “ripe”. The answer is the concept that ties them together.",
+    "h5": "It begins with “ME” and ends with “N”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “strobe” and then “camera”. Once “light” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“FLASH” sits at the center of a tight semantic cluster — the AI ranks “light” and “camera” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “peach” and then “watermelon”. Once “cantaloupe” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“MELON” sits at the center of a tight semantic cluster — the AI ranks “cantaloupe” and “watermelon” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-10-21T15:08:54.013Z"
+  "generatedAt": "2026-10-22T15:09:57.776Z"
 }
