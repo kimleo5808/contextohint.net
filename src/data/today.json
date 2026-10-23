@@ -1,28 +1,28 @@
 {
-  "n": 1495,
-  "date": "2026-10-22",
-  "word": "melon",
+  "n": 1496,
+  "date": "2026-10-23",
+  "word": "goal",
   "closest": [
-    "cantaloupe",
-    "watermelon",
-    "honeydew",
-    "cucumber",
-    "peach",
-    "pineapple",
-    "pear",
-    "fruit",
-    "strawberry",
-    "ripe"
+    "objective",
+    "score",
+    "effort",
+    "achieve",
+    "success",
+    "aim",
+    "progress",
+    "team",
+    "point",
+    "career"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “honeydew”, “cucumber”, “peach”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “M”.",
-    "h4": "Words the AI ranks very close to the answer include “pineapple”, “pear”, “fruit”, “strawberry”, “ripe”. The answer is the concept that ties them together.",
-    "h5": "It begins with “ME” and ends with “N”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “effort”, “achieve”, “success”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 4 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “G”.",
+    "h4": "Words the AI ranks very close to the answer include “aim”, “progress”, “team”, “point”, “career”. The answer is the concept that ties them together.",
+    "h5": "It begins with “GO” and ends with “L”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “peach” and then “watermelon”. Once “cantaloupe” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“MELON” sits at the center of a tight semantic cluster — the AI ranks “cantaloupe” and “watermelon” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “success” and then “score”. Once “objective” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“GOAL” sits at the center of a tight semantic cluster — the AI ranks “objective” and “score” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-10-22T15:09:57.776Z"
+  "generatedAt": "2026-10-23T14:58:20.022Z"
 }
