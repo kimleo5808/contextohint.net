@@ -1,0 +1,723 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import answers from '../../data/answers.json';
+import closest from '../../data/closest.json';
+import { posts, formatDate } from '../../data/posts';
+
+const post = posts.find((p) => p.slug === 'contexto-speech-and-language-words')!;
+const A = answers as Record<string, { word: string; date: string }>;
+const C = closest as Record<string, string[]>;
+const total = Object.keys(A).length;
+
+/* ---------- the speech & language answer list ---------- */
+const groups = [
+  {
+    id: 'talking',
+    name: 'Talking & Conversation',
+    blurb: 'The spoken side of the theme. Conversation and dialog are a matched pair: each one lists the other among its closest words.',
+    words: ['speech', 'voice', 'conversation', 'dialog', 'interview', 'debate', 'gossip', 'joke'],
+  },
+  {
+    id: 'volume',
+    name: 'Loud & Soft',
+    blurb: 'Four answers about volume. They form the tightest little family in the theme, and they hide a surprise that we cover in the volume section below.',
+    words: ['whisper', 'quiet', 'shout', 'scream'],
+  },
+  {
+    id: 'language',
+    name: 'Language & Grammar',
+    blurb: 'Words about words. English and Spanish each list the other, and "language" puts English first.',
+    words: ['word', 'language', 'sentence', 'grammar', 'dictionary', 'english', 'spanish', 'text'],
+  },
+  {
+    id: 'writing',
+    name: 'Writing & Messages',
+    blurb: 'The written side. Mail, email and message all point at one another, and "send" sits in the top five of four answers in this group.',
+    words: ['letter', 'mail', 'email', 'message', 'phone', 'story', 'poem', 'poetry', 'news', 'book'],
+  },
+  {
+    id: 'truth',
+    name: 'Questions, Answers & Secrets',
+    blurb: 'A small group about asking, telling and hiding. Question and answer are each other\'s single closest word, which we come back to below.',
+    words: ['question', 'answer', 'lie', 'secret'],
+  },
+  {
+    id: 'body',
+    name: 'The Speaking Body',
+    blurb: 'Mouth, tongue, throat and ear list one another so often that the AI clearly files them under the body, not under language.',
+    words: ['mouth', 'tongue', 'throat', 'ear'],
+  },
+];
+
+const numsByWord = new Map<string, number[]>();
+for (const [n, e] of Object.entries(A)) {
+  const w = e.word.toLowerCase();
+  numsByWord.set(w, [...(numsByWord.get(w) || []), Number(n)]);
+}
+const numOf = (w: string) => (numsByWord.get(w) || [])[0];
+const nearOf = (w: string) => C[String(numOf(w))] || [];
+
+const rows = groups.map((g) => ({
+  ...g,
+  items: g.words
+    .flatMap((w) => (numsByWord.get(w) || []).map((n) => ({ n, word: w, date: A[String(n)].date, near: C[String(n)] || [] })))
+    .sort((x, y) => x.n - y.n),
+}));
+const all = rows.flatMap((g) => g.items).sort((x, y) => x.n - y.n);
+const count = all.length;
+const themeSet = new Set(all.map((e) => e.word));
+const pct = ((count / total) * 100).toFixed(1);
+const gap = Math.round(total / count);
+const loopCount = all.filter((e) => e.near.some((w) => themeSet.has(w) && w !== e.word)).length;
+const loopPct = Math.round((loopCount / count) * 100);
+const first = all[0];
+const latest = all[all.length - 1];
+
+// obvious theme words that have never been the answer
+const neverUsed = ['speak', 'talk', 'say', 'tell', 'write', 'read', 'listen', 'hear'].filter((w) => !numsByWord.has(w));
+
+/* ---------- hub words ---------- */
+const hubs = [
+  { word: 'speak', corner: 'Spoken words', blurb: 'speeches, voices and languages' },
+  { word: 'send', corner: 'Messages', blurb: 'letters, mail and texts' },
+  { word: 'mouth', corner: 'The body', blurb: 'the parts that do the talking' },
+].map((h) => ({ ...h, hits: all.filter((e) => e.near.includes(h.word)) }));
+const hubNever = hubs.filter((h) => !numsByWord.has(h.word)).map((h) => h.word);
+
+/* ---------- mutual #1 pairs across the whole archive ---------- */
+const firstNear = new Map<string, string>();
+for (const [n, e] of Object.entries(A)) {
+  const f = C[n]?.[0];
+  if (f) firstNear.set(e.word.toLowerCase(), f.toLowerCase());
+}
+const mutual = [...firstNear.entries()].filter(([w, f]) => w < f && firstNear.get(f) === w);
+const isMutual = (a: string, b: string) => firstNear.get(a) === b && firstNear.get(b) === a;
+const oppositePairs = [
+  ['question', 'answer'],
+  ['king', 'queen'],
+  ['summer', 'winter'],
+  ['gold', 'silver'],
+  ['comedy', 'drama'],
+  ['door', 'window'],
+  ['lunch', 'dinner'],
+].filter(([a, b]) => isMutual(a, b));
+
+/* ---------- volume dial (inline SVG geometry) ---------- */
+const bars = Array.from({ length: 47 }, (_, i) => {
+  const t = i / 46;
+  const h = 6 + t * t * 120 + Math.abs(Math.sin(i * 1.9)) * 14 * t + 4 * Math.abs(Math.sin(i * 0.7));
+  return { i, x: 40 + i * 12, h: Math.round(h) };
+});
+const dial = [
+  { word: 'whisper', i: 3 },
+  { word: 'quiet', i: 11 },
+  { word: 'shout', i: 34 },
+  { word: 'scream', i: 43 },
+].map((d) => ({ ...d, n: numOf(d.word), x: bars[d.i].x + 3, top: 140 - bars[d.i].h / 2 }));
+const dialIdx = new Set(dial.map((d) => d.i));
+
+/* ---------- double-meaning words ---------- */
+const splits = [
+  { word: 'sentence', a: 'Grammar', b: 'Prison', bWords: ['prison', 'imprisonment'] },
+  { word: 'text', a: 'Writing', b: 'Texting', bWords: ['message'] },
+  { word: 'letter', a: 'Mail', b: 'Alphabet', bWords: ['word'] },
+  { word: 'tongue', a: 'Body', b: 'Language', bWords: ['language', 'speak', 'dialect'] },
+  { word: 'lie', a: 'Untruth', b: 'Lie down', bWords: ['lay', 'rest', 'bed'] },
+].map((s) => {
+  const near = nearOf(s.word);
+  const bCount = near.filter((w) => s.bWords.includes(w)).length;
+  return { ...s, n: numOf(s.word), near, bCount, aCount: near.length - bCount };
+});
+
+const url = `https://contextohint.net/blog/${post.slug}/`;
+const faqs = [
+  {
+    q: 'How many Contexto answers are about speech and language?',
+    a: `${count} of ${total.toLocaleString()} puzzles so far, about ${pct}%. That is roughly one every ${gap} days. Writing and messages is the biggest group, with ${rows[3].items.length} answers.`,
+  },
+  {
+    q: 'Why does Contexto rank opposites so close together?',
+    a: `Contexto measures how often words appear in similar sentences, not whether they mean the same thing. Opposites like question and answer or summer and winter appear side by side constantly, so the model treats them as neighbors. Across the archive, ${mutual.length} pairs of answers are each other's single closest word, and many of them are opposites or partners.`,
+  },
+  {
+    q: 'What should I guess when the Contexto answer seems to be about talking?',
+    a: 'Spend one guess on each of the three hub words: "speak" for spoken language, "send" for messages, and "mouth" for the body. Whichever ranks best tells you which corner of the theme to work in.',
+  },
+  {
+    q: 'Has "talk" or "speak" ever been a Contexto answer?',
+    a: `Not yet. ${neverUsed.map((w) => `"${w}"`).join(', ')} have never been the answer. Contexto strongly prefers nouns, and these are mostly verbs.`,
+  },
+  {
+    q: 'Was the Contexto answer "dialog" or "dialogue"?',
+    a: `Puzzle #${numOf('dialog')} used the shorter spelling, "dialog". Its closest words were ${nearOf('dialog').join(', ')}.`,
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    dateModified: post.date,
+    image: `https://contextohint.net${post.image}`,
+    author: { '@type': 'Organization', name: 'ContextoHint', url: 'https://contextohint.net/about/' },
+    publisher: { '@type': 'Organization', name: 'ContextoHint', logo: { '@type': 'ImageObject', url: 'https://contextohint.net/logo.svg' } },
+    mainEntityOfPage: url,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://contextohint.net/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://contextohint.net/blog/' },
+      { '@type': 'ListItem', position: 3, name: 'Speech & Language Words in Contexto', item: url },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Contexto Speech & Language Words: Every Answer + Tips"
+  description="Every speech and language answer in Contexto with its closest words, the three hub guesses for talking puzzles, and why the AI ranks opposites side by side."
+  keywords="contexto speech words, contexto language words, contexto answers list, contexto word list, contexto hint, contexto strategy"
+  ogType="article"
+  schema={schema}
+>
+  <div class="container">
+    <article>
+      <section class="section">
+        <nav class="crumbs mono" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">Blog</a><span aria-hidden="true">/</span><span>Speech &amp; Language Words</span>
+        </nav>
+        <header class="t-hero">
+          <span class="badge">BLOG · {post.tag.toUpperCase()}</span>
+          <h1>Speech &amp; Language Words in Contexto: Every Answer About Talking, Writing &amp; Listening</h1>
+          <p class="byline mono">
+            By <a href="/about/">ContextoHint</a> · <time datetime={post.date}>{formatDate(post.date)}</time> · {post.readMins} min read
+          </p>
+          <p class="t-sub">
+            Speech, whisper, grammar, tongue: Contexto has used {count} answers about talking,
+            writing and listening. We pulled each one from our archive along with the AI's five
+            closest words. Two things stood out: three hub words that point you to the right corner
+            of the theme, and the AI's habit of ranking opposites side by side.
+          </p>
+          <img class="t-illo" src={post.image} alt={post.imageAlt} width="560" height="300" loading="eager" />
+        </header>
+
+        <div class="tldr card">
+          <p class="tldr-title">TL;DR</p>
+          <ol>
+            <li><strong>{count} of {total.toLocaleString()} puzzles</strong> have had a speech or language answer, about one every {gap} days.</li>
+            <li>Three hub guesses map the theme: <strong>speak</strong> (spoken words), <strong>send</strong> (messages) and <strong>mouth</strong> (the body).</li>
+            <li>"Speak" sits in the top 5 of {hubs[0].hits.length} answers{neverUsed.includes('speak') && <>, yet it has <strong>never been the answer itself</strong></>}.{neverUsed.includes('talk') && ' Neither has "talk".'}</li>
+            <li>Opposites rank close: <strong>question and answer</strong> are each other's #1 closest word.</li>
+            <li>Double-meaning words usually pick one side: "tongue" went fully to the body, "lie" fully to untruth.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= FREQUENCY ================= -->
+      <section class="section prose-page">
+        <h2>How Often Does Contexto Pick a Word About Words?</h2>
+        <div class="stat-grid">
+          <div class="card stat"><b class="mono">{count}</b><span>speech &amp; language answers</span></div>
+          <div class="card stat"><b class="mono">{pct}%</b><span>of all Contexto puzzles</span></div>
+          <div class="card stat"><b class="mono">~{gap}</b><span>days between them, on average</span></div>
+          <div class="card stat"><b class="mono">{loopPct}%</b><span>have another one in their top 5</span></div>
+        </div>
+        <p>
+          We tagged every answer in our database of {total.toLocaleString()} Contexto puzzles that is
+          about communication: speaking and listening, reading and writing, languages and grammar, and
+          the parts of the body that do the talking. That gives <strong>{count} puzzles</strong>, or
+          {pct}% of the archive.
+        </p>
+        <p>
+          That is a little less often than music, which we covered in our
+          <a href="/blog/contexto-music-words/">Contexto music words</a> deep-dive. The first speech
+          answer was <a href={`/game/${first.n}/`}>"{first.word}" on #{first.n}</a>
+          ({formatDate(first.date)}), and the most recent was
+          <a href={`/game/${latest.n}/`}>"{latest.word}" on #{latest.n}</a>.
+        </p>
+
+        <h3>The Obvious Words That Never Came Up</h3>
+        <p>
+          Some of the most natural words in this theme have never been a Contexto answer:
+          <strong>{neverUsed.join(', ')}</strong>. Most of them turn up among other answers' closest
+          words, but none has been the secret word.
+        </p>
+        <p>
+          The reason is simple. Contexto answers are overwhelmingly nouns, and these are mostly verbs.
+          Speech made it; speak didn't. Conversation made it; talk didn't. When you are hunting a
+          speech answer, guess the thing, not the action.
+        </p>
+      </section>
+
+      <!-- ================= THE LIST ================= -->
+      <section class="section prose-page">
+        <h2>Every Speech &amp; Language Answer in Contexto</h2>
+        <p>
+          Here is the full list of Contexto speech and language words, sorted into six groups. Each row
+          gives the puzzle number, the date, the answer and the five words the game ranked closest to
+          it. <span class="hl-key">Green</span> words in the last column were also answers in this
+          theme on other days.
+        </p>
+
+        {rows.map((g) => (
+          <>
+            <h3 id={g.id}>{g.name} <span class="count mono">({g.items.length})</span></h3>
+            <p>{g.blurb}</p>
+            <div class="card table-card">
+              <table class="list-table">
+                <thead>
+                  <tr><th scope="col">#</th><th scope="col">Date</th><th scope="col">Answer</th><th scope="col">Top 5 closest words</th></tr>
+                </thead>
+                <tbody>
+                  {g.items.map((e) => (
+                    <tr>
+                      <td class="mono"><a href={`/game/${e.n}/`}>#{e.n}</a></td>
+                      <td class="mono date">{e.date}</td>
+                      <td><strong>{e.word}</strong></td>
+                      <td class="near">
+                        {e.near.map((w, i) => (
+                          <>{i > 0 && ', '}<span class={themeSet.has(w) && w !== e.word ? 'hl' : ''}>{w}</span></>
+                        ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ))}
+      </section>
+
+      <!-- ================= HUBS ================= -->
+      <section class="section prose-page">
+        <h2>Three Hub Guesses: Speak, Send and Mouth</h2>
+        <p>
+          We counted which words appear most often in the top fives across this theme. "Speak" and
+          "send" tied at the top with {hubs[0].hits.length} appearances each, and "mouth" was among
+          the words with {hubs[2].hits.length}. Each one anchors a different corner of the theme, which
+          makes them the three most useful probes for a Contexto talking puzzle.
+        </p>
+
+        <div class="hub-grid">
+          {hubs.map((h) => (
+            <div class="card hub-card">
+              <p class="hub-corner mono">{h.corner}</p>
+              <p class="hub-word">{h.word}</p>
+              <p class="hub-note">In the top 5 of:</p>
+              <p class="hub-hits">
+                {h.hits.map((e, i) => (
+                  <>{i > 0 && ' · '}<a href={`/game/${e.n}/`}>{e.word}</a></>
+                ))}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <h3>Speak: The Spoken Corner</h3>
+        <p>
+          "Speak" turns up next to speech, voice, word and language. If it ranks well, the answer is
+          about spoken language: something you say, the voice you say it with, or the language you say
+          it in.
+        </p>
+
+        <h3>Send: The Message Corner</h3>
+        <p>
+          "Send" sits beside letter, mail, email and message. Any Contexto answer about getting words
+          from one person to another lives here. Phone belongs to this corner too, even though its own
+          neighbors (cellphone, mobile, telephone) are all about the device.
+        </p>
+
+        <h3>Mouth: The Body Corner</h3>
+        <p>
+          "Mouth" appears beside tongue, throat and ear. If a speech guess ranks well but the language
+          words do nothing, the answer may be a body part. The AI files tongue under anatomy, not under
+          language, as the double-meaning section below shows.
+        </p>
+
+        <h4>Why the Hubs Make Good Guesses but Rare Answers</h4>
+        <p>
+          {hubNever.map((w) => `"${w[0].toUpperCase()}${w.slice(1)}"`).join(' and ')} have never been
+          the answer. Mouth has, on <a href={`/game/${numOf('mouth')}/`}>#{numOf('mouth')}</a>. The
+          verbs make excellent probes because they connect to many nouns at once, but Contexto rarely
+          picks a verb as the secret word. Use them to find the corner, then switch to nouns.
+        </p>
+      </section>
+
+      <!-- ================= OPPOSITES ================= -->
+      <section class="section prose-page">
+        <h2>Opposites Attract: Why Contexto Ranks Antonyms So Close</h2>
+        <p>
+          Here is the finding that surprises most players.
+          <a href={`/game/${numOf('question')}/`}>Question (#{numOf('question')})</a> had "answer" as
+          its closest word, and <a href={`/game/${numOf('answer')}/`}>answer (#{numOf('answer')})</a>
+          had "question". Whisper had scream in its top five. Lie had true and fact.
+        </p>
+        <p>
+          This is not a bug. Contexto measures how often words appear in the same kinds of sentences,
+          not whether they mean the same thing. Opposites share sentences all the time: question and
+          answer, whisper and scream, summer and winter. To the model, that makes them neighbors.
+        </p>
+
+        <h3>Mutual Best Friends Across the Archive</h3>
+        <p>
+          We checked every answer in the Contexto archive for pairs where each word is the other's
+          single closest word. There are <strong>{mutual.length}</strong> of them. Many are
+          near-synonyms, like story and tale or mail and email. But a striking number are opposites
+          or partners:
+        </p>
+        <div class="pair-list">
+          {oppositePairs.map(([a, b]) => (
+            <span class="card pair mono">
+              <a href={`/game/${numOf(a)}/`}>{a}</a><i aria-hidden="true">⇄</i><a href={`/game/${numOf(b)}/`}>{b}</a>
+            </span>
+          ))}
+        </div>
+        <p>
+          Every pair above was an answer twice: once for each word. Each time, the other word was the
+          single closest guess in the whole game.
+        </p>
+
+        <h4>How to Use It Mid-Game</h4>
+        <p>
+          When your best guess is stuck near the top and its synonyms aren't helping, try its opposite
+          or its partner. If "winter" ranks well and "cold" and "snow" do nothing, "summer" is a real
+          candidate, not a wild guess. It is one of the cheapest moves in Contexto.
+        </p>
+      </section>
+
+      <!-- ================= VOLUME ================= -->
+      <section class="section prose-page">
+        <h2>The Volume Dial: Whisper, Quiet, Shout, Scream</h2>
+        <p>
+          The four volume answers make a neat scale from soft to loud. Their closest words show how
+          Contexto's AI reads that scale, and where it folds back on itself.
+        </p>
+
+        <figure class="card dial-card">
+          <svg viewBox="0 0 640 300" role="img" aria-label="A waveform growing from soft to loud with four marked answers, whisper, quiet, shout and scream, and an arrow showing that whisper's top five includes scream">
+            {bars.map((b) => (
+              <rect class={dialIdx.has(b.i) ? 'bar bar-on' : 'bar'} x={b.x} y={140 - b.h / 2} width="6" height={b.h} rx="3" />
+            ))}
+            {dial.map((d) => (
+              <g class="dial-mark">
+                <path d={`M${d.x} 58 L ${d.x} ${Math.round(d.top) - 6}`} />
+                <text class="dial-word" x={d.x} y="32">{d.word}</text>
+                <text class="dial-num" x={d.x} y="49">#{d.n}</text>
+              </g>
+            ))}
+            <path class="dial-arc" d="M76 226 C 180 292, 452 292, 556 226" />
+            <path class="dial-arrow" d="M544 228 L 556 226 L 550 236" />
+            <text class="dial-note" x="316" y="258">whisper's top 5 includes scream</text>
+          </svg>
+          <figcaption class="mono">Soft on the left, loud on the right. The arc marks where the scale folds back on itself.</figcaption>
+        </figure>
+
+        <p>
+          <a href={`/game/${numOf('shout')}/`}>Shout (#{numOf('shout')})</a> ranked {nearOf('shout').join(', ')}.
+          <a href={`/game/${numOf('scream')}/`}>Scream (#{numOf('scream')})</a> ranked {nearOf('scream').join(', ')}.
+          To the model, those two are close to interchangeable.
+        </p>
+        <p>
+          <a href={`/game/${numOf('whisper')}/`}>Whisper (#{numOf('whisper')})</a> is the odd one:
+          {' '}{nearOf('whisper').join(', ')}. The far end of the scale made its top five.
+          <a href={`/game/${numOf('quiet')}/`}>Quiet (#{numOf('quiet')})</a> did the same thing with
+          "noisy".
+        </p>
+
+        <h3>"Cry" Covers the Whole Dial</h3>
+        <p>
+          "Cry" appears in the top five of whisper, shout and scream. You can cry softly or cry out, so
+          the word sits at both ends of the scale at once. That makes it an efficient probe whenever a
+          Contexto puzzle feels like it is about sound or voice.
+        </p>
+      </section>
+
+      <!-- ================= DOUBLE MEANINGS ================= -->
+      <section class="section prose-page">
+        <h2>Double-Meaning Words: Which Sense Wins?</h2>
+        <p>
+          Language is full of words with two lives. When one of them is the Contexto answer, its five
+          closest words reveal which life the AI picked. Most of the time it picks one and ignores the
+          other completely.
+        </p>
+
+        <div class="split-grid">
+          {splits.map((s) => (
+            <div class="card split-card">
+              <p class="split-head"><a href={`/game/${s.n}/`}><strong>{s.word}</strong></a> <span class="mono">#{s.n}</span></p>
+              <div class="split-bar" role="img" aria-label={`${s.a}: ${s.aCount} of 5, ${s.b}: ${s.bCount} of 5`}>
+                {s.aCount > 0 && <span class="seg-a" style={`flex:${s.aCount}`}></span>}
+                {s.bCount > 0 && <span class="seg-b" style={`flex:${s.bCount}`}></span>}
+              </div>
+              <p class="split-legend mono"><span class="key-a">{s.a} {s.aCount}</span> · <span class="key-b">{s.b} {s.bCount}</span></p>
+              <p class="split-words">
+                {s.near.map((w, i) => (
+                  <>{i > 0 && ', '}<span class={s.bWords.includes(w) ? 'w-b' : 'w-a'}>{w}</span></>
+                ))}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <h3>The Real Splits: Sentence and Text</h3>
+        <p>
+          <a href={`/game/${numOf('sentence')}/`}>Sentence (#{numOf('sentence')})</a> is the rare
+          answer where both senses made the top five: word, phrase and paragraph on the grammar side,
+          prison and imprisonment on the legal side.
+        </p>
+        <p>
+          <a href={`/game/${numOf('text')}/`}>Text (#{numOf('text')})</a> leaned toward written language,
+          with reference, language, translate and translation, and gave one spot to texting via "message".
+        </p>
+
+        <h3>The Clean Sweeps: Tongue, Lie and Letter</h3>
+        <p>
+          <a href={`/game/${numOf('tongue')}/`}>Tongue (#{numOf('tongue')})</a> went entirely to the
+          body: lip, tooth, mouth, cheek, nose. There was no "language" and no "mother tongue".
+          <a href={`/game/${numOf('lie')}/`}>Lie (#{numOf('lie')})</a> went entirely to untruth, with
+          fib, fiction, myth, true and fact. The lie-down sense never showed up.
+        </p>
+        <p>
+          <a href={`/game/${numOf('letter')}/`}>Letter (#{numOf('letter')})</a> went mostly to mail
+          (send, correspondence, write, note), with "word" as the only nod to the alphabet.
+        </p>
+
+        <h4>The Pattern</h4>
+        <p>
+          The sense people write about most often wins. Mouths come up far more than "mother tongue",
+          and telling lies far more than lying down. When a double-meaning word is ranking well, approach
+          the answer from its everyday sense first. Our <a href="/tips-and-strategies/">tips and
+          strategies guide</a> calls this the sense trap, and it applies to every theme.
+        </p>
+      </section>
+
+      <!-- ================= ROUTE ================= -->
+      <section class="section prose-page">
+        <h2>How to Solve a Talking Puzzle in Contexto</h2>
+
+        <h3>Step 1: Spot the Theme</h3>
+        <p>
+          Broad openers such as "word", "sound" or "person" will tell you a lot. If "word" ranks well,
+          you are in language territory. If "sound" does better, think about volume and the voice.
+        </p>
+
+        <h3>Step 2: Run the Three Hubs</h3>
+        <p>
+          Spend one guess each on speak, send and mouth. Three guesses map the whole theme, and the best
+          ranked of the three tells you which corner the answer lives in.
+        </p>
+
+        <h3>Step 3: Work the Corner With Past Answers</h3>
+        <p>
+          Inside the winning corner, guess the past answers from the tables above. {loopPct}% of
+          speech and language answers have another answer from this list in their top five, so they are
+          proven neighbors.
+        </p>
+
+        <h3>Step 4: Flip It</h3>
+        <p>
+          Stuck near the top? Guess the opposite or the partner of your best word: answer for question,
+          scream for whisper, true for lie. It costs a single guess, and the mutual pairs above show
+          why it can work.
+        </p>
+
+        <h4>Worked Example: Puzzle #{numOf('speech')}</h4>
+        <p>
+          Take <a href={`/game/${numOf('speech')}/`}>speech</a>. A natural route goes word, then talk,
+          then speak. "Speak" was the second-closest word to speech in the whole game, right behind
+          "remark", so from there the answer is one step away. The illustration at the top of this page
+          shows that route as a chain of speech bubbles warming from red to green.
+        </p>
+        <p>
+          Stuck on today's puzzle? The <a href="/">graded hint ladder</a> narrows it down without giving
+          the answer away, and the <a href="/word-tester/">Word Tester</a> checks a word's rank without
+          costing you a guess.
+        </p>
+      </section>
+
+      <!-- ================= LISTENING ================= -->
+      <section class="section prose-page">
+        <h2>Hear the Words: Contexto as English Practice</h2>
+        <p>
+          Contexto is a vocabulary game at heart, which makes it good practice for anyone learning
+          English. Every day brings a fresh answer and five close relatives, already grouped by meaning.
+        </p>
+        <p>
+          Reading the words is only half of it, though. Several answers in this list sound different
+          from how they look:
+        </p>
+        <ul>
+          <li><strong>tongue</strong> rhymes with "young". The "-ue" at the end is silent.</li>
+          <li><strong>dictionary</strong> has four syllables in most American speech (DIK-shuh-nair-ee) and often three in British speech (DIK-shuhn-ree).</li>
+          <li><strong>whisper</strong> starts with a plain "w" sound for most speakers. The "h" is silent.</li>
+          <li><strong>dialog</strong> and <strong>dialogue</strong> sound exactly the same. Contexto's answer on #{numOf('dialog')} used the shorter spelling.</li>
+        </ul>
+
+        <h3>Turn the Answer List Into a Listening Drill</h3>
+        <p>
+          The easiest way to hear them is to paste a group from the tables above into
+          <a href="https://anyspeech.io/">AnySpeech's AI text-to-speech</a> and press play. It has more
+          than 100 voices across 50+ languages and accents, so you can compare a US and a UK voice on
+          the same word, slow the speed down, and download the audio as an MP3 for your commute. There
+          is a free plan if you just want to try it.
+        </p>
+        <p>
+          Hearing a word family read aloud, such as mouth, tongue, throat and ear, makes the connections
+          stick in a way a list on a screen doesn't.
+        </p>
+
+        <h4>A Listening Game: Contexto in Reverse</h4>
+        <p>
+          Have the voice read one puzzle's five closest words with a short pause after each, and try to
+          name the answer before you look. Here is one to start with:
+        </p>
+        <div class="card starter-card">
+          <p class="mono starters">{nearOf('speech').join(' … ')}</p>
+        </div>
+        <p>
+          If you said "speech", you just played Contexto backwards. It works with any puzzle in our
+          <a href="/archive/">answer archive</a>, and it is a fun warm-up before the daily game.
+        </p>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section class="section prose-page">
+        <h2>Contexto Speech &amp; Language Words FAQ</h2>
+        <div class="faq-list">
+          {faqs.map((f, i) => (
+            <details class="card faq-item" open={i === 0}>
+              <summary><h3>{f.q}</h3><span class="faq-chev" aria-hidden="true">▾</span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </article>
+
+    <!-- ================= RELATED ================= -->
+    <section class="section">
+      <h2 class="visually-hidden">Related Pages</h2>
+      <div class="related-grid">
+        <a class="card card-hover related-card" href="/"><strong>Today's Hints</strong><span>5 graded, spoiler-safe hints</span></a>
+        <a class="card card-hover related-card" href="/blog/contexto-music-words/"><strong>Music Words</strong><span>Every music-themed answer</span></a>
+        <a class="card card-hover related-card" href="/tips-and-strategies/"><strong>Tips &amp; Strategies</strong><span>Data-backed openers and endgames</span></a>
+        <a class="card card-hover related-card" href="/blog/"><strong>More From the Blog</strong><span>Word data and puzzle deep-dives</span></a>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .crumbs { display: flex; flex-wrap: wrap; gap: 0.45em; justify-content: center; font-size: 0.78rem; color: var(--ink-faint); margin-bottom: 1rem; }
+    .crumbs a { color: var(--ink-soft); }
+
+    .t-hero { text-align: center; max-width: 760px; margin: 0 auto; }
+    .byline { font-size: 0.8rem; color: var(--ink-faint); margin: 0.5rem 0 0; }
+    .byline a { color: var(--ink-soft); }
+    .t-sub { color: var(--ink-soft); font-size: 1.1rem; max-width: 56ch; margin: 0.9rem auto 1.6rem; }
+    .t-illo { border-radius: var(--radius-lg); max-width: 100%; height: auto; }
+
+    .tldr { max-width: 720px; margin: 2rem auto 0; padding: 1.3rem 1.6rem; border-left: 4px solid var(--accent); }
+    .tldr-title { font-family: var(--font-display); font-weight: 700; margin: 0 0 0.6rem; }
+    .tldr ol { margin: 0; padding-left: 1.3em; }
+    .tldr li { margin-bottom: 0.45em; }
+
+    .prose-page { max-width: var(--prose); margin-inline: auto; }
+    .prose-page li { margin-bottom: 0.5em; }
+    .count { font-size: 0.8em; color: var(--ink-faint); font-weight: 500; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; margin: 1rem 0 1.4rem; }
+    .stat { display: flex; flex-direction: column; gap: 0.2rem; padding: 1rem 1.1rem; }
+    .stat b { font-size: 1.6rem; color: var(--accent); line-height: 1.1; }
+    .stat span { font-size: 0.82rem; color: var(--ink-soft); }
+    @media (max-width: 640px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .hl-key, .hl { color: var(--accent); font-weight: 700; }
+    .table-card { padding: 0.4rem 0.2rem; margin: 1rem 0 1.4rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    th { text-align: left; font-family: var(--font-display); font-size: 0.82rem; color: var(--ink-soft); padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.date { color: var(--ink-faint); font-size: 0.8rem; white-space: nowrap; }
+    td.near { color: var(--ink-soft); }
+
+    .hub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin: 1.2rem 0 1.4rem; }
+    .hub-card { padding: 1.1rem 1.2rem; text-align: center; }
+    .hub-card p { margin: 0; }
+    .hub-corner { font-size: 0.72rem; color: var(--ink-faint); letter-spacing: 0.06em; text-transform: uppercase; }
+    .hub-word { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; color: var(--accent); margin: 0.15rem 0 0.5rem !important; }
+    .hub-note { font-size: 0.78rem; color: var(--ink-faint); }
+    .hub-hits { font-size: 0.92rem; margin-top: 0.2rem !important; }
+    @media (max-width: 640px) { .hub-grid { grid-template-columns: 1fr; } }
+
+    .pair-list { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 1rem 0 1.2rem; }
+    .pair { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.45rem 0.9rem; font-size: 0.9rem; border-radius: 999px; }
+    .pair i { font-style: normal; color: var(--ink-faint); }
+
+    .dial-card { padding: 1rem 1rem 0.8rem; margin: 1.4rem 0; }
+    .dial-card svg { display: block; width: 100%; height: auto; }
+    .dial-card figcaption { font-size: 0.75rem; color: var(--ink-faint); text-align: center; margin-top: 0.5rem; }
+    .bar { fill: var(--ink-faint); opacity: 0.35; }
+    .bar-on { fill: var(--accent); opacity: 1; }
+    .dial-mark path { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 2 5; stroke-linecap: round; }
+    .dial-word { font-family: var(--font-display); font-weight: 800; font-size: 16px; fill: var(--ink); text-anchor: middle; }
+    .dial-num { font-family: var(--font-mono); font-size: 12px; fill: var(--ink-faint); text-anchor: middle; }
+    .dial-arc, .dial-arrow { fill: none; stroke: var(--amber); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .dial-arc { stroke-dasharray: 1 7; }
+    .dial-note { font-family: var(--font-mono); font-size: 13px; fill: var(--amber); text-anchor: middle; }
+
+    .split-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.8rem; margin: 1.2rem 0 1.4rem; }
+    .split-card { padding: 1rem 1.1rem; }
+    .split-card p { margin: 0; }
+    .split-head { font-size: 1.05rem; }
+    .split-head .mono { font-size: 0.78rem; color: var(--ink-faint); }
+    .split-bar { display: flex; gap: 3px; height: 10px; margin: 0.6rem 0 0.4rem; }
+    .split-bar span { border-radius: 999px; }
+    .seg-a { background: var(--green); }
+    .seg-b { background: var(--amber); }
+    .split-legend { font-size: 0.75rem; margin-bottom: 0.4rem !important; }
+    .key-a, .w-a { color: var(--accent); }
+    .key-b, .w-b { color: var(--amber); }
+    .w-b { font-weight: 700; }
+    .split-words { font-size: 0.9rem; }
+
+    .starter-card { padding: 1rem 1.3rem; margin: 1rem 0; }
+    .starters { margin: 0; color: var(--accent); font-weight: 600; line-height: 1.7; }
+
+    .faq-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .faq-item summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.9rem 1.2rem; cursor: pointer; list-style: none; min-height: 48px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary h3 { margin: 0; font-size: 1.02rem; }
+    .faq-chev { color: var(--ink-faint); transition: transform 0.25s; }
+    .faq-item[open] .faq-chev { transform: rotate(180deg); }
+    .faq-item[open] summary h3 { color: var(--accent); }
+    .faq-item p { padding: 0 1.2rem 1rem; margin: 0; color: var(--ink-soft); }
+
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.9rem; }
+    .related-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); }
+    .related-card strong { font-family: var(--font-display); }
+    .related-card span { font-size: 0.87rem; color: var(--ink-soft); }
+
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (max-width: 640px) {
+      .list-table td.date, .list-table th:nth-child(2) { display: none; }
+    }
+  </style>
+</BaseLayout>

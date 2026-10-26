@@ -1,0 +1,713 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import answers from '../../data/answers.json';
+import closest from '../../data/closest.json';
+import { posts, formatDate } from '../../data/posts';
+
+const post = posts.find((p) => p.slug === 'contexto-people-and-job-words')!;
+const A = answers as Record<string, { word: string; date: string }>;
+const C = closest as Record<string, string[]>;
+const total = Object.keys(A).length;
+
+const numsByWord = new Map<string, number[]>();
+for (const [n, e] of Object.entries(A)) {
+  const w = e.word.toLowerCase();
+  numsByWord.set(w, [...(numsByWord.get(w) || []), Number(n)]);
+}
+const numOf = (w: string) => (numsByWord.get(w) || [])[0];
+const nearOf = (w: string) => C[String(numOf(w))] || [];
+const isAnswer = (w: string) => numsByWord.has(w);
+
+/* ---------- the people & job answer list ---------- */
+const groups = [
+  {
+    id: 'work',
+    name: 'Work, School & Sport',
+    short: 'Work, school & sport',
+    color: '#2e9e5b',
+    blurb: 'The largest group. Customer and client are each other\'s single closest word, and manager, employee and director all drift toward the office.',
+    words: ['teacher', 'student', 'manager', 'employee', 'director', 'president', 'customer', 'client', 'tourist', 'athlete', 'player', 'coach', 'captain'],
+  },
+  {
+    id: 'trades',
+    name: 'Trades & Service',
+    short: 'Trades & service',
+    color: '#8fae4a',
+    blurb: 'Hands-on jobs. Carpenter and plumber both list electrician and contractor, and waiter and waitress point straight at each other.',
+    words: ['chef', 'farmer', 'fisherman', 'shepherd', 'waiter', 'waitress', 'barber', 'carpenter', 'plumber', 'cashier', 'pilot', 'sailor'],
+  },
+  {
+    id: 'royals',
+    name: 'Royals & Storybook Roles',
+    short: 'Royals & storybook',
+    color: '#e8a33d',
+    blurb: 'Kings, wizards and pirates. The royal family is the tightest cluster in the whole theme: king, queen and prince all appear in one another\'s top five.',
+    words: ['king', 'queen', 'prince', 'princess', 'wizard', 'pirate', 'clown', 'magician', 'priest', 'nun'],
+  },
+  {
+    id: 'arts',
+    name: 'Arts & Science',
+    short: 'Arts & science',
+    color: '#d9534f',
+    blurb: 'Creative and scientific roles. Most of these point at the work itself: poet at poetry, painter at painting, architect at architecture.',
+    words: ['scientist', 'artist', 'painter', 'singer', 'musician', 'actor', 'poet', 'architect', 'astronaut'],
+  },
+  {
+    id: 'family',
+    name: 'Family & Friends',
+    short: 'Family & friends',
+    color: '#6b9fb0',
+    blurb: 'Relatives and the people closest to us. Which family words have and haven\'t been answers is one of the oddest patterns in the archive.',
+    words: ['baby', 'sister', 'son', 'niece', 'grandmother', 'grandfather', 'family', 'friend', 'bride'],
+  },
+  {
+    id: 'law',
+    name: 'Health, Law & Order',
+    short: 'Health, law & order',
+    color: '#8a988f',
+    blurb: 'Medicine, courts and police. Nurse lists doctor, but doctor does not return the favor.',
+    words: ['doctor', 'nurse', 'dentist', 'lawyer', 'judge', 'officer', 'detective'],
+  },
+];
+
+const rows = groups.map((g) => ({
+  ...g,
+  items: g.words
+    .flatMap((w) => (numsByWord.get(w) || []).map((n) => ({ n, word: w, date: A[String(n)].date, near: C[String(n)] || [] })))
+    .sort((x, y) => x.n - y.n),
+}));
+const all = rows.flatMap((g) => g.items).sort((x, y) => x.n - y.n);
+const count = all.length;
+const themeSet = new Set(all.map((e) => e.word));
+const pct = ((count / total) * 100).toFixed(1);
+const gap = Math.round(total / count);
+const loopCount = all.filter((e) => e.near.some((w) => themeSet.has(w) && w !== e.word)).length;
+const loopPct = Math.round((loopCount / count) * 100);
+const first = all[0];
+const latest = all[all.length - 1];
+
+// share of people answers per year
+const yearAll = new Map<string, number>();
+for (const e of Object.values(A)) yearAll.set(e.date.slice(0, 4), (yearAll.get(e.date.slice(0, 4)) || 0) + 1);
+const yearRates = [...yearAll.entries()]
+  .sort((a, b) => a[0].localeCompare(b[0]))
+  .map(([y, t]) => ({ y, rate: (all.filter((e) => e.date.startsWith(y)).length / t) * 100 }));
+const firstYear = yearRates[0];
+const laterRates = yearRates.slice(1).map((r) => r.rate);
+const laterMin = Math.min(...laterRates).toFixed(1);
+const laterMax = Math.max(...laterRates).toFixed(1);
+
+/* ---------- root-word trick ---------- */
+const commonPrefix = (a: string, b: string) => {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return i;
+};
+const sameRoot = (a: string, b: string) => {
+  const k = commonPrefix(a, b);
+  return k >= 4 || (k >= 3 && (a.length === k || b.length === k));
+};
+const rootTop1 = all.filter((e) => e.near[0] && sameRoot(e.word, e.near[0])).map((e) => ({ ...e, top: e.near[0], k: commonPrefix(e.word, e.near[0]) }));
+const rootAny = all.filter((e) => e.near.some((w) => sameRoot(e.word, w)));
+const rootAnyPct = Math.round((rootAny.length / count) * 100);
+const rootTop1Pct = Math.round((rootTop1.length / count) * 100);
+
+/* ---------- family tree ---------- */
+const tree = [
+  { gen: 'Grandparents', words: ['grandmother', 'grandfather', 'grandparent'] },
+  { gen: 'Parents & their siblings', words: ['mother', 'father', 'mom', 'dad', 'parent', 'aunt', 'uncle'] },
+  { gen: 'Your generation', words: ['sister', 'brother', 'cousin', 'wife', 'husband'] },
+  { gen: 'Children', words: ['son', 'daughter', 'niece', 'nephew', 'child', 'kid'] },
+  { gen: 'Grandchildren & babies', words: ['grandson', 'granddaughter', 'baby'] },
+].map((r) => ({ ...r, cells: r.words.map((w) => ({ w, n: numOf(w) })) }));
+const treeWords = tree.flatMap((r) => r.cells);
+const treeAnswered = treeWords.filter((c) => c.n !== undefined);
+const parentsNever = ['mother', 'father'].every((w) => !isAnswer(w));
+const dadHits = all.filter((e) => e.near.includes('dad')).map((e) => e.word);
+
+/* ---------- pairs ---------- */
+const relation = (a: string, b: string) => {
+  const na = nearOf(a);
+  const nb = nearOf(b);
+  if (na[0] === b && nb[0] === a) return { label: 'each other\'s #1', cls: 'r-mutual', arrow: '⇄' };
+  if (na.includes(b) && nb.includes(a)) return { label: 'list each other', cls: 'r-both', arrow: '⇄' };
+  if (na.includes(b)) return { label: `${a} lists ${b}, not back`, cls: 'r-one', arrow: '→' };
+  if (nb.includes(a)) return { label: `${b} lists ${a}, not back`, cls: 'r-one', arrow: '←' };
+  return { label: 'no link', cls: 'r-none', arrow: '·' };
+};
+const pairs = [
+  ['king', 'queen'],
+  ['waiter', 'waitress'],
+  ['customer', 'client'],
+  ['prince', 'princess'],
+  ['priest', 'nun'],
+  ['student', 'teacher'],
+  ['grandfather', 'grandmother'],
+  ['nurse', 'doctor'],
+]
+  .filter(([a, b]) => isAnswer(a) && isAnswer(b))
+  .map(([a, b]) => ({ a, b, ...relation(a, b) }));
+
+/* ---------- sense traps ---------- */
+const traps = [
+  { word: 'shepherd', expect: 'a farmer with a flock', got: 'a dog breed' },
+  { word: 'princess', expect: 'real royalty', got: 'fairy tales' },
+  { word: 'coach', expect: 'a bus or a tutor', got: 'team sports' },
+  { word: 'captain', expect: 'a team captain', got: 'ships and the military' },
+  { word: 'director', expect: 'a film set', got: 'the boardroom' },
+  { word: 'officer', expect: 'an office or the army', got: 'the police' },
+].map((t) => ({ ...t, n: numOf(t.word), near: nearOf(t.word) }));
+
+const url = `https://contextohint.net/blog/${post.slug}/`;
+const faqs = [
+  {
+    q: 'How many Contexto answers are people or jobs?',
+    a: `${count} of ${total.toLocaleString()} puzzles so far, about ${pct}%, or roughly one every ${gap} days. That makes people and jobs one of the biggest themes in the whole game.`,
+  },
+  {
+    q: 'Has "mother" or "father" ever been a Contexto answer?',
+    a: parentsNever
+      ? `Not yet. Grandmother, grandfather, sister, son and even niece have all been answers, but mother and father never have. Across the family words we track, ${treeAnswered.length} of ${treeWords.length} have been used.`
+      : `Yes. Check the family tree section above for every family word that has been an answer.`,
+  },
+  {
+    q: 'Why did "shepherd" have dog breeds as its closest words?',
+    a: `Contexto ranks words by how they are used in a large body of text, and "shepherd" appears constantly in "German shepherd". On puzzle #${numOf('shepherd')}, its closest words were ${nearOf('shepherd').join(', ')}.`,
+  },
+  {
+    q: 'What is the best way to guess a job answer in Contexto?',
+    a: `Use the root-word trick. In ${rootAnyPct}% of people answers, at least one of the five closest words shares the answer's root, like teach for teacher or poetry for poet. When a field or activity word ranks well, turn it into the person who does it.`,
+  },
+  {
+    q: 'Which Contexto answers come in pairs?',
+    a: `King and queen, waiter and waitress, and customer and client were each other's single closest word. Prince and princess, priest and nun, and student and teacher also appear in each other's top five.`,
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    dateModified: post.date,
+    image: `https://contextohint.net${post.image}`,
+    author: { '@type': 'Organization', name: 'ContextoHint', url: 'https://contextohint.net/about/' },
+    publisher: { '@type': 'Organization', name: 'ContextoHint', logo: { '@type': 'ImageObject', url: 'https://contextohint.net/logo.svg' } },
+    mainEntityOfPage: url,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://contextohint.net/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://contextohint.net/blog/' },
+      { '@type': 'ListItem', position: 3, name: 'People & Job Words in Contexto', item: url },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Contexto People & Job Words: Every Answer + Solving Tips"
+  description="Every people and job answer in Contexto with its closest words, the root-word trick that cracks job puzzles, and the family words the game has never used."
+  keywords="contexto people words, contexto job words, contexto answers list, contexto word list, contexto hint, contexto strategy"
+  ogType="article"
+  schema={schema}
+>
+  <div class="container">
+    <article>
+      <section class="section">
+        <nav class="crumbs mono" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">Blog</a><span aria-hidden="true">/</span><span>People &amp; Job Words</span>
+        </nav>
+        <header class="t-hero">
+          <span class="badge">BLOG · {post.tag.toUpperCase()}</span>
+          <h1>People &amp; Job Words in Contexto: Every Answer From Teacher to Wizard</h1>
+          <p class="byline mono">
+            By <a href="/about/">ContextoHint</a> · <time datetime={post.date}>{formatDate(post.date)}</time> · {post.readMins} min read
+          </p>
+          <p class="t-sub">
+            Teacher, nurse, pirate, grandmother: Contexto has used {count} answers about people and
+            the jobs they do. We lined each one up with the AI's five closest words. The patterns are
+            some of the most useful in the game, starting with a simple trick that turns a job puzzle
+            into a word-root puzzle.
+          </p>
+          <img class="t-illo" src={post.image} alt={post.imageAlt} width="560" height="300" loading="eager" />
+        </header>
+
+        <div class="tldr card">
+          <p class="tldr-title">TL;DR</p>
+          <ol>
+            <li><strong>{count} of {total.toLocaleString()} puzzles</strong> have had a people or job answer, about one every {gap} days.</li>
+            <li><strong>The root-word trick:</strong> in {rootAnyPct}% of these puzzles, a top-5 word shares the answer's root (teacher → teach, poet → poetry).</li>
+            {parentsNever && <li>Contexto has used <strong>niece and grandmother</strong>, but <strong>never mother or father</strong>.</li>}
+            <li>Pairs point at each other: <strong>king ⇄ queen</strong>, <strong>waiter ⇄ waitress</strong>, <strong>customer ⇄ client</strong>.</li>
+            <li>Sense traps abound: <strong>"shepherd"</strong> ranked dog breeds, and <strong>"princess"</strong> ranked Cinderella and mermaids.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= FREQUENCY ================= -->
+      <section class="section prose-page">
+        <h2>How Often Is the Contexto Answer a Person?</h2>
+        <p>
+          We tagged every answer in our database of {total.toLocaleString()} Contexto puzzles that names a
+          person: a job, a role, a relative, a royal or a storybook character. That gives
+          <strong>{count} puzzles</strong>, or {pct}% of the archive. On average, a person turns up as the
+          answer every {gap} days, more often than music, speech or film.
+        </p>
+
+        <div class="card mix-card">
+          <p class="chart-title mono">Contexto people &amp; job answers by group · {count} total</p>
+          <div class="mix-bar" role="img" aria-label={`Share of people answers by group: ${rows.map((g) => `${g.short} ${g.items.length}`).join(', ')}`}>
+            {rows.map((g) => (
+              <span style={`flex:${g.items.length}; background:${g.color}`}></span>
+            ))}
+          </div>
+          <ul class="mix-legend">
+            {rows.map((g) => (
+              <li><i style={`background:${g.color}`}></i>{g.short} <b class="mono">{g.items.length}</b></li>
+            ))}
+          </ul>
+        </div>
+
+        <h3>Teacher Started It</h3>
+        <p>
+          The first person in Contexto history was <a href={`/game/${first.n}/`}>"{first.word}" on
+          #{first.n}</a> ({formatDate(first.date)}), in the game's very first week. The most recent was
+          <a href={`/game/${latest.n}/`}>"{latest.word}" on #{latest.n}</a>.
+        </p>
+        <p>
+          Since {yearRates[1].y}, people have made up a steady {laterMin}–{laterMax}% of answers every year.
+          The exception is the game's first months in {firstYear.y}, when {firstYear.rate.toFixed(1)}% of
+          answers were people. That steadiness makes sense: everyday life is full of jobs and relatives, and
+          Contexto draws its answers from everyday vocabulary.
+        </p>
+      </section>
+
+      <!-- ================= THE LIST ================= -->
+      <section class="section prose-page">
+        <h2>Every People &amp; Job Answer in Contexto</h2>
+        <p>
+          Here is the full list of Contexto people and job words, sorted into six groups. Each row gives the
+          puzzle number, the date, the answer and the five words the game ranked closest to it.
+          <span class="hl-key">Green</span> words in the last column were also answers in this theme on
+          other days.
+        </p>
+
+        {rows.map((g) => (
+          <>
+            <h3 id={g.id}>{g.name} <span class="count mono">({g.items.length})</span></h3>
+            <p>{g.blurb}</p>
+            <div class="card table-card">
+              <table class="list-table">
+                <thead>
+                  <tr><th scope="col">#</th><th scope="col">Date</th><th scope="col">Answer</th><th scope="col">Top 5 closest words</th></tr>
+                </thead>
+                <tbody>
+                  {g.items.map((e) => (
+                    <tr>
+                      <td class="mono"><a href={`/game/${e.n}/`}>#{e.n}</a></td>
+                      <td class="mono date">{e.date}</td>
+                      <td><strong>{e.word}</strong></td>
+                      <td class="near">
+                        {e.near.map((w, i) => (
+                          <>{i > 0 && ', '}<span class={themeSet.has(w) && w !== e.word ? 'hl' : ''}>{w}</span></>
+                        ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ))}
+      </section>
+
+      <!-- ================= ROOT WORDS ================= -->
+      <section class="section prose-page">
+        <h2>The Root-Word Trick: Jobs Point at What They Do</h2>
+        <p>
+          The most useful pattern in this theme is also the simplest. In <strong>{rootAny.length} of
+          {count}</strong> people puzzles ({rootAnyPct}%), at least one of the five closest words was built
+          from the same root as the answer. In {rootTop1.length} of them ({rootTop1Pct}%), that root word
+          was the single closest word in the game.
+        </p>
+
+        <div class="card root-card">
+          <p class="chart-title mono">Answers whose #1 closest word shares their root</p>
+          <ul class="root-list">
+            {rootTop1.map((r) => (
+              <li>
+                <a href={`/game/${r.n}/`} class="mono"><b>{r.word.slice(0, r.k)}</b>{r.word.slice(r.k)}</a>
+                <i aria-hidden="true">→</i>
+                <span class="mono"><b>{r.top.slice(0, r.k)}</b>{r.top.slice(r.k)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <h3>Why It Works</h3>
+        <p>
+          Contexto's AI learns from how words are used. A teacher teaches, a farmer farms, a sailor sails, and
+          those words sit next to each other in sentence after sentence. The job and the activity end up
+          almost on top of each other.
+        </p>
+
+        <h3>How to Use It in Both Directions</h3>
+        <p>
+          If a field or activity word ranks well in Contexto (nursing, poetry, carpentry, tourism), turn it into the
+          person who does it: nurse, poet, carpenter, tourist. If a job ranks well but isn't the answer, try
+          the activity or the field. Either way, the root does the work and you skip a dozen guesses.
+        </p>
+
+        <h4>Where the Trick Fails</h4>
+        <p>
+          Some jobs in the Contexto archive have no root word to lean on. Chef pointed to cook, pilot to aircraft, and barber to salon.
+          For these, think about the workplace or the tool instead: kitchen, cockpit, scissors.
+        </p>
+      </section>
+
+      <!-- ================= FAMILY TREE ================= -->
+      <section class="section prose-page">
+        <h2>The Contexto Family Tree: Who Has Been an Answer?</h2>
+        <p>
+          We checked {treeWords.length} common family words against the Contexto archive. Only
+          {treeAnswered.length} have ever been the answer. Solid tags are past answers; dashed tags have never
+          been used.
+        </p>
+
+        <div class="card tree-card">
+          {tree.map((r) => (
+            <div class="tree-row">
+              <p class="tree-gen mono">{r.gen}</p>
+              <div class="tree-cells">
+                {r.cells.map((c) =>
+                  c.n !== undefined
+                    ? <a class="tree-cell on" href={`/game/${c.n}/`}>{c.w} <span class="mono">#{c.n}</span></a>
+                    : <span class="tree-cell">{c.w}</span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {parentsNever && (
+          <>
+            <h3>Never Mother, Never Father</h3>
+            <p>
+              The two most common family words in English have never been a Contexto answer. Meanwhile,
+              grandmother, grandfather, sister, son and even niece have all had their day. Niece's closest
+              words were {nearOf('niece').join(', ')}.
+            </p>
+          </>
+        )}
+
+        <h3>"Dad" Is the Family Probe</h3>
+        <p>
+          "Dad" appears in the top five of {dadHits.join(', ')}{isAnswer('dad') ? '' : ', but has never been the answer itself'}.
+          That makes it a strong probe when a Contexto puzzle starts to feel like family: if it ranks well,
+          you know you are among relatives, and the generation rows above tell you where to look next.
+        </p>
+      </section>
+
+      <!-- ================= PAIRS ================= -->
+      <section class="section prose-page">
+        <h2>Pairs: Who Points at Whom</h2>
+        <p>
+          Many people words come in pairs, and Contexto's AI knows it. But the links aren't always equal. Here is how
+          eight pairs of Contexto answers rank each other.
+        </p>
+
+        <div class="card pair-card">
+          {pairs.map((p) => (
+            <div class="pair-row">
+              <span class="pair-words mono">
+                <a href={`/game/${numOf(p.a)}/`}>{p.a}</a>
+                <i aria-hidden="true">{p.arrow}</i>
+                <a href={`/game/${numOf(p.b)}/`}>{p.b}</a>
+              </span>
+              <span class={`pair-tag ${p.cls}`}>{p.label}</span>
+            </div>
+          ))}
+        </div>
+
+        <h3>The Perfect Pairs</h3>
+        <p>
+          King and queen, waiter and waitress, and customer and client were each other's single closest
+          word. If one of them ranks in the top ten, guess the other one immediately.
+        </p>
+
+        <h3>The One-Way Streets</h3>
+        <p>
+          <a href={`/game/${numOf('nurse')}/`}>Nurse (#{numOf('nurse')})</a> ranked doctor among its top
+          five, but <a href={`/game/${numOf('doctor')}/`}>doctor (#{numOf('doctor')})</a> ranked physician,
+          medical, surgeon, medicine and surgery, with no nurse at all. Grandfather put grandmother first,
+          while grandmother put aunt first. When a pair feels lopsided, try both directions.
+        </p>
+      </section>
+
+      <!-- ================= SENSE TRAPS ================= -->
+      <section class="section prose-page">
+        <h2>Sense Traps: When the AI Meets a Different Person</h2>
+        <p>
+          Some people words mean something else to Contexto's AI. In each case below, the five closest words
+          show which meaning won.
+        </p>
+
+        <div class="trap-grid">
+          {traps.map((t) => (
+            <div class="card trap-card">
+              <p class="trap-head"><a href={`/game/${t.n}/`}><strong>{t.word}</strong></a> <span class="mono">#{t.n}</span></p>
+              <p class="trap-expect"><s>{t.expect}</s></p>
+              <p class="trap-got">→ {t.got}</p>
+              <p class="trap-near mono">{t.near.join(', ')}</p>
+            </div>
+          ))}
+        </div>
+
+        <h3>Shepherd Became a Dog</h3>
+        <p>
+          <a href={`/game/${numOf('shepherd')}/`}>Shepherd (#{numOf('shepherd')})</a> is the best example.
+          The closest words were {nearOf('shepherd').join(', ')}. "German shepherd" appears in text far more
+          often than shepherds tending flocks, so the dog won. Only "sheep" kept a foot in the old job.
+        </p>
+
+        <h3>Princess Went to Disney</h3>
+        <p>
+          <a href={`/game/${numOf('princess')}/`}>Princess (#{numOf('princess')})</a> put cinderella, fairy
+          and mermaid ahead of queen and prince. Contexto's idea of a princess comes from fairy tales and films,
+          not from palace news.
+        </p>
+
+        <h4>The Lesson</h4>
+        <p>
+          When a people word ranks oddly, ask what else it could be: a dog breed, a cartoon, a sports role, a
+          military rank. Our <a href="/tips-and-strategies/">tips and strategies guide</a> calls this the
+          sense trap, and people words fall into it more than most.
+        </p>
+      </section>
+
+      <!-- ================= ROUTE ================= -->
+      <section class="section prose-page">
+        <h2>How to Solve a People Puzzle in Contexto</h2>
+
+        <h3>Step 1: Confirm It's a Person</h3>
+        <p>
+          Broad people words like person, worker or family will rank well if the answer is human. If they
+          beat your other Contexto openers, switch to people mode.
+        </p>
+
+        <h3>Step 2: Find the Workplace</h3>
+        <p>
+          Guess places: school, hospital, kitchen, court, castle, farm. The best-ranked place tells you which
+          group from the tables above to search.
+        </p>
+
+        <h3>Step 3: Apply the Root-Word Trick</h3>
+        <p>
+          Turn the activity into the job: teach into teacher, farm into farmer, poetry into poet. Then try the
+          past answers from that group. {loopPct}% of Contexto people answers have another people answer in
+          their top five.
+        </p>
+
+        <h3>Step 4: Try the Pair</h3>
+        <p>
+          If you land on one half of a pair, guess the other half: queen for king, waitress for waiter. Then
+          check for sense traps before you spend more guesses.
+        </p>
+
+        <h4>Worked Example: Puzzle #{numOf('teacher')}</h4>
+        <p>
+          Take <a href={`/game/${numOf('teacher')}/`}>teacher</a>. A natural route goes person, then job,
+          then school. "School" was the third-closest word to teacher, and "teach" was the closest of all, so
+          the root-word trick finishes the job. The name tags at the top of this page show that route.
+        </p>
+        <p>
+          Stuck on today's puzzle? The <a href="/">graded hint ladder</a> narrows it down without giving the
+          answer away, and the <a href="/word-tester/">Word Tester</a> checks a word's rank without costing
+          you a guess.
+        </p>
+      </section>
+
+      <!-- ================= BONUS ================= -->
+      <section class="section prose-page">
+        <h2>Bonus: A Daily Contexto Warm-Up in Your Own Voice</h2>
+        <p>
+          Teacher was one of the very first Contexto answers, which feels right: word games make great
+          classroom warm-ups. A daily Contexto clue set takes two minutes. Read the hint levels aloud one at a time,
+          let the class shout guesses, and reveal the answer at the end.
+        </p>
+        <p>
+          The catch is that someone has to be there to read it. That is where voice cloning helps.
+        </p>
+
+        <h3>Record Once, Read Every Day</h3>
+        <p>
+          With <a href="https://anyvoice.io/">AnyVoice's AI voice cloning</a>, you record a short sample of
+          your own voice once. About 15 seconds is enough to start, and you can record it right in the
+          browser. After that, you type each day's clue ladder and get it back as audio in your own voice,
+          ready to play from a slide, a class page or a substitute's lesson plan.
+        </p>
+        <p>
+          One cloned voice can also speak more than 80 languages, so the same clues can be read in a
+          student's home language, which helps English learners follow along. New accounts start with free
+          credits, enough for a few minutes of speech.
+        </p>
+
+        <h3>Only Clone a Voice You Have Permission to Use</h3>
+        <p>
+          Use your own voice, or one you have clear permission to use. AnyVoice records consent before it
+          creates a clone, and that is the right habit for any classroom or family project.
+        </p>
+
+        <h4>A Clue Script to Start With</h4>
+        <div class="card starter-card">
+          <p class="mono starters">Clue one: this is a person. Clue two: you meet them at school. Clue three: they stand at the front of the classroom. Clue four: the word starts with T. Final clue: it rhymes with "preacher".</p>
+        </div>
+        <p>
+          Swap in any Contexto answer from the tables above. People answers make especially good clue ladders, because
+          you can move from the workplace to the job, exactly like the root-word trick.
+        </p>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section class="section prose-page">
+        <h2>Contexto People &amp; Job Words FAQ</h2>
+        <div class="faq-list">
+          {faqs.map((f, i) => (
+            <details class="card faq-item" open={i === 0}>
+              <summary><h3>{f.q}</h3><span class="faq-chev" aria-hidden="true">▾</span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </article>
+
+    <!-- ================= RELATED ================= -->
+    <section class="section">
+      <h2 class="visually-hidden">Related Pages</h2>
+      <div class="related-grid">
+        <a class="card card-hover related-card" href="/"><strong>Today's Hints</strong><span>5 graded, spoiler-safe hints</span></a>
+        <a class="card card-hover related-card" href="/blog/contexto-movie-and-tv-words/"><strong>Movie &amp; TV Words</strong><span>From film to monsters</span></a>
+        <a class="card card-hover related-card" href="/blog/contexto-speech-and-language-words/"><strong>Speech &amp; Language Words</strong><span>Talking, writing and listening</span></a>
+        <a class="card card-hover related-card" href="/blog/"><strong>More From the Blog</strong><span>Word data and puzzle deep-dives</span></a>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .crumbs { display: flex; flex-wrap: wrap; gap: 0.45em; justify-content: center; font-size: 0.78rem; color: var(--ink-faint); margin-bottom: 1rem; }
+    .crumbs a { color: var(--ink-soft); }
+
+    .t-hero { text-align: center; max-width: 760px; margin: 0 auto; }
+    .byline { font-size: 0.8rem; color: var(--ink-faint); margin: 0.5rem 0 0; }
+    .byline a { color: var(--ink-soft); }
+    .t-sub { color: var(--ink-soft); font-size: 1.1rem; max-width: 56ch; margin: 0.9rem auto 1.6rem; }
+    .t-illo { border-radius: var(--radius-lg); max-width: 100%; height: auto; }
+
+    .tldr { max-width: 720px; margin: 2rem auto 0; padding: 1.3rem 1.6rem; border-left: 4px solid var(--accent); }
+    .tldr-title { font-family: var(--font-display); font-weight: 700; margin: 0 0 0.6rem; }
+    .tldr ol { margin: 0; padding-left: 1.3em; }
+    .tldr li { margin-bottom: 0.45em; }
+
+    .prose-page { max-width: var(--prose); margin-inline: auto; }
+    .prose-page li { margin-bottom: 0.5em; }
+    .count { font-size: 0.8em; color: var(--ink-faint); font-weight: 500; }
+    .chart-title { font-size: 0.75rem; color: var(--ink-faint); letter-spacing: 0.05em; margin: 0 0 0.8rem; }
+
+    .mix-card { padding: 1.1rem 1.4rem 1rem; margin: 1.2rem 0; }
+    .mix-bar { display: flex; gap: 3px; height: 22px; }
+    .mix-bar span { border-radius: 6px; }
+    .mix-legend { list-style: none; padding: 0; margin: 0.8rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.85rem; color: var(--ink-soft); }
+    .mix-legend li { margin: 0 !important; display: inline-flex; align-items: center; gap: 0.4em; }
+    .mix-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .mix-legend b { color: var(--ink); font-size: 0.8rem; }
+
+    .hl-key, .hl { color: var(--accent); font-weight: 700; }
+    .table-card { padding: 0.4rem 0.2rem; margin: 1rem 0 1.4rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    th { text-align: left; font-family: var(--font-display); font-size: 0.82rem; color: var(--ink-soft); padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.date { color: var(--ink-faint); font-size: 0.8rem; white-space: nowrap; }
+    td.near { color: var(--ink-soft); }
+
+    .root-card { padding: 1.1rem 1.4rem; margin: 1.2rem 0 1.4rem; }
+    .root-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.35rem 1.2rem; }
+    .root-list li { margin: 0 !important; display: flex; align-items: center; gap: 0.5em; font-size: 0.9rem; }
+    .root-list a { text-decoration: none; color: var(--ink); }
+    .root-list b { color: var(--accent); }
+    .root-list i { font-style: normal; color: var(--ink-faint); }
+    .root-list span { color: var(--ink-soft); }
+
+    .tree-card { padding: 0.6rem 1.2rem; margin: 1.2rem 0 1.4rem; position: relative; }
+    .tree-row { padding: 0.7rem 0; border-bottom: 1px dashed var(--line); }
+    .tree-row:last-child { border-bottom: 0; }
+    .tree-gen { font-size: 0.72rem; color: var(--ink-faint); letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 0.45rem; }
+    .tree-cells { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .tree-cell {
+      font-size: 0.88rem; padding: 0.3em 0.8em; border-radius: 999px; border: 1.5px dashed var(--line); color: var(--ink-faint);
+    }
+    .tree-cell.on { border: 1.5px solid var(--accent); background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 700; }
+    .tree-cell.on .mono { font-size: 0.72rem; font-weight: 500; opacity: 0.85; }
+
+    .pair-card { padding: 0.5rem 1.2rem; margin: 1.2rem 0 1.4rem; }
+    .pair-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+    .pair-row:last-child { border-bottom: 0; }
+    .pair-words { display: inline-flex; align-items: center; gap: 0.6em; font-size: 0.95rem; }
+    .pair-words i { font-style: normal; color: var(--ink-faint); font-size: 1.1em; }
+    .pair-tag { font-size: 0.75rem; font-weight: 700; padding: 0.2em 0.7em; border-radius: 999px; color: #fff; }
+    .r-mutual { background: var(--green); }
+    .r-both { background: #8fae4a; }
+    .r-one { background: var(--amber); }
+    .r-none { background: var(--ink-faint); }
+
+    .trap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.8rem; margin: 1.2rem 0 1.4rem; }
+    .trap-card { padding: 1rem 1.1rem; }
+    .trap-card p { margin: 0; }
+    .trap-head { font-size: 1.05rem; margin-bottom: 0.4rem !important; }
+    .trap-head .mono { font-size: 0.78rem; color: var(--ink-faint); }
+    .trap-expect { color: var(--ink-faint); font-size: 0.88rem; }
+    .trap-got { color: var(--accent); font-weight: 700; font-size: 0.98rem; margin: 0.1rem 0 0.45rem !important; }
+    .trap-near { font-size: 0.75rem; color: var(--ink-soft); }
+
+    .starter-card { padding: 1rem 1.3rem; margin: 1rem 0; }
+    .starters { margin: 0; color: var(--accent); font-weight: 600; line-height: 1.7; }
+
+    .faq-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .faq-item summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.9rem 1.2rem; cursor: pointer; list-style: none; min-height: 48px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary h3 { margin: 0; font-size: 1.02rem; }
+    .faq-chev { color: var(--ink-faint); transition: transform 0.25s; }
+    .faq-item[open] .faq-chev { transform: rotate(180deg); }
+    .faq-item[open] summary h3 { color: var(--accent); }
+    .faq-item p { padding: 0 1.2rem 1rem; margin: 0; color: var(--ink-soft); }
+
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.9rem; }
+    .related-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); }
+    .related-card strong { font-family: var(--font-display); }
+    .related-card span { font-size: 0.87rem; color: var(--ink-soft); }
+
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (max-width: 640px) {
+      .list-table td.date, .list-table th:nth-child(2) { display: none; }
+    }
+  </style>
+</BaseLayout>

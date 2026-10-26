@@ -95,6 +95,8 @@ const yr = (y: string) => years.find((r) => r.y === y)?.m ?? 0;
 const lastYear = years[years.length - 1].y;
 const heatFor = (t: number) => (t > 0.66 ? '#2e9e5b' : t > 0.33 ? '#8fae4a' : t > 0.12 ? '#e8a33d' : '#d9534f');
 
+const unusedMusic = ['trumpet', 'saxophone', 'concert', 'album'].filter((w) => !numsByWord.has(w));
+const unusedList = unusedMusic.length > 1 ? `${unusedMusic.slice(0, -1).join(', ')} and ${unusedMusic[unusedMusic.length - 1]}` : unusedMusic.join('');
 const repeats = [...numsByWord.entries()].filter(([, ns]) => ns.length > 1).map(([w]) => w);
 const first = all[0];
 const latest = all[all.length - 1];
@@ -135,7 +137,7 @@ const faqs = [
   },
   {
     q: 'Do music answers ever repeat?',
-    a: `Not so far. Only ${repeats.length} words in the whole archive have ever appeared twice (${repeats.map((w) => `"${w}"`).join(' and ')}), and neither one is about music. Common music words such as trumpet, saxophone, concert and album have never been the answer.`,
+    a: `Not so far. Only ${repeats.length} words in the whole archive have ever appeared twice (${repeats.map((w) => `"${w}"`).join(' and ')}), and neither one is about music.${unusedMusic.length ? ` Common music words such as ${unusedList} have never been the answer.` : ''}`,
   },
   {
     q: 'Why were the closest words to "blue" all music genres?',
@@ -254,8 +256,8 @@ const schema = [
         <p>
           We can't say for sure why. Our best guess is that the obvious nouns are used up. Piano,
           guitar, violin, drum, song, music and band have all been answers, and Contexto almost
-          never repeats one. The music words that remain are more specific. Trumpet, saxophone,
-          concert and album, for example, have never been the answer.
+          never repeats one. The music words that remain are more specific.
+          {unusedMusic.length > 0 && ` ${unusedList[0].toUpperCase()}${unusedList.slice(1)}, for example, ${unusedMusic.length > 1 ? 'have' : 'has'} never been the answer.`}
         </p>
 
         <h3>Why Music Words Suit Contexto</h3>
