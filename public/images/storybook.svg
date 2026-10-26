@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" role="img" aria-label="An open storybook: guesses on the left page warm from red to green, and the secret word, dragon, fills the right page">
+  <defs>
+    <linearGradient id="book-heat" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9534f"/>
+      <stop offset="0.5" stop-color="#e8a33d"/>
+      <stop offset="1" stop-color="#2e9e5b"/>
+    </linearGradient>
+    <radialGradient id="book-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2e9e5b" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#2e9e5b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- sparkles -->
+  <g fill="none" stroke="#e8a33d" stroke-width="2" stroke-linecap="round">
+    <path d="M60 50 V 66 M52 58 H 68"/>
+    <path d="M506 40 V 54 M499 47 H 513"/>
+    <path d="M520 222 V 234 M514 228 H 526"/>
+  </g>
+  <g fill="#8a988f" opacity="0.3">
+    <circle cx="36" cy="140" r="2.5"/><circle cx="96" cy="262" r="2"/><circle cx="470" cy="270" r="2.5"/><circle cx="540" cy="120" r="2"/>
+  </g>
+
+  <!-- book shadow and cover -->
+  <path d="M74 236 Q 280 262 486 236 L 486 248 Q 280 274 74 248 Z" fill="#8a988f" opacity="0.18"/>
+  <path d="M70 72 Q 175 52 280 76 Q 385 52 490 72 L 490 238 Q 385 220 280 244 Q 175 220 70 238 Z" fill="#2e9e5b" opacity="0.85"/>
+
+  <!-- pages -->
+  <path d="M80 70 Q 180 52 278 74 L 278 236 Q 180 216 80 232 Z" fill="#fffdf8" stroke="#c9c1b2" stroke-width="1.5"/>
+  <path d="M282 74 Q 380 52 480 70 L 480 232 Q 380 216 282 236 Z" fill="#fffdf8" stroke="#c9c1b2" stroke-width="1.5"/>
+  <path d="M280 74 L 280 238" stroke="#c9c1b2" stroke-width="2"/>
+
+  <!-- ribbon -->
+  <path d="M452 58 L 452 108 L 460 100 L 468 108 L 468 60" fill="#d9534f"/>
+
+  <!-- left page: the guesses -->
+  <g font-family="Segoe Print, Comic Sans MS, cursive" font-size="12">
+    <text x="104" y="98" fill="#8a988f" font-size="10">Once upon a time, the guesses were…</text>
+    <circle cx="112" cy="128" r="6" fill="#d9534f"/>
+    <text x="126" y="132" fill="#d9534f" font-size="15">story</text>
+    <circle cx="112" cy="160" r="6" fill="#e8a33d"/>
+    <text x="126" y="164" fill="#c9861f" font-size="15">castle</text>
+    <circle cx="112" cy="192" r="6" fill="#8fae4a"/>
+    <text x="126" y="196" fill="#7a9a3a" font-size="15">monster</text>
+  </g>
+  <path d="M112 136 L 112 152 M112 168 L 112 184" stroke="url(#book-heat)" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/>
+
+  <!-- right page: the answer -->
+  <circle cx="380" cy="152" r="78" fill="url(#book-glow)"/>
+  <!-- little dragon doodle -->
+  <g fill="none" stroke="#2e9e5b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M330 150 C 340 128, 368 124, 384 136 C 396 120, 420 122, 428 138 L 436 132 L 434 146 C 438 160, 424 172, 404 170 L 360 170 C 342 170, 330 164, 330 150 Z"/>
+    <path d="M372 132 L 378 112 L 392 128"/>
+    <path d="M330 150 L 312 140 L 318 156"/>
+    <path d="M360 170 L 356 182 M396 170 L 398 182"/>
+  </g>
+  <circle cx="420" cy="140" r="2.5" fill="#2e9e5b"/>
+  <text x="380" y="210" text-anchor="middle" font-family="Consolas, monospace" font-size="22" font-weight="bold" fill="#2e9e5b">DRAGON</text>
+  <text x="380" y="96" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="bold" fill="#2e9e5b">THE SECRET WORD</text>
+
+  <!-- heat scale -->
+  <g font-family="Consolas, monospace" font-size="11" fill="#8a988f">
+    <rect x="112" y="272" width="268" height="6" rx="3" fill="url(#book-heat)" opacity="0.8"/>
+    <text x="112" y="295">far</text>
+    <text x="380" y="295" text-anchor="end">close</text>
+  </g>
+</svg>

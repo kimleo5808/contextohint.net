@@ -13,6 +13,17 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: 'contexto-fairy-tale-and-fantasy-words',
+    title: 'Fairy Tale & Fantasy Words in Contexto: Every Answer From Dragon to Dream',
+    description:
+      'Every fairy tale, fantasy and bedtime answer in Contexto with its closest words, the story props that lost their stories, and the plot twists hiding in the data.',
+    date: '2026-10-26',
+    tag: 'Data Deep-Dive',
+    readMins: 10,
+    image: '/images/storybook.svg',
+    imageAlt: 'An open storybook: guesses on the left page warm from red to green, and the secret word, dragon, fills the right page',
+  },
+  {
     slug: 'contexto-word-compatibility',
     title: 'Word Compatibility in Contexto: Soulmates, Crushes & Love Triangles',
     description:

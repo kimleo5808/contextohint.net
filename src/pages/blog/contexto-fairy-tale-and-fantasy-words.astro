@@ -1,0 +1,617 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import answers from '../../data/answers.json';
+import closest from '../../data/closest.json';
+import { posts, formatDate } from '../../data/posts';
+
+const post = posts.find((p) => p.slug === 'contexto-fairy-tale-and-fantasy-words')!;
+const A = answers as Record<string, { word: string; date: string }>;
+const C = closest as Record<string, string[]>;
+const total = Object.keys(A).length;
+
+const numsByWord = new Map<string, number[]>();
+for (const [n, e] of Object.entries(A)) {
+  const w = e.word.toLowerCase();
+  numsByWord.set(w, [...(numsByWord.get(w) || []), Number(n)]);
+}
+const numOf = (w: string) => (numsByWord.get(w) || [])[0];
+const nearOf = (w: string) => C[String(numOf(w))] || [];
+const isAnswer = (w: string) => numsByWord.has(w);
+
+/* ---------- the fairy tale answer list, as story ingredients ---------- */
+const groups = [
+  {
+    id: 'plot',
+    name: 'Story & Plot',
+    short: 'Plot',
+    blurb: 'The words for stories themselves. Story and tale are each other\'s single closest word, and "tale" sits near half the group.',
+    words: ['story', 'tale', 'fable', 'legend', 'myth', 'novel', 'book', 'adventure', 'quest', 'mystery', 'riddle'],
+    staples: ['fiction', 'spell', 'curse'],
+  },
+  {
+    id: 'props',
+    name: 'Magic & Props',
+    short: 'Magic & props',
+    blurb: 'The objects that move a story along. Most of them, as you will see below, lost their fairy tales along the way.',
+    words: ['magic', 'treasure', 'mirror', 'slipper', 'pumpkin', 'apple', 'lantern', 'map', 'compass', 'secret'],
+    staples: ['sword', 'wand', 'potion', 'key'],
+  },
+  {
+    id: 'bedtime',
+    name: 'Bedtime',
+    short: 'Bedtime',
+    blurb: 'Where every bedtime story ends up. Pillow and blanket list each other, and sleep points to bed.',
+    words: ['night', 'midnight', 'sleep', 'bed', 'pillow', 'blanket', 'dream', 'moon', 'candle', 'owl'],
+    staples: ['lullaby', 'teddy'],
+  },
+  {
+    id: 'cast',
+    name: 'Royals & Heroes',
+    short: 'Cast',
+    blurb: 'The cast list. King and queen are each other\'s closest word, and the royal family appears in most of the lists in the group.',
+    words: ['king', 'queen', 'prince', 'princess', 'wizard', 'fairy', 'mermaid', 'dwarf', 'pirate'],
+    staples: ['witch', 'knight', 'elf', 'hero'],
+  },
+  {
+    id: 'setting',
+    name: 'Castles & Kingdoms',
+    short: 'Setting',
+    blurb: 'Where the story happens. Tower lists castle among its closest words, and throne points back to king and kingdom.',
+    words: ['castle', 'tower', 'kingdom', 'throne', 'crown', 'forest', 'cave'],
+    staples: ['dungeon', 'palace'],
+  },
+  {
+    id: 'creatures',
+    name: 'Creatures & Villains',
+    short: 'Creatures',
+    blurb: 'Every story needs trouble. Dragon ranked monster, demon and beast, while the fairy-tale animals mostly forgot their fairy tales.',
+    words: ['dragon', 'monster', 'ghost', 'wolf', 'bear', 'frog', 'villain'],
+    staples: ['unicorn', 'giant', 'troll', 'goblin'],
+  },
+];
+
+const rows = groups.map((g) => ({
+  ...g,
+  items: g.words
+    .flatMap((w) => (numsByWord.get(w) || []).map((n) => ({ n, word: w, date: A[String(n)].date, near: C[String(n)] || [] })))
+    .sort((x, y) => x.n - y.n),
+  never: g.staples.filter((w) => !isAnswer(w)),
+}));
+const all = rows.flatMap((g) => g.items).sort((x, y) => x.n - y.n);
+const count = all.length;
+const themeSet = new Set(all.map((e) => e.word));
+const pct = ((count / total) * 100).toFixed(1);
+const gap = Math.round(total / count);
+const loopCount = all.filter((e) => e.near.some((w) => themeSet.has(w) && w !== e.word)).length;
+const loopPct = Math.round((loopCount / count) * 100);
+const first = all[0];
+const latest = all[all.length - 1];
+const allNever = rows.flatMap((g) => g.never);
+const missingCast = rows.filter((g) => g.id === 'cast' || g.id === 'creatures').flatMap((g) => g.never);
+const missingProps = rows.find((g) => g.id === 'props')!.never;
+
+// hub: most common neighbor in the theme
+const nearCount = new Map<string, number>();
+for (const e of all) for (const w of e.near) nearCount.set(w, (nearCount.get(w) || 0) + 1);
+const [hub, hubCount] = [...nearCount.entries()].sort((a, b) => b[1] - a[1])[0];
+const hubWhere = all.filter((e) => e.near.includes(hub)).map((e) => e.word);
+
+/* ---------- props that lost their stories ---------- */
+const storyWords = new Set(['cinderella', 'snow', 'fairy', 'fairytale', 'princess', 'prince', 'witch', 'magic', 'magical', 'riding', 'goldilocks', 'tale', 'spell', 'enchanted']);
+const props = [
+  { word: 'slipper', story: 'Cinderella\'s glass slipper' },
+  { word: 'apple', story: 'Snow White\'s poisoned apple' },
+  { word: 'pumpkin', story: 'Cinderella\'s pumpkin coach' },
+  { word: 'mirror', story: 'The wicked queen\'s magic mirror' },
+  { word: 'frog', story: 'The Frog Prince' },
+  { word: 'wolf', story: 'Little Red Riding Hood' },
+  { word: 'bear', story: 'Goldilocks and the Three Bears' },
+]
+  .filter((p) => isAnswer(p.word))
+  .map((p) => ({ ...p, n: numOf(p.word), near: nearOf(p.word), kept: nearOf(p.word).some((w) => storyWords.has(w)) }));
+const propsLost = props.filter((p) => !p.kept);
+const keepers = ['princess', 'mermaid', 'fairy', 'fable'].filter(isAnswer).map((w) => ({ word: w, n: numOf(w), near: nearOf(w) }));
+
+/* ---------- plot twists: the sense that won ---------- */
+const twists = [
+  { word: 'dwarf', twist: 'It was a planet', note: 'dwarf planets, Pluto' },
+  { word: 'crown', twist: 'Half of it was a tooth', note: 'dental crowns' },
+  { word: 'kingdom', twist: 'It was mostly Britain', note: 'the United Kingdom' },
+  { word: 'myth', twist: 'It was a fact-check', note: 'myth-busting' },
+  { word: 'night', twist: 'It was Saturday', note: 'a night out' },
+  { word: 'dream', twist: 'It was a goal', note: 'dreams as ambitions' },
+]
+  .filter((t) => isAnswer(t.word))
+  .map((t) => ({ ...t, n: numOf(t.word), near: nearOf(t.word) }));
+
+const url = `https://contextohint.net/blog/${post.slug}/`;
+const faqs = [
+  {
+    q: 'How many Contexto answers come from fairy tales and fantasy?',
+    a: `${count} of ${total.toLocaleString()} puzzles so far, about ${pct}%, or roughly one every ${gap} days. That counts settings, characters, creatures, magic objects, story words and bedtime words.`,
+  },
+  {
+    q: 'Have "witch" or "unicorn" ever been Contexto answers?',
+    a: allNever.includes('witch') && allNever.includes('unicorn')
+      ? `Not yet. Neither have ${allNever.filter((w) => w !== 'witch' && w !== 'unicorn').slice(0, 6).join(', ')}. Dragon, wizard, fairy and mermaid have all had their turn.`
+      : 'Check the fairy tale checklist above for the current list of used and unused fantasy words.',
+  },
+  {
+    q: 'Why didn\'t "slipper" rank Cinderella among its closest words?',
+    a: `Contexto ranks words by how they are used in a huge amount of text, and most text about slippers is about footwear. On puzzle #${numOf('slipper')}, its closest words were ${nearOf('slipper').join(', ')}.`,
+  },
+  {
+    q: 'What is the best probe word for a fairy tale puzzle?',
+    a: `"${hub}". It appears in the top five of ${hubCount} answers in this theme, more than any other word. Follow it with castle, king and dragon to find the right part of the story.`,
+  },
+  {
+    q: 'Can I turn a Contexto answer into a bedtime story?',
+    a: 'Yes, and it makes a good guessing game for kids. Write or generate a short story that uses the answer\'s five closest words but never names the answer, then let the listener guess the hidden word at the end.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    dateModified: post.date,
+    image: `https://contextohint.net${post.image}`,
+    author: { '@type': 'Organization', name: 'ContextoHint', url: 'https://contextohint.net/about/' },
+    publisher: { '@type': 'Organization', name: 'ContextoHint', logo: { '@type': 'ImageObject', url: 'https://contextohint.net/logo.svg' } },
+    mainEntityOfPage: url,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://contextohint.net/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://contextohint.net/blog/' },
+      { '@type': 'ListItem', position: 3, name: 'Fairy Tale & Fantasy Words in Contexto', item: url },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Contexto Fairy Tale Words: Every Fantasy Answer + Tips"
+  description="Every fairy tale, fantasy and bedtime answer in Contexto with its closest words, the story props that lost their stories, and the plot twists in the data."
+  keywords="contexto fairy tale words, contexto fantasy words, contexto answers list, contexto word list, contexto hint, contexto strategy"
+  ogType="article"
+  schema={schema}
+>
+  <div class="container">
+    <article>
+      <section class="section">
+        <nav class="crumbs mono" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">Blog</a><span aria-hidden="true">/</span><span>Fairy Tale &amp; Fantasy Words</span>
+        </nav>
+        <header class="t-hero">
+          <span class="badge">BLOG · {post.tag.toUpperCase()}</span>
+          <h1>Fairy Tale &amp; Fantasy Words in Contexto: Every Answer From Dragon to Dream</h1>
+          <p class="byline mono">
+            By <a href="/about/">ContextoHint</a> · <time datetime={post.date}>{formatDate(post.date)}</time> · {post.readMins} min read
+          </p>
+          <p class="t-sub">
+            Once upon a time, Contexto picked "dragon". And "castle", "princess", "quest" and "pillow". Over
+            {' '}{count} puzzles, the game has used almost every ingredient of a fairy tale. We lined each one up
+            with the AI's five closest words and found that the characters kept their stories, while the props
+            quietly lost theirs.
+          </p>
+          <img class="t-illo" src={post.image} alt={post.imageAlt} width="560" height="300" loading="eager" />
+        </header>
+
+        <div class="tldr card">
+          <p class="tldr-title">TL;DR</p>
+          <ol>
+            <li><strong>{count} of {total.toLocaleString()} puzzles</strong> have had a fairy tale, fantasy or bedtime answer, about one every {gap} days.</li>
+            <li><strong>"{hub}"</strong> is the hub word, sitting in the top five of {hubCount} answers in the theme.</li>
+            <li><strong>Characters keep their stories:</strong> princess ranked Cinderella, and fairy ranked Tinkerbell.</li>
+            <li><strong>Props lose theirs:</strong> slipper ranked sandal and sock, and apple ranked pear and pie.</li>
+            {allNever.includes('witch') && allNever.includes('unicorn') && <li><strong>Witch and unicorn</strong> have never been answers, though dragon, wizard and mermaid have.</li>}
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= CHECKLIST ================= -->
+      <section class="section prose-page">
+        <h2>The Contexto Fairy Tale Checklist</h2>
+        <p>
+          We tagged every answer in our database of {total.toLocaleString()} Contexto puzzles that could appear
+          in a fairy tale: the setting, the cast, the creatures, the magic, the plot and the bedtime ending. That
+          gives <strong>{count} puzzles</strong>, or {pct}% of the archive, about one every {gap} days.
+        </p>
+        <p>
+          Here they are as a story recipe. Ticked ingredients have been Contexto answers. Empty boxes are fairy
+          tale staples the game has never used.
+        </p>
+
+        <div class="card recipe">
+          <p class="recipe-title">A Contexto fairy tale · serves one daily puzzle</p>
+          {rows.map((g) => (
+            <div class="recipe-row">
+              <p class="recipe-group mono">{g.short}</p>
+              <div class="recipe-items">
+                {g.items.map((e) => (
+                  <a class="ing done" href={`/game/${e.n}/`}><i aria-hidden="true">✓</i>{e.word}</a>
+                ))}
+                {g.never.map((w) => (
+                  <span class="ing"><i aria-hidden="true"></i>{w}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p>
+          The first fairy tale answer was <a href={`/game/${first.n}/`}>"{first.word}" on #{first.n}</a>
+          ({formatDate(first.date)}), and the most recent was
+          <a href={`/game/${latest.n}/`}>"{latest.word}" on #{latest.n}</a>.
+        </p>
+
+        <h3>The Missing Characters</h3>
+        <p>
+          The empty boxes are the surprise. Classic fairy tale characters like {missingCast.join(', ')} have
+          never been picked by Contexto{missingProps.length > 0 && `, and neither have props like ${missingProps.slice(0, 3).join(', ')}`}.
+          Dragon, wizard, fairy and mermaid have all been answers, so the fantasy shelf is clearly open. If you
+          are hunting a fantasy answer in Contexto, these unused words are fair game.
+        </p>
+      </section>
+
+      <!-- ================= THE LIST ================= -->
+      <section class="section prose-page">
+        <h2>Every Fairy Tale &amp; Fantasy Answer in Contexto</h2>
+        <p>
+          Here is the full list of Contexto fairy tale words, grouped by story ingredient. Each row gives the
+          puzzle number, the date, the answer and the five words the game ranked closest to it.
+          <span class="hl-key">Green</span> words in the last column were also answers in this theme on other
+          days.
+        </p>
+
+        {rows.map((g) => (
+          <>
+            <h3 id={g.id}>{g.name} <span class="count mono">({g.items.length})</span></h3>
+            <p>{g.blurb}</p>
+            <div class="card table-card">
+              <table class="list-table">
+                <thead>
+                  <tr><th scope="col">#</th><th scope="col">Date</th><th scope="col">Answer</th><th scope="col">Top 5 closest words</th></tr>
+                </thead>
+                <tbody>
+                  {g.items.map((e) => (
+                    <tr>
+                      <td class="mono"><a href={`/game/${e.n}/`}>#{e.n}</a></td>
+                      <td class="mono date">{e.date}</td>
+                      <td><strong>{e.word}</strong></td>
+                      <td class="near">
+                        {e.near.map((w, i) => (
+                          <>{i > 0 && ', '}<span class={themeSet.has(w) && w !== e.word ? 'hl' : ''}>{w}</span></>
+                        ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ))}
+      </section>
+
+      <!-- ================= PROPS ================= -->
+      <section class="section prose-page">
+        <h2>The Props That Lost Their Stories</h2>
+        <p>
+          Here is the most striking pattern in Contexto's fairy tale theme. Fairy tale props are everyday objects, and to
+          Contexto's AI, the everyday meaning wins almost every time.
+          {propsLost.length === props.length
+            ? ` None of the ${props.length} classic props below had a single fairy tale word in its top five.`
+            : ` ${propsLost.length} of the ${props.length} classic props below had no fairy tale word at all in their top five.`}
+        </p>
+
+        <div class="card index-card">
+          {props.map((p) => (
+            <div class="index-row">
+              <p class="index-story">{p.story}</p>
+              <p class="index-line">
+                <a href={`/game/${p.n}/`}><strong>{p.word}</strong></a>
+                <span class="mono">#{p.n}</span>
+                <i aria-hidden="true">→</i>
+                <span class="index-near">{p.near.join(', ')}</span>
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <h3>Cinderella's Slipper Is Just a Shoe</h3>
+        <p>
+          <a href={`/game/${numOf('slipper')}/`}>Slipper (#{numOf('slipper')})</a> ranked
+          {' '}{nearOf('slipper').join(', ')}. Snow White's apple ranked fruit, pear and pie. Little Red Riding
+          Hood's wolf ranked hunt, lion and moose. The stories these objects are famous for are a tiny slice of
+          everything written about shoes, fruit and wild animals.
+        </p>
+
+        <h3>The Characters Kept Their Stories</h3>
+        <p>
+          Characters are a different matter. {keepers.map((k) => `${k.word[0].toUpperCase()}${k.word.slice(1)} ranked ${k.near.slice(0, 3).join(', ')}`).join('. ')}.
+          Mermaids and fairies barely exist outside stories, and princesses mostly live in them too, so the
+          stories are what the model knows.
+        </p>
+
+        <h4>How to Use This</h4>
+        <p>
+          If you suspect a Contexto answer is a fairy tale prop, guess its everyday category, not its story. For a slipper, think
+          shoe and sock, not Cinderella. For a character, do the opposite: the famous story names are excellent
+          probes.
+        </p>
+      </section>
+
+      <!-- ================= PLOT TWISTS ================= -->
+      <section class="section prose-page">
+        <h2>Plot Twists: When the AI Read a Different Story</h2>
+        <p>
+          Some Contexto fairy tale answers turned out to mean something else entirely. Each card below shows the twist,
+          and the five closest words that gave it away.
+        </p>
+
+        <div class="twist-grid">
+          {twists.map((t) => (
+            <div class="card twist">
+              <p class="twist-label mono">PLOT TWIST</p>
+              <p class="twist-word"><a href={`/game/${t.n}/`}>{t.word}</a> <span class="mono">#{t.n}</span></p>
+              <p class="twist-line">{t.twist}</p>
+              <p class="twist-near mono">{t.near.join(', ')}</p>
+            </div>
+          ))}
+        </div>
+
+        <h3>Dwarf Went to Space</h3>
+        <p>
+          <a href={`/game/${numOf('dwarf')}/`}>Dwarf (#{numOf('dwarf')})</a> started in the right place with elf
+          and giant, then took off: galaxy, planet and Pluto. "Dwarf planet" turns up constantly in astronomy
+          writing, and the model followed it out of the forest.
+        </p>
+
+        <h3>Bedtime Words Are Wide Awake</h3>
+        <p>
+          Contexto's bedtime answers held a quieter twist. <a href={`/game/${numOf('night')}/`}>Night
+          (#{numOf('night')})</a> ranked {nearOf('night').join(', ')}: a night out, not a night's sleep.
+          <a href={`/game/${numOf('dream')}/`}>Dream (#{numOf('dream')})</a> ranked {nearOf('dream').join(', ')},
+          the dreams people chase rather than the ones they have. Only sleep, bed, pillow and blanket stayed
+          firmly tucked in.
+        </p>
+
+        <h4>The Takeaway</h4>
+        <p>
+          When a story word ranks oddly, ask what else it could mean: a planet, a tooth, a country, a weekend.
+          Our <a href="/tips-and-strategies/">tips and strategies guide</a> calls this the sense trap, and
+          fairy tales are full of it.
+        </p>
+      </section>
+
+      <!-- ================= HUB & PAIRS ================= -->
+      <section class="section prose-page">
+        <h2>"{hub[0].toUpperCase()}{hub.slice(1)}" Is the Word Every Story Points To</h2>
+        <p>
+          Across the whole theme, one neighbor shows up more than any other: "{hub}", in the top five of
+          {' '}{hubWhere.join(', ')}. It is the closest thing Contexto's fairy tale corner has to a center.
+        </p>
+        <p>
+          It also has a soulmate. <a href={`/game/${numOf('story')}/`}>Story</a> and
+          <a href={`/game/${numOf('tale')}/`}>tale</a> are each other's single closest word, and so are
+          <a href={`/game/${numOf('king')}/`}>king</a> and <a href={`/game/${numOf('queen')}/`}>queen</a>. If
+          either half of those pairs ranks well, guess the other half next. Our
+          <a href="/blog/contexto-word-compatibility/">word compatibility deep-dive</a> covers every pair like
+          this in the archive.
+        </p>
+
+        <h3>A Theme That Points at Itself</h3>
+        <p>
+          {loopPct}% of Contexto fairy tale answers ({loopCount} of {count}) have another answer from this
+          theme in their top five. Once you know you are inside a story, the tables above are a ready-made list
+          of guesses.
+        </p>
+      </section>
+
+      <!-- ================= ROUTE ================= -->
+      <section class="section prose-page">
+        <h2>How to Solve a Fairy Tale Puzzle in Contexto</h2>
+
+        <h3>Step 1: Probe With "{hub}"</h3>
+        <p>
+          If "{hub}" ranks well in your Contexto game, you are in story territory. Follow it with castle, king and dragon to see
+          whether the answer is a place, a person or a monster.
+        </p>
+
+        <h3>Step 2: Split Characters From Props</h3>
+        <p>
+          For Contexto characters, guess famous story names like Cinderella. For props, guess the everyday category
+          instead: shoe, fruit, lamp.
+        </p>
+
+        <h3>Step 3: Use the Pairs and Past Answers</h3>
+        <p>
+          Jump between soulmates (story and tale, king and queen), then work through the past answers in the
+          winning group.
+        </p>
+
+        <h3>Step 4: Check for a Plot Twist</h3>
+        <p>
+          If nothing magical ranks well, the answer may be a fairy tale word living a second life: dwarf as a
+          planet, crown as a tooth, kingdom as a country.
+        </p>
+
+        <h4>Worked Example: Puzzle #{numOf('dragon')}</h4>
+        <p>
+          Take <a href={`/game/${numOf('dragon')}/`}>dragon</a>. A natural route goes story, then castle, then
+          monster. "Monster" was the single closest word to dragon in the entire game, so from there the answer
+          is one step away. The storybook at the top of this page shows that route.
+        </p>
+        <p>
+          Stuck on today's puzzle? The <a href="/">graded hint ladder</a> narrows it down without giving the
+          answer away, and the <a href="/word-tester/">Word Tester</a> checks a word's rank without costing you
+          a guess.
+        </p>
+      </section>
+
+      <!-- ================= BONUS ================= -->
+      <section class="section prose-page">
+        <h2>Bonus: Turn Today's Contexto Answer Into a Bedtime Story</h2>
+        <p>
+          Here is a bedtime game that works with any Contexto puzzle in our archive. Take one answer's five closest
+          words, tell a short story that uses all five, and never say the answer itself. At the end, the
+          listener guesses the hidden word. It is Contexto, read aloud, and kids pick it up fast.
+        </p>
+        <p>
+          Quest's closest words, for example, were {nearOf('quest').join(', ')}. That is a whole adventure
+          already: a dungeon, a journey, a mission and a treasure at the end.
+        </p>
+
+        <h3>Let AI Write the First Draft</h3>
+        <p>
+          If you are short on ideas at the end of a long day, paste the five words into
+          <a href="https://story-ai.org/">Story-AI's free AI story generator</a> and it writes the story for
+          you. You can choose a bedtime or fairy tale style, set the audience to kids, pick from 30 languages
+          and add an illustration. The free plan includes monthly credits, enough for plenty of short stories.
+        </p>
+        <p>
+          Just ask it to leave the answer out, so the guessing game still works at the end.
+        </p>
+
+        <h4>A Starter Prompt</h4>
+        <div class="card starter-card">
+          <p class="mono starters">A gentle bedtime story for a six-year-old about a brave mouse on a {nearOf('quest').slice(0, 4).join(', ')}. Do not use the word "quest". End by asking the listener to guess the hidden word.</p>
+        </div>
+        <p>
+          Swap in any Contexto answer from the tables above. Fairy tale answers work best, but everyday ones
+          like banana or teacher make surprisingly funny stories too.
+        </p>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section class="section prose-page">
+        <h2>Contexto Fairy Tale &amp; Fantasy Words FAQ</h2>
+        <div class="faq-list">
+          {faqs.map((f, i) => (
+            <details class="card faq-item" open={i === 0}>
+              <summary><h3>{f.q}</h3><span class="faq-chev" aria-hidden="true">▾</span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </article>
+
+    <!-- ================= RELATED ================= -->
+    <section class="section">
+      <h2 class="visually-hidden">Related Pages</h2>
+      <div class="related-grid">
+        <a class="card card-hover related-card" href="/"><strong>Today's Hints</strong><span>5 graded, spoiler-safe hints</span></a>
+        <a class="card card-hover related-card" href="/blog/contexto-word-compatibility/"><strong>Word Compatibility</strong><span>Soulmates, crushes and triangles</span></a>
+        <a class="card card-hover related-card" href="/blog/contexto-people-and-job-words/"><strong>People &amp; Job Words</strong><span>From teacher to wizard</span></a>
+        <a class="card card-hover related-card" href="/blog/"><strong>More From the Blog</strong><span>Word data and puzzle deep-dives</span></a>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .crumbs { display: flex; flex-wrap: wrap; gap: 0.45em; justify-content: center; font-size: 0.78rem; color: var(--ink-faint); margin-bottom: 1rem; }
+    .crumbs a { color: var(--ink-soft); }
+
+    .t-hero { text-align: center; max-width: 760px; margin: 0 auto; }
+    .byline { font-size: 0.8rem; color: var(--ink-faint); margin: 0.5rem 0 0; }
+    .byline a { color: var(--ink-soft); }
+    .t-sub { color: var(--ink-soft); font-size: 1.1rem; max-width: 56ch; margin: 0.9rem auto 1.6rem; }
+    .t-illo { border-radius: var(--radius-lg); max-width: 100%; height: auto; }
+
+    .tldr { max-width: 720px; margin: 2rem auto 0; padding: 1.3rem 1.6rem; border-left: 4px solid var(--accent); }
+    .tldr-title { font-family: var(--font-display); font-weight: 700; margin: 0 0 0.6rem; }
+    .tldr ol { margin: 0; padding-left: 1.3em; }
+    .tldr li { margin-bottom: 0.45em; }
+
+    .prose-page { max-width: var(--prose); margin-inline: auto; }
+    .prose-page li { margin-bottom: 0.5em; }
+    .count { font-size: 0.8em; color: var(--ink-faint); font-weight: 500; }
+
+    /* recipe card */
+    .recipe {
+      margin: 1.2rem 0 1.4rem; padding: 1.1rem 1.3rem;
+      border-left: 4px solid var(--red);
+    }
+    .recipe-title { font-family: 'Segoe Print', 'Comic Sans MS', cursive; color: var(--red); margin: 0 0 0.6rem; font-size: 1.05rem; }
+    .recipe-row { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.6rem; padding: 0.55rem 0; border-top: 1px dashed var(--line); }
+    .recipe-group { margin: 0.2rem 0 0; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-faint); font-weight: 700; }
+    .recipe-items { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; }
+    .ing { display: inline-flex; align-items: center; gap: 0.35em; font-size: 0.9rem; color: var(--ink-faint); }
+    .ing i { width: 14px; height: 14px; border: 1.5px solid currentColor; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 0.65rem; line-height: 1; }
+    .ing.done { color: var(--ink); text-decoration: none; font-weight: 600; }
+    .ing.done i { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    @media (max-width: 640px) { .recipe-row { grid-template-columns: 1fr; gap: 0.25rem; } }
+
+    .hl-key, .hl { color: var(--accent); font-weight: 700; }
+    .table-card { padding: 0.4rem 0.2rem; margin: 1rem 0 1.4rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    th { text-align: left; font-family: var(--font-display); font-size: 0.82rem; color: var(--ink-soft); padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.date { color: var(--ink-faint); font-size: 0.8rem; white-space: nowrap; }
+    td.near { color: var(--ink-soft); }
+
+    /* storybook index */
+    .index-card { margin: 1.2rem 0 1.4rem; padding: 0.4rem 1.3rem; }
+    .index-row { padding: 0.65rem 0; border-bottom: 1px dotted var(--line); }
+    .index-row:last-child { border-bottom: 0; }
+    .index-row p { margin: 0; }
+    .index-story { font-family: 'Segoe Print', 'Comic Sans MS', cursive; font-size: 0.85rem; color: var(--ink-faint); }
+    .index-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; }
+    .index-line .mono { font-size: 0.75rem; color: var(--ink-faint); }
+    .index-line i { font-style: normal; color: var(--ink-faint); }
+    .index-near { color: var(--ink-soft); font-size: 0.92rem; }
+
+    /* plot twist cards */
+    .twist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.8rem; margin: 1.2rem 0 1.4rem; }
+    .twist { padding: 1rem 1.1rem; border-top: 4px solid var(--amber); }
+    .twist p { margin: 0; }
+    .twist-label { font-size: 0.65rem; letter-spacing: 0.14em; color: var(--amber); font-weight: 700; }
+    .twist-word { font-size: 1.1rem; font-weight: 700; margin: 0.2rem 0 !important; }
+    .twist-word .mono { font-size: 0.75rem; font-weight: 500; color: var(--ink-faint); }
+    .twist-line { font-family: var(--font-display); font-weight: 700; color: var(--ink); margin-bottom: 0.35rem !important; }
+    .twist-near { font-size: 0.75rem; color: var(--ink-soft); }
+
+    .starter-card { padding: 1rem 1.3rem; margin: 1rem 0; }
+    .starters { margin: 0; color: var(--accent); font-weight: 600; line-height: 1.7; }
+
+    .faq-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .faq-item summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.9rem 1.2rem; cursor: pointer; list-style: none; min-height: 48px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary h3 { margin: 0; font-size: 1.02rem; }
+    .faq-chev { color: var(--ink-faint); transition: transform 0.25s; }
+    .faq-item[open] .faq-chev { transform: rotate(180deg); }
+    .faq-item[open] summary h3 { color: var(--accent); }
+    .faq-item p { padding: 0 1.2rem 1rem; margin: 0; color: var(--ink-soft); }
+
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.9rem; }
+    .related-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); }
+    .related-card strong { font-family: var(--font-display); }
+    .related-card span { font-size: 0.87rem; color: var(--ink-soft); }
+
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (max-width: 640px) {
+      .list-table td.date, .list-table th:nth-child(2) { display: none; }
+    }
+  </style>
+</BaseLayout>
