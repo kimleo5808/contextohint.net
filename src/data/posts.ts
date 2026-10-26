@@ -13,6 +13,28 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: 'contexto-word-compatibility',
+    title: 'Word Compatibility in Contexto: Soulmates, Crushes & Love Triangles',
+    description:
+      'Which Contexto answers belong together? The soulmate pairs, the longest crush chain, the love triangles, plus every love and zodiac answer in the archive.',
+    date: '2026-10-26',
+    tag: 'Data Deep-Dive',
+    readMins: 11,
+    image: '/images/word-match.svg',
+    imageAlt: 'Two word cards, question and answer, tilted toward each other with a heart between them under the words it is a match',
+  },
+  {
+    slug: 'contexto-nature-and-landscape-words',
+    title: 'Nature & Landscape Words in Contexto: Every Answer From Beach to Galaxy',
+    description:
+      'Every nature and landscape answer in Contexto with its closest words, the twin pairs that solve scenery puzzles fast, and why the AI talks like a travel brochure.',
+    date: '2026-10-26',
+    tag: 'Data Deep-Dive',
+    readMins: 10,
+    image: '/images/polaroids.svg',
+    imageAlt: 'A row of instant photos whose captions warm from red to green as the guesses approach the secret word, waterfall',
+  },
+  {
     slug: 'contexto-people-and-job-words',
     title: 'People & Job Words in Contexto: Every Answer From Teacher to Wizard',
     description:

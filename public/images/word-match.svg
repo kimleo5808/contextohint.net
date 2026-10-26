@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" role="img" aria-label="Two word cards, question and answer, tilted toward each other with a heart between them under the words it is a match">
+  <defs>
+    <radialGradient id="match-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#d9534f" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#d9534f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="match-heat" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9534f"/>
+      <stop offset="0.5" stop-color="#e8a33d"/>
+      <stop offset="1" stop-color="#2e9e5b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background dot cloud and sparkles -->
+  <g fill="#8a988f" opacity="0.3">
+    <circle cx="40" cy="60" r="3"/><circle cx="110" cy="250" r="2.5"/><circle cx="500" cy="54" r="2.5"/>
+    <circle cx="530" cy="236" r="3"/><circle cx="60" cy="170" r="2"/><circle cx="470" cy="270" r="2"/>
+  </g>
+  <g fill="none" stroke="#e8a33d" stroke-width="2" stroke-linecap="round">
+    <path d="M150 52 V 68 M142 60 H 158"/>
+    <path d="M418 230 V 246 M410 238 H 426"/>
+    <path d="M440 58 V 70 M434 64 H 446"/>
+  </g>
+
+  <text x="280" y="44" text-anchor="middle" font-family="Consolas, monospace" font-size="15" font-weight="bold" fill="#d9534f" letter-spacing="3">IT'S A MATCH</text>
+
+  <circle cx="280" cy="150" r="80" fill="url(#match-glow)"/>
+
+  <g font-family="Consolas, monospace" text-anchor="middle" stroke-linejoin="round">
+    <!-- left card -->
+    <g transform="rotate(-9 175 150)">
+      <rect x="108" y="78" width="134" height="150" rx="16" fill="#fffdf8" stroke="#2e9e5b" stroke-width="2.6"/>
+      <rect x="111" y="81" width="134" height="150" rx="16" fill="none" stroke="#2e9e5b" stroke-width="1.1" opacity="0.35"/>
+      <text x="175" y="112" font-size="10" fill="#8a988f">#574</text>
+      <text x="175" y="158" font-size="20" font-weight="bold" fill="#2e9e5b">question</text>
+      <text x="175" y="200" font-size="10" fill="#4c5f55">closest word:</text>
+      <text x="175" y="214" font-size="12" font-weight="bold" fill="#2e9e5b">answer</text>
+    </g>
+
+    <!-- right card -->
+    <g transform="rotate(9 385 150)">
+      <rect x="318" y="78" width="134" height="150" rx="16" fill="#fffdf8" stroke="#2e9e5b" stroke-width="2.6"/>
+      <rect x="321" y="81" width="134" height="150" rx="16" fill="none" stroke="#2e9e5b" stroke-width="1.1" opacity="0.35"/>
+      <text x="385" y="112" font-size="10" fill="#8a988f">#69</text>
+      <text x="385" y="158" font-size="20" font-weight="bold" fill="#2e9e5b">answer</text>
+      <text x="385" y="200" font-size="10" fill="#4c5f55">closest word:</text>
+      <text x="385" y="214" font-size="12" font-weight="bold" fill="#2e9e5b">question</text>
+    </g>
+  </g>
+
+  <!-- the heart -->
+  <path d="M280 186 C 248 162, 240 138, 256 126 C 268 118, 278 124, 280 134 C 282 124, 292 118, 304 126 C 320 138, 312 162, 280 186 Z"
+        fill="#d9534f" stroke="#fffdf8" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M262 136 C 264 130, 270 128, 274 131" fill="none" stroke="#fffdf8" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- compatibility meter -->
+  <g font-family="Consolas, monospace" font-size="11" fill="#8a988f">
+    <rect x="130" y="262" width="300" height="6" rx="3" fill="url(#match-heat)" opacity="0.8"/>
+    <circle cx="430" cy="265" r="7" fill="#2e9e5b" stroke="#fffdf8" stroke-width="2"/>
+    <text x="130" y="290">far</text>
+    <text x="430" y="290" text-anchor="end">each other's #1</text>
+  </g>
+</svg>

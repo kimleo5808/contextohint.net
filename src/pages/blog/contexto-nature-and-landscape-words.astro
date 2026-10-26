@@ -1,0 +1,690 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import answers from '../../data/answers.json';
+import closest from '../../data/closest.json';
+import { posts, formatDate } from '../../data/posts';
+
+const post = posts.find((p) => p.slug === 'contexto-nature-and-landscape-words')!;
+const A = answers as Record<string, { word: string; date: string }>;
+const C = closest as Record<string, string[]>;
+const total = Object.keys(A).length;
+
+const numsByWord = new Map<string, number[]>();
+for (const [n, e] of Object.entries(A)) {
+  const w = e.word.toLowerCase();
+  numsByWord.set(w, [...(numsByWord.get(w) || []), Number(n)]);
+}
+const numOf = (w: string) => (numsByWord.get(w) || [])[0];
+const nearOf = (w: string) => C[String(numOf(w))] || [];
+const isAnswer = (w: string) => numsByWord.has(w);
+
+/* ---------- the nature & landscape answer list (top of the scene to the bottom) ---------- */
+const groups = [
+  {
+    id: 'space',
+    name: 'Space',
+    blurb: 'The view straight up. Earth and planet are each other\'s single closest word, and the moon pulls in Jupiter and Venus.',
+    words: ['galaxy', 'planet', 'earth', 'moon', 'sun'],
+  },
+  {
+    id: 'sky',
+    name: 'Sky & Weather',
+    blurb: 'Clouds, storms and the light at the end of the day. Sky and cloud point straight at each other, and sunset reads like a travel brochure.',
+    words: ['sky', 'cloud', 'storm', 'rain', 'snow', 'sunset'],
+  },
+  {
+    id: 'mountains',
+    name: 'Mountains & Ice',
+    blurb: 'High ground and frozen water. Mountain, hill and valley each list the other two, the tightest triangle in the theme.',
+    words: ['mountain', 'hill', 'valley', 'cliff', 'cave', 'volcano', 'glacier', 'iceberg'],
+  },
+  {
+    id: 'land',
+    name: 'Forests, Fields & Deserts',
+    blurb: 'Everything green or sandy. Dune and sand are each other\'s closest word, and forest and tree list each other too.',
+    words: ['forest', 'tree', 'meadow', 'park', 'garden', 'marsh', 'desert', 'dune'],
+  },
+  {
+    id: 'water',
+    name: 'Water & Coast',
+    blurb: 'The largest group. Ocean and sea are a perfect pair, so are lake and river, and so are coral and reef.',
+    words: ['waterfall', 'river', 'lake', 'beach', 'coast', 'island', 'sea', 'ocean', 'reef', 'coral'],
+  },
+];
+
+const rows = groups.map((g) => ({
+  ...g,
+  items: g.words
+    .flatMap((w) => (numsByWord.get(w) || []).map((n) => ({ n, word: w, date: A[String(n)].date, near: C[String(n)] || [] })))
+    .sort((x, y) => x.n - y.n),
+}));
+const tableRows = [...rows].sort((a, b) => b.items.length - a.items.length);
+const all = rows.flatMap((g) => g.items).sort((x, y) => x.n - y.n);
+const count = all.length;
+const themeSet = new Set(all.map((e) => e.word));
+const pct = ((count / total) * 100).toFixed(1);
+const gap = Math.round(total / count);
+const loopCount = all.filter((e) => e.near.some((w) => themeSet.has(w) && w !== e.word)).length;
+const loopPct = Math.round((loopCount / count) * 100);
+const first = all[0];
+const latest = all[all.length - 1];
+
+// most common neighbor across the theme
+const nearCount = new Map<string, number>();
+for (const e of all) for (const w of e.near) nearCount.set(w, (nearCount.get(w) || 0) + 1);
+const [hub, hubCount] = [...nearCount.entries()].sort((a, b) => b[1] - a[1])[0];
+const hubWhere = all.filter((e) => e.near.includes(hub)).map((e) => e.word);
+
+/* ---------- twin pairs: each other's #1 closest word ---------- */
+const firstNear = new Map<string, string>();
+for (const [n, e] of Object.entries(A)) {
+  const f = C[n]?.[0];
+  if (f) firstNear.set(e.word.toLowerCase(), f.toLowerCase());
+}
+const twins = [...firstNear.entries()]
+  .filter(([w, f]) => w < f && firstNear.get(f) === w && (themeSet.has(w) || themeSet.has(f)))
+  .map(([a, b]) => ({ a, b }));
+
+/* ---------- brochure words across the whole archive ---------- */
+const aweWords = ['breathtaking', 'spectacular', 'scenic', 'picturesque', 'magnificent', 'majestic', 'stunning', 'panoramic'];
+const awe = aweWords
+  .map((w) => ({
+    w,
+    hits: Object.entries(C).filter(([, ns]) => ns.includes(w)).map(([n]) => ({ n: Number(n), word: A[n]?.word })).filter((h) => h.word),
+  }))
+  .filter((x) => x.hits.length > 0);
+const aweNever = awe.every((x) => !isAnswer(x.w));
+
+/* ---------- place names in the top five ---------- */
+const placeNames = new Set(['atlantic', 'pacific', 'caribbean', 'bahamas', 'mojave', 'greenland', 'antarctica', 'antarctic', 'jupiter', 'venus', 'milky', 'phoenix']);
+const pins = all
+  .map((e) => ({ ...e, names: e.near.filter((w) => placeNames.has(w)) }))
+  .filter((e) => e.names.length > 0);
+const placeLabel: Record<string, string> = { milky: 'Milky Way' };
+const atlanticCount = all.filter((e) => e.near.includes('atlantic')).length;
+
+/* ---------- words another sense stole ---------- */
+const natureSide = new Set(['sky', 'wind', 'fog', 'snow', 'rain', 'stone', 'sand', 'rocky', 'sea', 'ocean', 'water', 'harbor', 'coast', 'universe', 'planet', 'cosmos', 'galaxy', 'moon', 'sun', 'earth', 'orbit']);
+const traps = [
+  { word: 'cloud', winner: 'Mostly weather, one nod to computing' },
+  { word: 'rock', winner: 'Split between geology and music' },
+  { word: 'port', winner: 'Computers took it' },
+  { word: 'space', winner: 'Rooms took it' },
+  { word: 'star', winner: 'Hollywood took it' },
+]
+  .filter((t) => isAnswer(t.word))
+  .map((t) => {
+    const near = nearOf(t.word);
+    return { ...t, n: numOf(t.word), nature: near.filter((w) => natureSide.has(w)), other: near.filter((w) => !natureSide.has(w)) };
+  });
+
+const url = `https://contextohint.net/blog/${post.slug}/`;
+const faqs = [
+  {
+    q: 'How many Contexto answers are about nature and landscapes?',
+    a: `${count} of ${total.toLocaleString()} puzzles so far, about ${pct}%, or roughly one every ${gap} days. Water and coast words are the largest group, with ${rows[4].items.length} answers.`,
+  },
+  {
+    q: 'Which nature answers are each other\'s closest word?',
+    a: `${twins.map((t) => `${t.a} and ${t.b}`).join(', ')}. If one half of a pair ranks near the top, guess the other half next.`,
+  },
+  {
+    q: 'What is the best probe word for a nature puzzle in Contexto?',
+    a: `"${hub}". It appears in the top five of ${hubCount} nature answers, more than any other word. Follow it with mountain, forest and sky to see which layer of the landscape the answer belongs to.`,
+  },
+  {
+    q: 'Why did "cloud" have "compute" among its closest words?',
+    a: `Contexto ranks words by how they are used in a large body of text, and "cloud computing" is everywhere online. On puzzle #${numOf('cloud')}, cloud still ranked sky, wind, fog and snow, but "compute" took one of the five spots.`,
+  },
+  {
+    q: 'Why do place names like "Atlantic" show up near nature answers?',
+    a: `The model learned about oceans, islands and deserts from text that names real places. ${pins.length} of the ${count} nature answers have a place name in their top five, and "atlantic" alone appears in ${atlanticCount} of them${isAnswer('atlantic') ? '' : ' without ever being an answer'}.`,
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    dateModified: post.date,
+    image: `https://contextohint.net${post.image}`,
+    author: { '@type': 'Organization', name: 'ContextoHint', url: 'https://contextohint.net/about/' },
+    publisher: { '@type': 'Organization', name: 'ContextoHint', logo: { '@type': 'ImageObject', url: 'https://contextohint.net/logo.svg' } },
+    mainEntityOfPage: url,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://contextohint.net/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://contextohint.net/blog/' },
+      { '@type': 'ListItem', position: 3, name: 'Nature & Landscape Words in Contexto', item: url },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Contexto Nature Words: Every Landscape Answer + Tips"
+  description="Every nature and landscape answer in Contexto with its closest words, the twin pairs that solve scenery puzzles, and why the AI talks like a travel brochure."
+  keywords="contexto nature words, contexto landscape words, contexto answers list, contexto word list, contexto hint, contexto strategy"
+  ogType="article"
+  schema={schema}
+>
+  <div class="container">
+    <article>
+      <section class="section">
+        <nav class="crumbs mono" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">Blog</a><span aria-hidden="true">/</span><span>Nature &amp; Landscape Words</span>
+        </nav>
+        <header class="t-hero">
+          <span class="badge">BLOG · {post.tag.toUpperCase()}</span>
+          <h1>Nature &amp; Landscape Words in Contexto: Every Answer From Beach to Galaxy</h1>
+          <p class="byline mono">
+            By <a href="/about/">ContextoHint</a> · <time datetime={post.date}>{formatDate(post.date)}</time> · {post.readMins} min read
+          </p>
+          <p class="t-sub">
+            Ocean, volcano, meadow, galaxy: Contexto has used {count} answers you could photograph from a
+            hilltop or a telescope. We lined each one up with the AI's five closest words and found a theme
+            built on twins, place names and, oddly, travel-brochure adjectives.
+          </p>
+          <img class="t-illo" src={post.image} alt={post.imageAlt} width="560" height="300" loading="eager" />
+        </header>
+
+        <div class="tldr card">
+          <p class="tldr-title">TL;DR</p>
+          <ol>
+            <li><strong>{count} of {total.toLocaleString()} puzzles</strong> have had a nature or landscape answer, about one every {gap} days.</li>
+            <li>Nature words come in <strong>twins</strong>: {twins.slice(0, 3).map((t) => `${t.a} ⇄ ${t.b}`).join(', ')} and more are each other's #1 closest word.</li>
+            <li><strong>"{hub}"</strong> is the hub: it sits in the top five of {hubCount} nature answers.</li>
+            <li>Scenic answers attract <strong>brochure adjectives</strong>: waterfall and sunset both ranked "breathtaking" and "spectacular".</li>
+            <li>Some nature words got stolen: <strong>"port"</strong> ranked ethernet and USB, and <strong>"space"</strong> ranked room and storage.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= THE SCENE ================= -->
+      <section class="section prose-page">
+        <h2>Every Contexto Nature Answer in One Landscape</h2>
+        <p>
+          We tagged every answer in our database of {total.toLocaleString()} Contexto puzzles that you could
+          point a camera at outdoors: water, mountains, forests, weather and the sky beyond. That gives
+          <strong>{count} puzzles</strong>, or {pct}% of the archive, about one every {gap} days. Here they are
+          stacked into a single scene, from space down to the sea floor.
+        </p>
+
+        <div class="card scene" role="list" aria-label="Every nature answer, grouped from space down to the water">
+          {rows.map((g) => (
+            <div class={`layer layer-${g.id}`} role="listitem">
+              <svg class="wave" viewBox="0 0 600 14" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 14 L0 7 C 60 0, 120 13, 180 7 S 300 1, 360 7 S 480 13, 540 6 S 590 4, 600 7 L 600 14 Z" />
+              </svg>
+              <p class="layer-name mono">{g.name} <span>· {g.items.length}</span></p>
+              <div class="layer-words">
+                {g.items.map((e) => (
+                  <a class="chip" href={`/game/${e.n}/`}>{e.word}<span class="mono">#{e.n}</span></a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p>
+          The first nature answer was <a href={`/game/${first.n}/`}>"{first.word}" on #{first.n}</a>
+          ({formatDate(first.date)}), and the most recent was
+          <a href={`/game/${latest.n}/`}>"{latest.word}" on #{latest.n}</a>. Water is the biggest layer,
+          which makes sense: oceans, rivers and beaches turn up in everyday language far more than
+          glaciers or galaxies.
+        </p>
+
+        <h3>A Theme That Talks to Itself</h3>
+        <p>
+          {loopPct}% of Contexto nature answers ({loopCount} of {count}) have another nature answer in their
+          top five. That is one of the highest rates of any theme we have measured. Once you know a puzzle is
+          about the outdoors, the past answers in the tables below are some of the best guesses you can make.
+        </p>
+      </section>
+
+      <!-- ================= THE LIST ================= -->
+      <section class="section prose-page">
+        <h2>Every Nature &amp; Landscape Answer in Contexto</h2>
+        <p>
+          Here is the full list of Contexto nature words, grouped by layer and sorted from the largest group
+          down. Each row gives the puzzle number, the date, the answer and the five words the game ranked
+          closest to it. <span class="hl-key">Green</span> words in the last column were also nature answers on
+          other days.
+        </p>
+
+        {tableRows.map((g) => (
+          <>
+            <h3 id={g.id}>{g.name} <span class="count mono">({g.items.length})</span></h3>
+            <p>{g.blurb}</p>
+            <div class="card table-card">
+              <table class="list-table">
+                <thead>
+                  <tr><th scope="col">#</th><th scope="col">Date</th><th scope="col">Answer</th><th scope="col">Top 5 closest words</th></tr>
+                </thead>
+                <tbody>
+                  {g.items.map((e) => (
+                    <tr>
+                      <td class="mono"><a href={`/game/${e.n}/`}>#{e.n}</a></td>
+                      <td class="mono date">{e.date}</td>
+                      <td><strong>{e.word}</strong></td>
+                      <td class="near">
+                        {e.near.map((w, i) => (
+                          <>{i > 0 && ', '}<span class={themeSet.has(w) && w !== e.word ? 'hl' : ''}>{w}</span></>
+                        ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ))}
+      </section>
+
+      <!-- ================= TWINS ================= -->
+      <section class="section prose-page">
+        <h2>Nature Words Come in Twins</h2>
+        <p>
+          The strongest pattern in Contexto's nature theme is pairing. {twins.length} pairs of Contexto answers touching
+          nature are each other's single closest word. Each word was the answer on one day, and on that day the
+          other word was the closest guess in the whole game.
+        </p>
+        <ul class="twin-list">
+          {twins.map((t) => (
+            <li class="card">
+              <a href={`/game/${numOf(t.a)}/`}>{t.a}</a>
+              <i aria-hidden="true">⇄</i>
+              <a href={`/game/${numOf(t.b)}/`}>{t.b}</a>
+            </li>
+          ))}
+        </ul>
+
+        <h3>How to Use the Twins</h3>
+        <p>
+          If one half of a pair ranks inside the top 20, guess the other half straight away. Lake points to
+          river and river points to lake; ocean and sea do the same. It is the cheapest jump in the game, and
+          in this theme it is available unusually often.
+        </p>
+
+        <h3>The Mountain Triangle</h3>
+        <p>
+          In Contexto, mountain, hill and valley go one better. Each of the three lists the other two in its top five, so
+          the moment any one of them ranks well, the other two are your next guesses.
+        </p>
+
+        <h3>"{hub[0].toUpperCase()}{hub.slice(1)}" Is the Hub</h3>
+        <p>
+          One word shows up more than any other across these Contexto lists: "{hub}", in the top five of
+          {' '}{hubWhere.join(', ')}. It is the closest thing this theme has to a center, which makes it an
+          excellent early probe. If "{hub}" ranks well, start working along the coast; if it doesn't, head
+          inland or look up.
+        </p>
+      </section>
+
+      <!-- ================= BROCHURE ================= -->
+      <section class="section prose-page">
+        <h2>Why Contexto's AI Talks Like a Travel Brochure</h2>
+        <p>
+          Here is an odd one. A few scenic Contexto answers pulled in adjectives instead of things.
+          <a href={`/game/${numOf('waterfall')}/`}>Waterfall (#{numOf('waterfall')})</a> ranked
+          {' '}{nearOf('waterfall').join(', ')}. <a href={`/game/${numOf('sunset')}/`}>Sunset
+          (#{numOf('sunset')})</a> ranked {nearOf('sunset').join(', ')}.
+        </p>
+
+        <div class="card postcard">
+          <div class="pc-message">
+            <p class="pc-greet">Greetings from the Contexto archive!</p>
+            <p>Every time these words appeared in a top five:</p>
+            <ul>
+              {awe.map((x) => (
+                <li><b>{x.w}</b> · {x.hits.map((h, i) => (<>{i > 0 && ', '}<a href={`/game/${h.n}/`}>{h.word}</a></>))}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="pc-side" aria-hidden="true">
+            <div class="pc-stamp"><span>CONTEXTO</span><b>#{numOf('waterfall')}</b></div>
+            <div class="pc-lines"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <h3>Where the Adjectives Come From</h3>
+        <p>
+          Contexto's AI is a language model, and language models learn from text. A huge share of the text about waterfalls and sunsets is
+          travel writing: guidebooks, hotel pages, holiday reviews. In that writing, a waterfall is very
+          often "breathtaking" and a sunset "spectacular". The model picked up the habit.
+        </p>
+
+        <h4>What It Means for Your Guesses</h4>
+        <p>
+          {aweNever ? 'None of these adjectives has ever been an answer, but they' : 'These adjectives'} make
+          clever probes. If "breathtaking" ranks surprisingly well, the answer is probably something people
+          travel to look at: a waterfall, a sunset, a view.
+        </p>
+      </section>
+
+      <!-- ================= PLACE NAMES ================= -->
+      <section class="section prose-page">
+        <h2>Place Names Sneak Into the Top Five</h2>
+        <p>
+          {pins.length} of the {count} Contexto nature answers have a real place name among their five closest
+          words. The model learned "island" partly from sentences about the Caribbean and the Bahamas, and those
+          names stuck to it.
+        </p>
+
+        <div class="card pin-card">
+          {pins.map((p) => (
+            <div class="pin-row">
+              <a class="pin-answer" href={`/game/${p.n}/`}>{p.word}</a>
+              <span class="pin-names">
+                {p.names.map((w) => <span class="pin"><i aria-hidden="true"></i>{placeLabel[w] ?? w}</span>)}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <h3>"Atlantic" Is a Secret Weapon</h3>
+        <p>
+          "Atlantic" appears in the top five of {atlanticCount} nature answers{isAnswer('atlantic') ? '' : ' and has never been the answer itself'}.
+          For any puzzle that smells of salt water, it is a fast way to test whether you are near the ocean
+          corner of the map.
+        </p>
+
+        <h4>Famous Examples as Probes</h4>
+        <p>
+          The general lesson: when a category word stalls in Contexto, guess a famous example. Antarctica for ice,
+          Mojave for desert, Jupiter for space. Proper nouns sit surprisingly close to the everyday words they
+          are famous for.
+        </p>
+      </section>
+
+      <!-- ================= STOLEN WORDS ================= -->
+      <section class="section prose-page">
+        <h2>Nature Words Another Meaning Stole</h2>
+        <p>
+          Some words sound like they belong outdoors but spend most of their time somewhere else. Their five
+          closest words show which meaning Contexto's AI picked.
+        </p>
+
+        <div class="card vs-card">
+          <div class="vs-head mono"><span>Answer</span><span>Nature side</span><span>Other side</span></div>
+          {traps.map((t) => (
+            <div class="vs-row">
+              <span class="vs-word"><a href={`/game/${t.n}/`}>{t.word}</a> <span class="mono">#{t.n}</span><em>{t.winner}</em></span>
+              <span class="vs-cell">{t.nature.length ? t.nature.map((w) => <b class="tag tag-n">{w}</b>) : <span class="none">none</span>}</span>
+              <span class="vs-cell">{t.other.length ? t.other.map((w) => <b class="tag tag-o">{w}</b>) : <span class="none">none</span>}</span>
+            </div>
+          ))}
+        </div>
+
+        <h3>Port, Space and Star Lost Completely</h3>
+        <p>
+          <a href={`/game/${numOf('port')}/`}>Port (#{numOf('port')})</a> ranked {nearOf('port').join(', ')}.
+          Not a harbor in sight. <a href={`/game/${numOf('space')}/`}>Space (#{numOf('space')})</a> meant room
+          and storage, not outer space, and star went to Hollywood, as we covered in our
+          <a href="/blog/contexto-movie-and-tv-words/">Contexto movie words</a> deep-dive.
+        </p>
+
+        <h3>Cloud and Rock Held On</h3>
+        <p>
+          <a href={`/game/${numOf('cloud')}/`}>Cloud (#{numOf('cloud')})</a> stayed mostly in the sky, with
+          "compute" as the only intruder. <a href={`/game/${numOf('rock')}/`}>Rock (#{numOf('rock')})</a>
+          kept stone and sand but shared the list with pop and band.
+        </p>
+
+        <h4>The Takeaway</h4>
+        <p>
+          If a nature guess ranks oddly low, the answer may be a word whose everyday meaning is indoors or
+          online. Our <a href="/tips-and-strategies/">tips and strategies guide</a> calls this the sense trap.
+        </p>
+      </section>
+
+      <!-- ================= ROUTE ================= -->
+      <section class="section prose-page">
+        <h2>How to Solve a Nature Puzzle in Contexto</h2>
+
+        <h3>Step 1: Find the Layer</h3>
+        <p>
+          Open your Contexto game with one guess per layer: {hub}, mountain, forest and sky. The best of the four tells you whether
+          the answer is wet, high, green or overhead.
+        </p>
+
+        <h3>Step 2: Jump to the Twin</h3>
+        <p>
+          Inside the winning layer, guess the past answers from its table. The moment one half of a twin pair
+          ranks well, guess the other half.
+        </p>
+
+        <h3>Step 3: Name-Drop</h3>
+        <p>
+          If you are close but stuck, try a famous example: Atlantic, Antarctica, Mojave, Jupiter. A strong
+          rank tells you exactly which corner of the world the answer lives in.
+        </p>
+
+        <h3>Step 4: Check for Stolen Words</h3>
+        <p>
+          If everything natural ranks poorly, the answer may be a nature word with a stronger indoor or tech
+          meaning, like port or space.
+        </p>
+
+        <h4>Worked Example: Puzzle #{numOf('waterfall')}</h4>
+        <p>
+          Take <a href={`/game/${numOf('waterfall')}/`}>waterfall</a>. A natural route goes nature, then river,
+          then cascade. "Cascade" was the single closest word to waterfall in the entire game, so from there the
+          answer is one step away. The instant photos at the top of this page show that route.
+        </p>
+        <p>
+          Stuck on today's puzzle? The <a href="/">graded hint ladder</a> narrows it down without giving the
+          answer away, and the <a href="/word-tester/">Word Tester</a> checks a word's rank without costing you
+          a guess.
+        </p>
+      </section>
+
+      <!-- ================= BONUS ================= -->
+      <section class="section prose-page">
+        <h2>Bonus: Paint a Contexto Answer as a Picture Clue</h2>
+        <p>
+          Nature answers are the most visual words in Contexto, and their closest-word lists read like image
+          prompts already. Island's top five is coast, caribbean, bahamas, isle and ocean. Describe that as a
+          picture, hide the word, and you have a clue card.
+        </p>
+
+        <h3>From Five Words to One Image</h3>
+        <p>
+          Paste a scene like that into <a href="https://anyscene.app/">Anyscene's AI image generator</a> and it
+          paints it for you. You can pick from more than 50 art styles, so the same answer can become a soft
+          watercolor for younger players or a photorealistic shot for a harder round. A free account comes with
+          free credits to try it.
+        </p>
+
+        <h3>Ways to Use Picture Clues</h3>
+        <ul>
+          <li><strong>Family game night:</strong> show the picture, give everyone three guesses, then reveal the Contexto answer.</li>
+          <li><strong>Classroom warm-up:</strong> project one image and let students race to name the landscape word.</li>
+          <li><strong>A daily wallpaper:</strong> turn each solved nature answer into a phone background and build a gallery of your streak.</li>
+        </ul>
+
+        <h4>A Starter Prompt</h4>
+        <div class="card starter-card">
+          <p class="mono starters">Watercolor painting of a narrow cascade spilling over mossy rocks into a misty pool, soft morning light, no text</p>
+        </div>
+        <p>
+          That one is waterfall. Swap in any Contexto answer from the tables above, describe its closest words as
+          a scene, and keep the answer itself out of the prompt so the picture stays a real clue.
+        </p>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section class="section prose-page">
+        <h2>Contexto Nature &amp; Landscape Words FAQ</h2>
+        <div class="faq-list">
+          {faqs.map((f, i) => (
+            <details class="card faq-item" open={i === 0}>
+              <summary><h3>{f.q}</h3><span class="faq-chev" aria-hidden="true">▾</span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </article>
+
+    <!-- ================= RELATED ================= -->
+    <section class="section">
+      <h2 class="visually-hidden">Related Pages</h2>
+      <div class="related-grid">
+        <a class="card card-hover related-card" href="/"><strong>Today's Hints</strong><span>5 graded, spoiler-safe hints</span></a>
+        <a class="card card-hover related-card" href="/blog/contexto-people-and-job-words/"><strong>People &amp; Job Words</strong><span>From teacher to wizard</span></a>
+        <a class="card card-hover related-card" href="/blog/contexto-movie-and-tv-words/"><strong>Movie &amp; TV Words</strong><span>From film to monsters</span></a>
+        <a class="card card-hover related-card" href="/blog/"><strong>More From the Blog</strong><span>Word data and puzzle deep-dives</span></a>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .crumbs { display: flex; flex-wrap: wrap; gap: 0.45em; justify-content: center; font-size: 0.78rem; color: var(--ink-faint); margin-bottom: 1rem; }
+    .crumbs a { color: var(--ink-soft); }
+
+    .t-hero { text-align: center; max-width: 760px; margin: 0 auto; }
+    .byline { font-size: 0.8rem; color: var(--ink-faint); margin: 0.5rem 0 0; }
+    .byline a { color: var(--ink-soft); }
+    .t-sub { color: var(--ink-soft); font-size: 1.1rem; max-width: 56ch; margin: 0.9rem auto 1.6rem; }
+    .t-illo { border-radius: var(--radius-lg); max-width: 100%; height: auto; }
+
+    .tldr { max-width: 720px; margin: 2rem auto 0; padding: 1.3rem 1.6rem; border-left: 4px solid var(--accent); }
+    .tldr-title { font-family: var(--font-display); font-weight: 700; margin: 0 0 0.6rem; }
+    .tldr ol { margin: 0; padding-left: 1.3em; }
+    .tldr li { margin-bottom: 0.45em; }
+
+    .prose-page { max-width: var(--prose); margin-inline: auto; }
+    .prose-page li { margin-bottom: 0.5em; }
+    .count { font-size: 0.8em; color: var(--ink-faint); font-weight: 500; }
+
+    /* landscape cross-section */
+    .scene { padding: 0; margin: 1.3rem 0 1.4rem; overflow: hidden; }
+    .layer { position: relative; padding: 1.2rem 1.2rem 0.9rem; }
+    .wave { position: absolute; top: -1px; left: 0; width: 100%; height: 14px; }
+    .layer:first-child .wave { display: none; }
+    .layer-name { margin: 0 0 0.5rem; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+    .layer-name span { font-weight: 500; opacity: 0.7; }
+    .layer-words { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .chip {
+      display: inline-flex; align-items: baseline; gap: 0.35em; padding: 0.3em 0.75em; border-radius: 999px;
+      background: var(--bg-raised); border: 1.5px solid currentColor; font-weight: 700; font-size: 0.9rem; text-decoration: none;
+      color: inherit;
+    }
+    .chip .mono { font-size: 0.7rem; font-weight: 500; opacity: 0.75; }
+    .layer-space { background: rgba(122, 111, 176, 0.14); color: #6e63a8; }
+    .layer-sky { background: rgba(232, 163, 61, 0.12); color: #b97a1f; }
+    .layer-mountains { background: rgba(160, 125, 94, 0.15); color: #8a6a4e; }
+    .layer-land { background: rgba(46, 158, 91, 0.13); color: #237a46; }
+    .layer-water { background: rgba(63, 143, 181, 0.15); color: #2f7799; }
+    .layer-space .wave path { fill: rgba(122, 111, 176, 0.14); }
+    .layer-sky .wave path { fill: rgba(232, 163, 61, 0.12); }
+    .layer-mountains .wave path { fill: rgba(160, 125, 94, 0.15); }
+    .layer-land .wave path { fill: rgba(46, 158, 91, 0.13); }
+    .layer-water .wave path { fill: rgba(63, 143, 181, 0.15); }
+    :global([data-theme='dark']) .layer-space { color: #a99fe0; }
+    :global([data-theme='dark']) .layer-sky { color: #f0b85e; }
+    :global([data-theme='dark']) .layer-mountains { color: #c9a382; }
+    :global([data-theme='dark']) .layer-land { color: #4fc57f; }
+    :global([data-theme='dark']) .layer-water { color: #6fbfe3; }
+
+    .hl-key, .hl { color: var(--accent); font-weight: 700; }
+    .table-card { padding: 0.4rem 0.2rem; margin: 1rem 0 1.4rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    th { text-align: left; font-family: var(--font-display); font-size: 0.82rem; color: var(--ink-soft); padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.date { color: var(--ink-faint); font-size: 0.8rem; white-space: nowrap; }
+    td.near { color: var(--ink-soft); }
+
+    .twin-list { list-style: none; padding: 0; margin: 1.1rem 0 1.3rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.6rem; }
+    .twin-list li { margin: 0 !important; display: flex; align-items: center; justify-content: center; gap: 0.6em; padding: 0.7rem 0.8rem; font-family: var(--font-display); font-weight: 700; }
+    .twin-list i { font-style: normal; color: var(--accent); }
+
+    .postcard { display: grid; grid-template-columns: 1fr 9.5rem; margin: 1.2rem 0 1.4rem; padding: 0; overflow: hidden; }
+    .pc-message { padding: 1.1rem 1.3rem; border-right: 1.5px dashed var(--line); }
+    .pc-message p { margin: 0 0 0.5rem; font-size: 0.92rem; color: var(--ink-soft); }
+    .pc-greet { font-family: 'Segoe Print', 'Comic Sans MS', cursive; color: var(--accent) !important; font-size: 1.05rem !important; }
+    .pc-message ul { margin: 0; padding-left: 1.1em; font-size: 0.92rem; }
+    .pc-message li { margin-bottom: 0.3em !important; }
+    .pc-side { padding: 1rem; display: flex; flex-direction: column; align-items: flex-end; gap: 1.2rem; }
+    .pc-stamp {
+      width: 76px; height: 90px; border: 3px dotted var(--accent); border-radius: 4px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 0.2rem; transform: rotate(4deg); color: var(--accent);
+    }
+    .pc-stamp span { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.08em; }
+    .pc-stamp b { font-family: var(--font-display); font-size: 1.1rem; }
+    .pc-lines { width: 100%; display: flex; flex-direction: column; gap: 1.1rem; }
+    .pc-lines i { display: block; border-bottom: 1.5px solid var(--line); }
+    @media (max-width: 640px) { .postcard { grid-template-columns: 1fr; } .pc-message { border-right: 0; } .pc-side { display: none; } }
+
+    .pin-card { padding: 0.5rem 1.2rem; margin: 1.2rem 0 1.4rem; }
+    .pin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
+    .pin-row:last-child { border-bottom: 0; }
+    .pin-answer { min-width: 6.5em; font-weight: 700; }
+    .pin-names { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; }
+    .pin { display: inline-flex; align-items: center; gap: 0.4em; font-size: 0.9rem; color: var(--ink-soft); text-transform: capitalize; }
+    .pin i { width: 10px; height: 10px; border-radius: 50% 50% 50% 0; background: var(--red); transform: rotate(-45deg); display: inline-block; }
+
+    .vs-card { padding: 0.4rem 1.2rem; margin: 1.2rem 0 1.4rem; }
+    .vs-head, .vs-row { display: grid; grid-template-columns: 11rem 1fr 1fr; gap: 0.8rem; align-items: start; padding: 0.65rem 0; }
+    .vs-head { font-size: 0.72rem; color: var(--ink-faint); letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+    .vs-row { border-bottom: 1px solid var(--line); }
+    .vs-row:last-child { border-bottom: 0; }
+    .vs-word { font-weight: 700; }
+    .vs-word .mono { font-size: 0.75rem; font-weight: 500; color: var(--ink-faint); }
+    .vs-word em { display: block; font-style: normal; font-weight: 500; font-size: 0.78rem; color: var(--ink-faint); margin-top: 0.15rem; }
+    .vs-cell { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .tag { font-size: 0.75rem; padding: 0.15em 0.55em; border-radius: 4px; font-weight: 600; }
+    .tag-n { background: rgba(46, 158, 91, 0.14); color: var(--accent); }
+    .tag-o { background: rgba(232, 163, 61, 0.18); color: #b97a1f; }
+    :global([data-theme='dark']) .tag-o { color: #f0b85e; }
+    .none { font-size: 0.78rem; color: var(--ink-faint); font-style: italic; }
+    @media (max-width: 640px) {
+      .vs-head { display: none; }
+      .vs-row { grid-template-columns: 1fr 1fr; }
+      .vs-word { grid-column: 1 / -1; }
+    }
+
+    .starter-card { padding: 1rem 1.3rem; margin: 1rem 0; }
+    .starters { margin: 0; color: var(--accent); font-weight: 600; line-height: 1.7; }
+
+    .faq-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .faq-item summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.9rem 1.2rem; cursor: pointer; list-style: none; min-height: 48px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary h3 { margin: 0; font-size: 1.02rem; }
+    .faq-chev { color: var(--ink-faint); transition: transform 0.25s; }
+    .faq-item[open] .faq-chev { transform: rotate(180deg); }
+    .faq-item[open] summary h3 { color: var(--accent); }
+    .faq-item p { padding: 0 1.2rem 1rem; margin: 0; color: var(--ink-soft); }
+
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.9rem; }
+    .related-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); }
+    .related-card strong { font-family: var(--font-display); }
+    .related-card span { font-size: 0.87rem; color: var(--ink-soft); }
+
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (max-width: 640px) {
+      .list-table td.date, .list-table th:nth-child(2) { display: none; }
+    }
+  </style>
+</BaseLayout>

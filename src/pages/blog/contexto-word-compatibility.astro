@@ -1,0 +1,688 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import answers from '../../data/answers.json';
+import closest from '../../data/closest.json';
+import { posts, formatDate } from '../../data/posts';
+
+const post = posts.find((p) => p.slug === 'contexto-word-compatibility')!;
+const A = answers as Record<string, { word: string; date: string }>;
+const C = closest as Record<string, string[]>;
+const total = Object.keys(A).length;
+
+const numsByWord = new Map<string, number[]>();
+for (const [n, e] of Object.entries(A)) {
+  const w = e.word.toLowerCase();
+  numsByWord.set(w, [...(numsByWord.get(w) || []), Number(n)]);
+}
+const numOf = (w: string) => (numsByWord.get(w) || [])[0];
+const nearOf = (w: string) => C[String(numOf(w))] || [];
+const isAnswer = (w: string) => numsByWord.has(w);
+
+/* ---------- each answer's #1 closest word ---------- */
+const firstNear = new Map<string, string>();
+const top5 = new Map<string, Set<string>>();
+for (const [n, e] of Object.entries(A)) {
+  const w = e.word.toLowerCase();
+  const ns = (C[n] || []).map((x) => x.toLowerCase());
+  if (ns[0]) firstNear.set(w, ns[0]);
+  top5.set(w, new Set(ns));
+}
+const answerWords = [...firstNear.keys()];
+const firstIsAnswer = answerWords.filter((w) => isAnswer(firstNear.get(w)!));
+const firstIsAnswerPct = Math.round((firstIsAnswer.length / answerWords.length) * 100);
+
+/* soulmates: each other's #1 */
+const soulmates = answerWords
+  .filter((w) => {
+    const f = firstNear.get(w)!;
+    return w < f && firstNear.get(f) === w;
+  })
+  .map((w) => ({ a: w, b: firstNear.get(w)! }));
+const isSoulmate = (x: string, y: string) => firstNear.get(x) === y && firstNear.get(y) === x;
+const opposites = [
+  ['question', 'answer'],
+  ['king', 'queen'],
+  ['summer', 'winter'],
+  ['gold', 'silver'],
+  ['comedy', 'drama'],
+  ['door', 'window'],
+  ['lunch', 'dinner'],
+].filter(([x, y]) => isSoulmate(x, y));
+
+/* unrequited: my #1 is an answer whose #1 is someone else */
+const crushes = firstIsAnswer.filter((w) => firstNear.get(firstNear.get(w)!) !== w);
+const crushExamples = ['meat', 'city', 'piano', 'diamond', 'night']
+  .filter((w) => crushes.includes(w))
+  .map((w) => [w, firstNear.get(w)!, firstNear.get(firstNear.get(w)!)!]);
+
+/* longest chain of #1 picks through answers */
+const chainFrom = (start: string) => {
+  const chain = [start];
+  const seen = new Set([start]);
+  let cur = start;
+  while (isAnswer(firstNear.get(cur) || '') && !seen.has(firstNear.get(cur)!)) {
+    cur = firstNear.get(cur)!;
+    chain.push(cur);
+    seen.add(cur);
+  }
+  const next = firstNear.get(cur) || '';
+  return { chain, loopsTo: seen.has(next) ? next : null, endsAt: seen.has(next) ? null : next };
+};
+const longest = answerWords.map(chainFrom).sort((a, b) => b.chain.length - a.chain.length)[0];
+
+/* love triangles: three answers that each list the other two */
+const triSet = new Set<string>();
+for (const x of answerWords) {
+  const tx = [...(top5.get(x) || [])].filter((w) => isAnswer(w) && w !== x);
+  for (const y of tx)
+    for (const z of tx) {
+      if (y >= z) continue;
+      const ty = top5.get(y);
+      const tz = top5.get(z);
+      if (ty?.has(x) && ty?.has(z) && tz?.has(x) && tz?.has(y)) triSet.add([x, y, z].sort().join('|'));
+    }
+}
+const triangleCount = triSet.size;
+const featuredTriangles = [
+  ['school', 'student', 'teacher'],
+  ['king', 'prince', 'queen'],
+  ['christmas', 'easter', 'valentine'],
+  ['breakfast', 'brunch', 'lunch'],
+  ['ocean', 'sea', 'water'],
+  ['bass', 'drum', 'guitar'],
+  ['cat', 'dog', 'pet'],
+  ['dolphin', 'shark', 'whale'],
+  ['circle', 'square', 'triangle'],
+].filter((t) => triSet.has([...t].sort().join('|')));
+
+/* heartthrobs: answers that appear in the most other answers' top five */
+const listedCount = new Map<string, number>();
+for (const ns of Object.values(C)) for (const w of ns) listedCount.set(w, (listedCount.get(w) || 0) + 1);
+const heartthrobs = [...listedCount.entries()]
+  .filter(([w]) => isAnswer(w))
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 8)
+  .map(([w, n]) => ({ w, n }));
+const heartMax = heartthrobs[0].n;
+const heartWhere = (w: string) => Object.entries(C).filter(([, ns]) => ns.includes(w)).map(([n]) => A[n]?.word).filter(Boolean);
+const topWhere = heartWhere(heartthrobs[0].w);
+const secondWhere = heartWhere(heartthrobs[1].w);
+
+/* ---------- love & relationship answers ---------- */
+const loveWords = ['heart', 'valentine', 'marriage', 'wedding', 'bride', 'friend', 'friendship', 'relationship', 'loyalty', 'kindness', 'ring', 'flower', 'chocolate', 'gift', 'birthday'];
+const loveRows = loveWords
+  .flatMap((w) => (numsByWord.get(w) || []).map((n) => ({ n, word: w, date: A[String(n)].date, near: C[String(n)] || [] })))
+  .sort((x, y) => x.n - y.n);
+const loveSet = new Set(loveRows.map((e) => e.word));
+const loveNeverAnswer = !isAnswer('love');
+const loveListedIn = loveRows.filter((e) => e.near.includes('love')).map((e) => e.word);
+
+/* ---------- zodiac wheel ---------- */
+const signs = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'];
+const signHits = signs.map((s) => ({
+  s,
+  where: Object.entries(C).filter(([, ns]) => ns.includes(s)).map(([n]) => A[n]?.word).filter(Boolean),
+  answer: isAnswer(s),
+}));
+const signsSeen = signHits.filter((h) => h.where.length > 0);
+const signsAnswered = signHits.filter((h) => h.answer);
+const wedge = (i: number) => {
+  const r = 150;
+  const cx = 180;
+  const cy = 180;
+  const a0 = ((i * 30 - 90) * Math.PI) / 180;
+  const a1 = (((i + 1) * 30 - 90) * Math.PI) / 180;
+  const p = (a: number, rr: number) => `${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)}`;
+  const mid = (a0 + a1) / 2;
+  return {
+    d: `M${p(a0, 62)} L${p(a0, r)} A${r} ${r} 0 0 1 ${p(a1, r)} L${p(a1, 62)} A62 62 0 0 0 ${p(a0, 62)} Z`,
+    lx: (cx + 108 * Math.cos(mid)).toFixed(1),
+    ly: (cy + 108 * Math.sin(mid) + 4).toFixed(1),
+  };
+};
+const wheel = signHits.map((h, i) => ({ ...h, ...wedge(i) }));
+
+const url = `https://contextohint.net/blog/${post.slug}/`;
+const faqs = [
+  {
+    q: 'What does "compatibility" mean in Contexto?',
+    a: 'Contexto ranks every word by how close its meaning is to the secret word, using a language model. Two words count as compatible here when the game ranks each one among the other\'s closest words.',
+  },
+  {
+    q: 'How many Contexto answers are each other\'s closest word?',
+    a: `${soulmates.length} pairs so far, out of ${total.toLocaleString()} puzzles. Examples include question and answer, king and queen, and summer and winter. If one half of a pair ranks well, the other half is an excellent next guess.`,
+  },
+  {
+    q: 'Which word appears near the most Contexto answers?',
+    a: `"${heartthrobs[0].w}". It sits in the top five closest words of ${heartthrobs[0].n} different answers, more than any other past answer.`,
+  },
+  {
+    q: 'Have zodiac signs ever been Contexto answers?',
+    a: signsAnswered.length
+      ? `Yes: ${signsAnswered.map((h) => h.s).join(', ')}.`
+      : `Not yet. "Zodiac" (#${numOf('zodiac')}) and "horoscope" (#${numOf('horoscope')}) have been answers, and ${signsSeen.map((h) => h.s).join(', ')} showed up among their closest words, but no sign of the zodiac has been the answer itself.`,
+  },
+  {
+    q: 'Has "love" ever been a Contexto answer?',
+    a: loveNeverAnswer
+      ? `Not yet. Love is the single closest word to "heart" and appears near ${loveListedIn.join(' and ')}, but it has never been the secret word.`
+      : `Yes, on puzzle #${numOf('love')}.`,
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    dateModified: post.date,
+    image: `https://contextohint.net${post.image}`,
+    author: { '@type': 'Organization', name: 'ContextoHint', url: 'https://contextohint.net/about/' },
+    publisher: { '@type': 'Organization', name: 'ContextoHint', logo: { '@type': 'ImageObject', url: 'https://contextohint.net/logo.svg' } },
+    mainEntityOfPage: url,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://contextohint.net/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://contextohint.net/blog/' },
+      { '@type': 'ListItem', position: 3, name: 'Word Compatibility in Contexto', item: url },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Contexto Word Pairs: Soulmates, Crushes & Love Triangles"
+  description="Which Contexto answers belong together? The soulmate pairs, the longest crush chain, the love triangles, plus every love and zodiac answer in the archive."
+  keywords="contexto word pairs, contexto love words, contexto answers list, contexto closest words, contexto hint, contexto strategy"
+  ogType="article"
+  schema={schema}
+>
+  <div class="container">
+    <article>
+      <section class="section">
+        <nav class="crumbs mono" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">Blog</a><span aria-hidden="true">/</span><span>Word Compatibility</span>
+        </nav>
+        <header class="t-hero">
+          <span class="badge">BLOG · {post.tag.toUpperCase()}</span>
+          <h1>Word Compatibility in Contexto: Soulmates, Crushes &amp; Love Triangles</h1>
+          <p class="byline mono">
+            By <a href="/about/">ContextoHint</a> · <time datetime={post.date}>{formatDate(post.date)}</time> · {post.readMins} min read
+          </p>
+          <p class="t-sub">
+            Every Contexto puzzle is a compatibility test: the game scores how close each guess is to the
+            secret word. We ran that test across all {total.toLocaleString()} answers to find the words that
+            pick each other, the ones that pine for someone else, and the trios that can't be separated.
+          </p>
+          <img class="t-illo" src={post.image} alt={post.imageAlt} width="560" height="300" loading="eager" />
+        </header>
+
+        <div class="tldr card">
+          <p class="tldr-title">TL;DR</p>
+          <ol>
+            <li><strong>{soulmates.length} soulmate pairs:</strong> answers that are each other's #1 closest word, like question and answer.</li>
+            <li><strong>{crushes.length} one-way crushes:</strong> an answer's #1 word was another answer that preferred someone else.</li>
+            <li>The longest <strong>crush chain</strong> runs {longest.chain.length} answers deep: {longest.chain.join(' → ')}.</li>
+            <li><strong>{triangleCount} love triangles:</strong> trios that all list each other, including Christmas, Easter and Valentine.</li>
+            <li><strong>"{heartthrobs[0].w}"</strong> is the heartthrob, sitting near {heartthrobs[0].n} other answers.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= HOW IT WORKS ================= -->
+      <section class="section prose-page">
+        <h2>How Contexto Measures Compatibility</h2>
+        <p>
+          Contexto ranks every possible guess by how close its meaning is to the day's answer. The ranking
+          comes from a language model that learned which words keep showing up in the same kinds of sentences.
+          The answer itself sits at the very top; the word just below it is the one the model thinks fits it
+          best.
+        </p>
+        <p>
+          That runner-up is what we call an answer's "#1 closest word", and it is the heart of this
+          article. In {firstIsAnswer.length} of {answerWords.length.toLocaleString()} answer words
+          ({firstIsAnswerPct}%), that #1 closest word was itself a Contexto answer on some other day. So close
+          to half the time, the word the game loves most is one it has already used, or will use later.
+        </p>
+
+        <h3>Three Kinds of Match</h3>
+        <p>
+          Once you look at pairs of answers, three patterns stand out. Some pairs pick each other (soulmates).
+          Some point one way only (crushes). And some form tight trios where all three list the other two
+          (triangles). Each pattern gives you a different shortcut in the daily game.
+        </p>
+      </section>
+
+      <!-- ================= SOULMATES ================= -->
+      <section class="section prose-page">
+        <h2>The Soulmates: {soulmates.length} Pairs That Picked Each Other</h2>
+        <p>
+          These are the perfect matches. On one day word A was the answer and word B was its closest guess; on
+          another day B was the answer and A was its closest guess. Here is every soulmate pair in the Contexto
+          archive.
+        </p>
+
+        <div class="card soul-wall">
+          {soulmates.map((p) => (
+            <span class="soul">{p.a}<i aria-hidden="true">♥</i>{p.b}</span>
+          ))}
+        </div>
+
+        <h3>Opposites Attract</h3>
+        <p>
+          A surprising number of soulmates are opposites or counterparts:
+          {' '}{opposites.map(([x, y]) => `${x} and ${y}`).join(', ')}. The model doesn't care that they mean
+          different things. They appear in the same sentences constantly, and that is all it measures.
+        </p>
+
+        <h3>Twins and Partners</h3>
+        <p>
+          The rest split into near-twins that mean almost the same thing, like story and tale or shop and
+          store, and partners that simply go together, like bowl and spoon or battery and charger.
+        </p>
+
+        <h4>How to Use Soulmates</h4>
+        <p>
+          When a guess ranks very close, check whether it has a soulmate in the list above. If it does, guess
+          the partner next. It is one of the most reliable jumps in Contexto.
+        </p>
+      </section>
+
+      <!-- ================= CRUSHES ================= -->
+      <section class="section prose-page">
+        <h2>Unrequited Crushes: When the Feeling Isn't Mutual</h2>
+        <p>
+          Most pairs aren't that tidy. In {crushes.length} puzzles, the answer's #1 closest word was another
+          past answer, but that answer had a different favorite. A few examples:
+        </p>
+        <ul class="crush-list">
+          {crushExamples.map(([x, y, z]) => (
+            <li class="mono">
+              <a href={`/game/${numOf(x)}/`}>{x}</a><i>→</i><a href={`/game/${numOf(y)}/`}>{y}</a><i>→</i><span>{z}</span>
+            </li>
+          ))}
+        </ul>
+        <p>
+          Meat's favorite was beef, but beef's favorite was pork. City loved town, and town loved village.
+          The arrows only run one way.
+        </p>
+
+        <h3>The Longest Crush Chain</h3>
+        <p>
+          Follow each answer to its favorite, then to that word's favorite, and you get a chain. The longest
+          one in the archive runs {longest.chain.length} answers deep:
+        </p>
+        <div class="card chain">
+          {longest.chain.map((w, i) => (
+            <>
+              {i > 0 && <span class="chain-arrow" aria-hidden="true">→</span>}
+              <a class="chain-node" href={`/game/${numOf(w)}/`}>{w}</a>
+            </>
+          ))}
+          {longest.loopsTo && <span class="chain-loop mono">↺ back to {longest.loopsTo}</span>}
+        </div>
+        {longest.chain[0] === 'raven' && longest.loopsTo === 'dog' && (
+          <p>
+            It starts with a raven and ends with a dog and a puppy that only have eyes for each other. Every step
+            narrows or widens the meaning a little: a specific bird, a general bird, any animal, a pet, a dog, a
+            young dog.
+          </p>
+        )}
+
+        <h4>How to Use a Chain</h4>
+        <p>
+          Chains work in both directions. If "animal" ranks well, its favorite and its admirers are both good
+          candidates: pet one way, bird the other. Walking a chain is a quick way to move from general to
+          specific without wasting guesses on unrelated words.
+        </p>
+      </section>
+
+      <!-- ================= TRIANGLES ================= -->
+      <section class="section prose-page">
+        <h2>Love Triangles: {triangleCount} Trios That All List Each Other</h2>
+        <p>
+          A love triangle here is three answers where each one has the other two in its top five. There are
+          {' '}{triangleCount} of them in the Contexto archive. Some of our favorites:
+        </p>
+
+        <div class="tri-grid">
+          {featuredTriangles.map((t) => (
+            <div class="card tri">
+              <svg viewBox="0 0 100 86" aria-hidden="true"><path d="M50 6 L 94 80 L 6 80 Z" /></svg>
+              <a class="tri-top" href={`/game/${numOf(t[0])}/`}>{t[0]}</a>
+              <a class="tri-left" href={`/game/${numOf(t[1])}/`}>{t[1]}</a>
+              <a class="tri-right" href={`/game/${numOf(t[2])}/`}>{t[2]}</a>
+            </div>
+          ))}
+        </div>
+
+        <h3>Valentine's Strange Triangle</h3>
+        <p>
+          The most surprising trio is Christmas, Easter and Valentine.
+          <a href={`/game/${numOf('valentine')}/`}>Valentine (#{numOf('valentine')})</a> ranked
+          {' '}{nearOf('valentine').join(', ')}. To Contexto's AI, Valentine's Day is a holiday on the
+          calendar first and a romance second.
+        </p>
+
+        <h4>How to Use Triangles</h4>
+        <p>
+          If two corners of a triangle are ranking well, the third corner is almost certainly close. School and
+          student ranking high? Try teacher. Breakfast and lunch? Try brunch.
+        </p>
+      </section>
+
+      <!-- ================= HEARTTHROBS ================= -->
+      <section class="section prose-page">
+        <h2>The Heartthrobs: Answers Everyone Wants</h2>
+        <p>
+          Some answers are popular. We counted how many puzzles listed each past answer among their five closest
+          words. The winner, by a clear margin, is "{heartthrobs[0].w}".
+        </p>
+
+        <div class="card pop-card">
+          {heartthrobs.map((h) => (
+            <div class="pop-row">
+              <a class="pop-word" href={`/game/${numOf(h.w)}/`}>{h.w}</a>
+              <span class="pop-track"><span style={`width:${(h.n / heartMax) * 100}%`}></span></span>
+              <span class="pop-n mono">{h.n}</span>
+            </div>
+          ))}
+        </div>
+
+        <p>
+          "{heartthrobs[0].w}" sits near {topWhere.slice(0, 6).join(', ')} and more. "{heartthrobs[1].w}" is close
+          behind, near {secondWhere.slice(0, 5).join(', ')} and others. Heartthrobs make the best probes: a
+          single guess at one tests a whole neighborhood at once.
+        </p>
+      </section>
+
+      <!-- ================= LOVE ANSWERS ================= -->
+      <section class="section prose-page">
+        <h2>Every Love &amp; Relationship Answer in Contexto</h2>
+        <p>
+          Here is the full list of Contexto answers about love, friendship and the things we give each other.
+          <span class="hl-key">Green</span> words in the last column were also answers from this list.
+        </p>
+
+        <div class="card table-card">
+          <table class="list-table">
+            <thead>
+              <tr><th scope="col">#</th><th scope="col">Date</th><th scope="col">Answer</th><th scope="col">Top 5 closest words</th></tr>
+            </thead>
+            <tbody>
+              {loveRows.map((e) => (
+                <tr>
+                  <td class="mono"><a href={`/game/${e.n}/`}>#{e.n}</a></td>
+                  <td class="mono date">{e.date}</td>
+                  <td><strong>{e.word}</strong></td>
+                  <td class="near">
+                    {e.near.map((w, i) => (
+                      <>{i > 0 && ', '}<span class={loveSet.has(w) && w !== e.word ? 'hl' : ''}>{w}</span></>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {loveNeverAnswer && (
+          <>
+            <h3>Love Itself Has Never Been the Answer</h3>
+            <p>
+              "Love" is the single closest word to heart, and it shows up near {loveListedIn.join(' and ')}.
+              Yet in more than four years of puzzles, it has never been the secret word.
+            </p>
+          </>
+        )}
+
+        <h3>Romance Lost to Practicality</h3>
+        <p>
+          <a href={`/game/${numOf('marriage')}/`}>Marriage (#{numOf('marriage')})</a> ranked "divorce" second,
+          right after marry. <a href={`/game/${numOf('ring')}/`}>Ring (#{numOf('ring')})</a> went to diamond,
+          earring and jewelry, with no engagement in sight. The AI is a realist about relationships.
+        </p>
+      </section>
+
+      <!-- ================= ZODIAC ================= -->
+      <section class="section prose-page">
+        <h2>Written in the Stars: Zodiac Answers in Contexto</h2>
+        <p>
+          Astrology has made it into Contexto twice.
+          <a href={`/game/${numOf('zodiac')}/`}>Zodiac (#{numOf('zodiac')})</a> ranked
+          {' '}{nearOf('zodiac').join(', ')}. <a href={`/game/${numOf('horoscope')}/`}>Horoscope
+          (#{numOf('horoscope')})</a> ranked {nearOf('horoscope').join(', ')}.
+        </p>
+
+        <figure class="card wheel-card">
+          <svg viewBox="0 0 360 360" role="img" aria-label={`Zodiac wheel: ${signsSeen.map((h) => h.s).join(', ')} have appeared in a Contexto top five`}>
+            {wheel.map((w) => (
+              <g class={w.where.length ? 'seg on' : 'seg'}>
+                <path d={w.d} />
+                <text x={w.lx} y={w.ly}>{w.s}</text>
+              </g>
+            ))}
+            <text class="wheel-big" x="180" y="182">{signsSeen.length} / 12</text>
+            <text class="wheel-small" x="180" y="202">signs in a top 5</text>
+          </svg>
+          <figcaption class="mono">Highlighted signs have appeared among the five closest words of a Contexto answer.</figcaption>
+        </figure>
+
+        <h3>Which Signs the AI Mentions</h3>
+        <p>
+          Only {signsSeen.length} of the twelve signs have ever made a top five:
+          {' '}{signsSeen.map((h) => `${h.s[0].toUpperCase()}${h.s.slice(1)} (near ${h.where.join(', ')})`).join('; ')}.
+          {signsAnswered.length === 0 && ' None of the twelve has been an answer yet.'}
+        </p>
+
+        <h3>The Planets Show Up Too</h3>
+        <p>
+          <a href={`/game/${numOf('moon')}/`}>Moon (#{numOf('moon')})</a> pulled in Venus and Jupiter, and
+          <a href={`/game/${numOf('eclipse')}/`}>eclipse (#{numOf('eclipse')})</a> listed Saturn. For any
+          space or sky puzzle, a planet name is a fair probe.
+        </p>
+      </section>
+
+      <!-- ================= ROUTE ================= -->
+      <section class="section prose-page">
+        <h2>How to Use Word Compatibility in Your Next Contexto Game</h2>
+
+        <h3>Step 1: Find a Warm Word</h3>
+        <p>
+          Open as usual and look for a guess that ranks well. That word is your anchor for everything below.
+        </p>
+
+        <h3>Step 2: Try Its Soulmate</h3>
+        <p>
+          If your anchor is half of a soulmate pair, guess the other half straight away. Question leads to
+          answer, king to queen, summer to winter.
+        </p>
+
+        <h3>Step 3: Walk the Chain</h3>
+        <p>
+          No soulmate? Move along the chain instead: a more specific word one way, a more general word the
+          other. Raven, crow, bird, animal.
+        </p>
+
+        <h3>Step 4: Complete the Triangle</h3>
+        <p>
+          If two related words are both ranking well, look for the third corner that ties them together.
+        </p>
+
+        <h4>Worked Example: Puzzle #{numOf('answer')}</h4>
+        <p>
+          Take <a href={`/game/${numOf('answer')}/`}>answer</a>. A guess of "question" would have landed right
+          behind the answer itself, the closest any guess can get, because question was answer's single
+          closest word. And the feeling was mutual. The cards at the top
+          of this page show that match.
+        </p>
+        <p>
+          Stuck on today's puzzle? The <a href="/">graded hint ladder</a> narrows it down without giving the
+          answer away, and the <a href="/word-tester/">Word Tester</a> checks a word's rank without costing you
+          a guess.
+        </p>
+      </section>
+
+      <!-- ================= BONUS ================= -->
+      <section class="section prose-page">
+        <h2>Bonus: Compatibility Beyond Words</h2>
+        <p>
+          Contexto compares two words and tells you how close they are. Astrology has its own version for
+          people, and it is a fun rabbit hole if the zodiac answers above caught your eye.
+        </p>
+
+        <h3>Compare Two Birth Charts</h3>
+        <p>
+          A synastry chart lays two birth charts over each other and lists the angles, or aspects, between
+          their planets. <a href="https://synastrychart.org/">SynastryChart's free synastry chart calculator</a>
+          {' '}does it in seconds: enter two birth dates, times and places, and you get a two-wheel chart with
+          every aspect and its exact orb, plus compatibility scores. It covers romantic partners, friends,
+          family and business pairs.
+        </p>
+
+        <h3>Put Your Chart on a Map</h3>
+        <p>
+          Map (#{numOf('map')}) and travel (#{numOf('travel')}) have both been Contexto answers, and astrology
+          has a map of its own. <a href="https://astrochart.co/">AstroChart's free astrocartography calculator</a> draws your birth chart across a world map as planetary lines, so you can see which
+          cities fall on your Venus or Jupiter lines. All ten planets are included free, with no account needed.
+        </p>
+
+        <h4>Keep It Playful</h4>
+        <p>
+          Treat both like Contexto itself: a game that starts conversations. Compare charts with a friend,
+          then challenge them to today's puzzle and see whose guesses are more compatible with the answer.
+        </p>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section class="section prose-page">
+        <h2>Contexto Word Compatibility FAQ</h2>
+        <div class="faq-list">
+          {faqs.map((f, i) => (
+            <details class="card faq-item" open={i === 0}>
+              <summary><h3>{f.q}</h3><span class="faq-chev" aria-hidden="true">▾</span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </article>
+
+    <!-- ================= RELATED ================= -->
+    <section class="section">
+      <h2 class="visually-hidden">Related Pages</h2>
+      <div class="related-grid">
+        <a class="card card-hover related-card" href="/"><strong>Today's Hints</strong><span>5 graded, spoiler-safe hints</span></a>
+        <a class="card card-hover related-card" href="/blog/contexto-nature-and-landscape-words/"><strong>Nature Words</strong><span>From beach to galaxy</span></a>
+        <a class="card card-hover related-card" href="/blog/contexto-people-and-job-words/"><strong>People &amp; Job Words</strong><span>From teacher to wizard</span></a>
+        <a class="card card-hover related-card" href="/blog/"><strong>More From the Blog</strong><span>Word data and puzzle deep-dives</span></a>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .crumbs { display: flex; flex-wrap: wrap; gap: 0.45em; justify-content: center; font-size: 0.78rem; color: var(--ink-faint); margin-bottom: 1rem; }
+    .crumbs a { color: var(--ink-soft); }
+
+    .t-hero { text-align: center; max-width: 760px; margin: 0 auto; }
+    .byline { font-size: 0.8rem; color: var(--ink-faint); margin: 0.5rem 0 0; }
+    .byline a { color: var(--ink-soft); }
+    .t-sub { color: var(--ink-soft); font-size: 1.1rem; max-width: 56ch; margin: 0.9rem auto 1.6rem; }
+    .t-illo { border-radius: var(--radius-lg); max-width: 100%; height: auto; }
+
+    .tldr { max-width: 720px; margin: 2rem auto 0; padding: 1.3rem 1.6rem; border-left: 4px solid var(--accent); }
+    .tldr-title { font-family: var(--font-display); font-weight: 700; margin: 0 0 0.6rem; }
+    .tldr ol { margin: 0; padding-left: 1.3em; }
+    .tldr li { margin-bottom: 0.45em; }
+
+    .prose-page { max-width: var(--prose); margin-inline: auto; }
+    .prose-page li { margin-bottom: 0.5em; }
+
+    .soul-wall { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 1rem 1.1rem; margin: 1.2rem 0 1.4rem; }
+    .soul { display: inline-flex; align-items: center; gap: 0.35em; font-family: var(--font-mono); font-size: 0.75rem; padding: 0.2em 0.6em; border-radius: 999px; background: var(--bg-sunken); color: var(--ink-soft); }
+    .soul i { font-style: normal; color: var(--red); font-size: 0.85em; }
+
+    .crush-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.4rem; }
+    .crush-list li { margin: 0 !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em; font-size: 0.92rem; }
+    .crush-list i { font-style: normal; color: var(--ink-faint); }
+    .crush-list span { color: var(--ink-faint); }
+
+    .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; padding: 1.1rem 1.2rem; margin: 1rem 0 1.2rem; }
+    .chain-node { padding: 0.35em 0.85em; border-radius: 10px; border: 1.5px solid var(--accent); font-weight: 700; text-decoration: none; }
+    .chain-node:last-of-type { background: var(--accent); color: var(--accent-ink); }
+    .chain-arrow { color: var(--ink-faint); }
+    .chain-loop { font-size: 0.78rem; color: var(--red); margin-left: 0.3rem; }
+
+    .tri-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.7rem; margin: 1.2rem 0 1.4rem; }
+    .tri { position: relative; height: 150px; padding: 0; }
+    .tri svg { position: absolute; left: 50%; top: 28px; width: 92px; height: 80px; transform: translateX(-50%); }
+    .tri path { fill: rgba(217, 83, 79, 0.08); stroke: var(--red); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 3 4; }
+    .tri a { position: absolute; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .tri-top { top: 8px; left: 50%; transform: translateX(-50%); }
+    .tri-left { bottom: 12px; left: 10px; }
+    .tri-right { bottom: 12px; right: 10px; }
+
+    .pop-card { padding: 1rem 1.3rem; margin: 1.2rem 0 1.2rem; }
+    .pop-row { display: grid; grid-template-columns: 6.5em 1fr 2.5em; align-items: center; gap: 0.7rem; padding: 0.25rem 0; }
+    .pop-word { font-weight: 700; text-align: right; }
+    .pop-track { height: 12px; background: var(--bg-sunken); border-radius: 999px; overflow: hidden; }
+    .pop-track span { display: block; height: 100%; border-radius: 999px; background: var(--red); opacity: 0.85; }
+    .pop-n { font-size: 0.8rem; color: var(--ink-faint); }
+
+    .hl-key, .hl { color: var(--accent); font-weight: 700; }
+    .table-card { padding: 0.4rem 0.2rem; margin: 1rem 0 1.4rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    th { text-align: left; font-family: var(--font-display); font-size: 0.82rem; color: var(--ink-soft); padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.date { color: var(--ink-faint); font-size: 0.8rem; white-space: nowrap; }
+    td.near { color: var(--ink-soft); }
+
+    .wheel-card { padding: 1rem 1rem 0.8rem; margin: 1.2rem auto 1.4rem; max-width: 420px; }
+    .wheel-card svg { display: block; width: 100%; height: auto; }
+    .wheel-card figcaption { font-size: 0.75rem; color: var(--ink-faint); text-align: center; margin-top: 0.4rem; }
+    .seg path { fill: var(--bg-sunken); stroke: var(--bg-raised); stroke-width: 2; }
+    .seg text { font-family: var(--font-mono); font-size: 11.5px; fill: var(--ink-faint); text-anchor: middle; }
+    .seg.on path { fill: rgba(122, 111, 176, 0.85); }
+    .seg.on text { fill: #fff; font-weight: 700; }
+    .wheel-big { font-family: var(--font-display); font-weight: 800; font-size: 26px; fill: var(--ink); text-anchor: middle; }
+    .wheel-small { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-faint); text-anchor: middle; }
+
+    .faq-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .faq-item summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.9rem 1.2rem; cursor: pointer; list-style: none; min-height: 48px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary h3 { margin: 0; font-size: 1.02rem; }
+    .faq-chev { color: var(--ink-faint); transition: transform 0.25s; }
+    .faq-item[open] .faq-chev { transform: rotate(180deg); }
+    .faq-item[open] summary h3 { color: var(--accent); }
+    .faq-item p { padding: 0 1.2rem 1rem; margin: 0; color: var(--ink-soft); }
+
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.9rem; }
+    .related-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); }
+    .related-card strong { font-family: var(--font-display); }
+    .related-card span { font-size: 0.87rem; color: var(--ink-soft); }
+
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (max-width: 640px) {
+      .list-table td.date, .list-table th:nth-child(2) { display: none; }
+    }
+  </style>
+</BaseLayout>
