@@ -1,0 +1,736 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import answers from '../../data/answers.json';
+import closest from '../../data/closest.json';
+import { posts, formatDate } from '../../data/posts';
+
+const post = posts.find((p) => p.slug === 'contexto-music-words')!;
+const A = answers as Record<string, { word: string; date: string }>;
+const C = closest as Record<string, string[]>;
+const total = Object.keys(A).length;
+
+/* ---------- the music answer list, grouped by family ---------- */
+const groups = [
+  {
+    id: 'instruments',
+    name: 'Instruments',
+    blurb: 'The biggest family. String instruments lead it: violin, cello, guitar, bass and ukulele have all been answers, and so has the word "string" itself.',
+    words: ['piano', 'violin', 'guitar', 'keyboard', 'flute', 'string', 'cello', 'drum', 'bass', 'clarinet', 'ukulele', 'harmonica'],
+  },
+  {
+    id: 'voices',
+    name: 'Voices & Songs',
+    blurb: 'Words about singing and songwriting. Notice how often the neighbors are other answers from this same group: choir and chorus each appear in the other\'s top five.',
+    words: ['choir', 'singer', 'chorus', 'song', 'voice', 'jingle', 'anthem', 'verse', 'rhyme'],
+  },
+  {
+    id: 'theory',
+    name: 'Sound & Theory',
+    blurb: 'The building blocks of music: melody, harmony, rhythm and the clef they are written on, plus two answers that are mostly about sound itself.',
+    words: ['music', 'melody', 'harmony', 'rhythm', 'clef', 'bell', 'whistle'],
+  },
+  {
+    id: 'genres',
+    name: 'Genres & Forms',
+    blurb: 'Styles and large-scale forms. Two of these, blue and jam, are not music words in everyday speech, but the AI still placed them in music territory. More on that below.',
+    words: ['symphony', 'opera', 'musical', 'jazz', 'blue', 'classical', 'rock', 'jam'],
+  },
+  {
+    id: 'people',
+    name: 'Musicians & Ensembles',
+    blurb: 'The people and groups who make the music.',
+    words: ['band', 'orchestra', 'artist', 'musician', 'pianist'],
+  },
+  {
+    id: 'gear',
+    name: 'Gear, Venues & Events',
+    blurb: 'Everything around the music: what you listen through, where it is performed, and who is watching.',
+    words: ['headphone', 'headset', 'speaker', 'microphone', 'studio', 'theater', 'festival', 'dance', 'audience'],
+  },
+];
+
+const numsByWord = new Map<string, number[]>();
+for (const [n, e] of Object.entries(A)) {
+  const w = e.word.toLowerCase();
+  numsByWord.set(w, [...(numsByWord.get(w) || []), Number(n)]);
+}
+
+const rows = groups.map((g) => ({
+  ...g,
+  items: g.words
+    .flatMap((w) => (numsByWord.get(w) || []).map((n) => ({ n, word: w, date: A[String(n)].date, near: C[String(n)] || [] })))
+    .sort((x, y) => x.n - y.n),
+}));
+const all = rows.flatMap((g) => g.items).sort((x, y) => x.n - y.n);
+const musicCount = all.length;
+const musicSet = new Set(all.map((e) => e.word));
+const pct = ((musicCount / total) * 100).toFixed(1);
+const gap = Math.round(total / musicCount);
+const avgLen = (all.reduce((s, e) => s + e.word.length, 0) / musicCount).toFixed(1);
+const instCount = rows[0].items.length;
+
+// share of music puzzles whose top 5 contains another music answer
+const loopCount = all.filter((e) => e.near.some((w) => musicSet.has(w) && w !== e.word)).length;
+const loopPct = Math.round((loopCount / musicCount) * 100);
+
+// most frequent neighbor across all music puzzles
+const nearCount = new Map<string, number>();
+for (const e of all) for (const w of e.near) nearCount.set(w, (nearCount.get(w) || 0) + 1);
+const [topNear, topNearCount] = [...nearCount.entries()].sort((a, b) => b[1] - a[1])[0];
+
+// closest pair of music answers by puzzle number
+let pair = [all[0], all[1]];
+for (let i = 1; i < all.length; i++) if (all[i].n - all[i - 1].n < pair[1].n - pair[0].n) pair = [all[i - 1], all[i]];
+
+// per-year rate
+const yearAll = new Map<string, number>();
+for (const e of Object.values(A)) yearAll.set(e.date.slice(0, 4), (yearAll.get(e.date.slice(0, 4)) || 0) + 1);
+const yearMusic = new Map<string, number>();
+for (const e of all) yearMusic.set(e.date.slice(0, 4), (yearMusic.get(e.date.slice(0, 4)) || 0) + 1);
+const years = [...yearAll.entries()]
+  .sort((a, b) => a[0].localeCompare(b[0]))
+  .map(([y, t]) => ({ y, t, m: yearMusic.get(y) || 0, rate: ((yearMusic.get(y) || 0) / t) * 100 }));
+const rateMax = Math.max(...years.map((r) => r.rate));
+const yr = (y: string) => years.find((r) => r.y === y)?.m ?? 0;
+const lastYear = years[years.length - 1].y;
+const heatFor = (t: number) => (t > 0.66 ? '#2e9e5b' : t > 0.33 ? '#8fae4a' : t > 0.12 ? '#e8a33d' : '#d9534f');
+
+const repeats = [...numsByWord.entries()].filter(([, ns]) => ns.length > 1).map(([w]) => w);
+const first = all[0];
+const latest = all[all.length - 1];
+
+/* ---------- double-meaning words ---------- */
+const musicVocab = new Set([...musicSet, 'bluegrass', 'funk', 'folk', 'pop', 'percussion', 'acoustic', 'vocal', 'quartet']);
+const senses = [
+  { word: 'blue', verdict: 'win' },
+  { word: 'bass', verdict: 'win' },
+  { word: 'string', verdict: 'win' },
+  { word: 'keyboard', verdict: 'win' },
+  { word: 'rock', verdict: 'split' },
+  { word: 'jam', verdict: 'split' },
+  { word: 'metal', verdict: 'lose' },
+  { word: 'country', verdict: 'lose' },
+  { word: 'club', verdict: 'lose' },
+  { word: 'ring', verdict: 'lose' },
+  { word: 'stage', verdict: 'lose' },
+].map((s) => {
+  const n = (numsByWord.get(s.word) || [])[0];
+  return { ...s, n, near: C[String(n)] || [] };
+});
+const verdictLabel: Record<string, string> = { win: 'Music wins', split: 'Split', lose: 'Music loses' };
+
+const url = `https://contextohint.net/blog/${post.slug}/`;
+const faqs = [
+  {
+    q: 'How many Contexto answers have been music words?',
+    a: `${musicCount} of ${total.toLocaleString()} puzzles so far, about ${pct}%. That works out to roughly one music answer every ${gap} days. Instruments are the largest group, with ${instCount} answers.`,
+  },
+  {
+    q: 'What was the first music answer in Contexto?',
+    a: `"${first.word}", on puzzle #${first.n} (${formatDate(first.date)}). Its five closest words were ${first.near.join(', ')}.`,
+  },
+  {
+    q: 'What should I guess in Contexto when the answer seems to be about music?',
+    a: `Start with "music" itself. It appeared in the top five of more music puzzles than any other word. Then spend one guess on each cluster (violin, guitar, banjo, melody, headphone) and keep working in whichever cluster ranks best, beginning with past answers from that cluster.`,
+  },
+  {
+    q: 'Do music answers ever repeat?',
+    a: `Not so far. Only ${repeats.length} words in the whole archive have ever appeared twice (${repeats.map((w) => `"${w}"`).join(' and ')}), and neither one is about music. Common music words such as trumpet, saxophone, concert and album have never been the answer.`,
+  },
+  {
+    q: 'Why were the closest words to "blue" all music genres?',
+    a: 'Contexto ranks words by how they are used in a large body of text, not by dictionary definitions. In that text, "blue" so often appears near "blues", jazz and bluegrass that its music meaning won out over the color. The closest words to puzzle #832 were jazz, bluegrass, funk, folk and rock.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    dateModified: post.date,
+    image: `https://contextohint.net${post.image}`,
+    author: { '@type': 'Organization', name: 'ContextoHint', url: 'https://contextohint.net/about/' },
+    publisher: { '@type': 'Organization', name: 'ContextoHint', logo: { '@type': 'ImageObject', url: 'https://contextohint.net/logo.svg' } },
+    mainEntityOfPage: url,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://contextohint.net/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://contextohint.net/blog/' },
+      { '@type': 'ListItem', position: 3, name: 'Music Words in Contexto', item: url },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Contexto Music Words: Every Music Answer + How to Solve Them"
+  description="Every music-themed Contexto answer with its closest words, the five clusters the AI sorts music into, and a step-by-step route for solving music puzzles."
+  keywords="contexto music words, contexto music answers, contexto answers list, contexto word list, contexto hint, contexto strategy"
+  ogType="article"
+  schema={schema}
+>
+  <div class="container">
+    <article>
+      <section class="section">
+        <nav class="crumbs mono" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">Blog</a><span aria-hidden="true">/</span><span>Music Words</span>
+        </nav>
+        <header class="t-hero">
+          <span class="badge">BLOG · {post.tag.toUpperCase()}</span>
+          <h1>Music Words in Contexto: Every Music-Themed Answer &amp; How to Solve Them</h1>
+          <p class="byline mono">
+            By <a href="/about/">ContextoHint</a> · <time datetime={post.date}>{formatDate(post.date)}</time> · {post.readMins} min read
+          </p>
+          <p class="t-sub">
+            Piano, jazz, melody, choir: music has supplied {musicCount} Contexto answers so far.
+            We pulled every one of them from our Contexto archive and lined up the AI's closest words for
+            each. It turns out the game sorts music into a handful of tight clusters, and
+            knowing where they are makes a music puzzle much shorter.
+          </p>
+          <img class="t-illo" src={post.image} alt={post.imageAlt} width="560" height="300" loading="eager" />
+        </header>
+
+        <div class="tldr card">
+          <p class="tldr-title">TL;DR</p>
+          <ol>
+            <li><strong>{musicCount} of {total.toLocaleString()} puzzles</strong> have had a music answer, roughly one every {gap} days.</li>
+            <li>Music answers point at each other: <strong>{loopPct}%</strong> have another music answer in their top 5.</li>
+            <li>The AI groups instruments by <strong>where they are played</strong> (concert hall, rock band, folk porch), not by how they make sound.</li>
+            <li>Double-meaning words are a coin flip: <strong>"blue" and "bass" went fully music</strong>, while "metal" and "country" had no music words at all.</li>
+            <li>Pivot through <strong>"music"</strong>, then commit to one cluster before guessing specific instruments.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= FREQUENCY ================= -->
+      <section class="section prose-page">
+        <h2>How Often Is the Contexto Answer a Music Word?</h2>
+        <p>
+          We went through every answer in our database of {total.toLocaleString()} Contexto puzzles and
+          tagged the ones that belong to music: instruments, voices, genres, the people who make
+          music and the gear they use. That gave us <strong>{musicCount} puzzles</strong>, or
+          {pct}% of the archive.
+        </p>
+        <p>
+          On average, a music word becomes the Contexto answer once every {gap} days. The first was
+          <a href={`/game/${first.n}/`}>"{first.word}" on #{first.n}</a> ({formatDate(first.date)}).
+          The most recent was <a href={`/game/${latest.n}/`}>"{latest.word}" on #{latest.n}</a>.
+          The closest pair landed on back-to-back days: "{pair[0].word}" (#{pair[0].n}) and then
+          "{pair[1].word}" (#{pair[1].n}).
+        </p>
+
+        <h3>Contexto Music Answers by Year</h3>
+        <div class="card chart-card" role="img" aria-label={`Bar chart of music answers per year: ${years.map((r) => `${r.y}: ${r.m}`).join(', ')}`}>
+          <p class="chart-title mono">Music answers per year · share of that year's puzzles · greener = higher share</p>
+          {years.map((r) => (
+            <div class="chart-row">
+              <span class="chart-label mono">{r.y}</span>
+              <span class="chart-track">
+                <span class="chart-fill" style={`width:${Math.max(3, (r.rate / rateMax) * 100)}%; background:${heatFor(r.rate / rateMax)}`}></span>
+              </span>
+              <span class="chart-val mono">{r.m} · {r.rate.toFixed(1)}%</span>
+            </div>
+          ))}
+        </div>
+        <p>
+          2023 and 2024 were the peak years for Contexto music words, with {yr('2023')} and {yr('2024')} music answers. After
+          that the pace dropped sharply: {yr('2025')} in 2025 and {yr(lastYear)} so far in {lastYear}.
+        </p>
+        <p>
+          We can't say for sure why. Our best guess is that the obvious nouns are used up. Piano,
+          guitar, violin, drum, song, music and band have all been answers, and Contexto almost
+          never repeats one. The music words that remain are more specific. Trumpet, saxophone,
+          concert and album, for example, have never been the answer.
+        </p>
+
+        <h3>Why Music Words Suit Contexto</h3>
+        <p>
+          Contexto answers are mostly everyday, concrete nouns of four to seven letters. Music
+          vocabulary fits that profile well. The music answers average {avgLen} letters, and
+          most of them are words a ten-year-old would know.
+        </p>
+        <p>
+          Music words also have well-defined neighbors. They show up together in reviews,
+          lessons, concert listings and lyrics, so the language model behind the game ranks them
+          close to one another. That is good news for you, because once you know a puzzle is
+          about music, there are only a few places left to look.
+        </p>
+      </section>
+
+      <!-- ================= THE LIST ================= -->
+      <section class="section prose-page">
+        <h2>Every Music-Themed Contexto Answer</h2>
+        <p>
+          Here is the full list of Contexto music words, sorted into six families. Each row gives the puzzle number,
+          the date, the answer and the five words the game ranked closest to it. Click a puzzle
+          number to open its hint page. <span class="hl-key">Green</span> words in the last
+          column were also music answers on other days.
+        </p>
+
+        {rows.map((g) => (
+          <>
+            <h3 id={g.id}>{g.name} <span class="count mono">({g.items.length})</span></h3>
+            <p>{g.blurb}</p>
+            <div class="card table-card">
+              <table class="list-table">
+                <thead>
+                  <tr><th scope="col">#</th><th scope="col">Date</th><th scope="col">Answer</th><th scope="col">Top 5 closest words</th></tr>
+                </thead>
+                <tbody>
+                  {g.items.map((e) => (
+                    <tr>
+                      <td class="mono"><a href={`/game/${e.n}/`}>#{e.n}</a></td>
+                      <td class="mono date">{e.date}</td>
+                      <td><strong>{e.word}</strong></td>
+                      <td class="near">
+                        {e.near.map((w, i) => (
+                          <>{i > 0 && ', '}<span class={musicSet.has(w) && w !== e.word ? 'hl' : ''}>{w}</span></>
+                        ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ))}
+      </section>
+
+      <!-- ================= CLUSTERS ================= -->
+      <section class="section prose-page">
+        <h2>How Contexto's AI Maps Music: Five Clusters</h2>
+        <p>
+          Contexto scores each guess by how similar its meaning is to the answer, using a language
+          model trained on an enormous amount of text. Words that keep appearing in the same
+          contexts end up close together. For music, that produces five clusters, and every Contexto
+          music answer so far belongs to one of them.
+        </p>
+
+        <figure class="card map-card">
+          <svg viewBox="0 0 640 445" role="img" aria-label="Map of five music clusters around the word music: Concert Hall, Rock Band, The Voice, Folk Porch and Gear Bag, with piano, guitar and orchestra as bridge words">
+            <g class="links">
+              <path d="M290 200 C 260 180, 240 170, 222 152"/>
+              <path d="M350 200 C 380 180, 400 170, 420 152"/>
+              <path d="M292 232 C 262 252, 240 268, 222 285"/>
+              <path d="M348 232 C 378 252, 400 268, 422 285"/>
+              <path d="M320 250 C 322 290, 318 320, 320 344"/>
+            </g>
+            <g class="bridges">
+              <path d="M263 104 L 286 104 M354 104 L 377 104"/>
+              <path d="M548 190 L 556 212 M556 240 L 548 268"/>
+              <path d="M96 186 L 92 212 M92 240 L 98 266"/>
+            </g>
+
+            <path class="isl isl-concert" d="M27 108 C27 58 84 25 145 31 C213 22 265 66 263 111 C261 159 199 190 140 186 C74 182 23 153 27 108 Z"/>
+            <path class="isl-echo isl-concert" d="M27 108 C27 58 84 25 145 31 C213 22 265 66 263 111 C261 159 199 190 140 186 C74 182 23 153 27 108 Z"/>
+            <path class="isl isl-rock" d="M377 108 C377 58 434 30 495 31 C563 24 615 66 613 111 C611 159 549 191 490 186 C424 184 373 153 377 108 Z"/>
+            <path class="isl-echo isl-rock" d="M377 108 C377 58 434 30 495 31 C563 24 615 66 613 111 C611 159 549 191 490 186 C424 184 373 153 377 108 Z"/>
+            <path class="isl isl-voice" d="M28 338 C28 293 78 262 132 269 C192 267 238 301 236 341 C234 384 180 412 128 408 C70 407 25 378 28 338 Z"/>
+            <path class="isl-echo isl-voice" d="M28 338 C28 293 78 262 132 269 C192 267 238 301 236 341 C234 384 180 412 128 408 C70 407 25 378 28 338 Z"/>
+            <path class="isl isl-folk" d="M404 338 C404 293 454 268 508 269 C568 262 614 301 612 341 C610 384 556 409 504 408 C446 412 401 378 404 338 Z"/>
+            <path class="isl-echo isl-folk" d="M404 338 C404 293 454 268 508 269 C568 262 614 301 612 341 C610 384 556 409 504 408 C446 412 401 378 404 338 Z"/>
+            <path class="isl isl-gear" d="M246 388 C246 361 282 342 320 346 C363 344 395 365 394 390 C393 416 354 435 317 431 C276 429 244 413 246 388 Z"/>
+            <path class="isl-echo isl-gear" d="M246 388 C246 361 282 342 320 346 C363 344 395 365 394 390 C393 416 354 435 317 431 C276 429 244 413 246 388 Z"/>
+
+            <g class="isl-title">
+              <text x="145" y="70" class="t-concert">CONCERT HALL</text>
+              <text x="495" y="70" class="t-rock">ROCK BAND</text>
+              <text x="132" y="303" class="t-voice">THE VOICE</text>
+              <text x="508" y="303" class="t-folk">FOLK PORCH</text>
+              <text x="320" y="369" class="t-gear small">GEAR BAG</text>
+            </g>
+            <g class="isl-words">
+              <text x="145" y="100">violin · cello · viola</text>
+              <text x="145" y="123">flute · oboe · clarinet</text>
+              <text x="145" y="146">harpsichord · saxophone</text>
+              <text x="495" y="100">bass · drum · snare</text>
+              <text x="495" y="123">percussion · vocal</text>
+              <text x="495" y="146">acoustic · band</text>
+              <text x="132" y="333">choir · chorus · singer</text>
+              <text x="132" y="356">melody · harmony</text>
+              <text x="132" y="379">rhythm · tune</text>
+              <text x="508" y="333">ukulele · banjo</text>
+              <text x="508" y="356">mandolin · harmonica</text>
+              <text x="508" y="379">harp · diatonic</text>
+              <text x="320" y="389" class="small">headphone · stereo</text>
+              <text x="320" y="406" class="small">microphone · earbud</text>
+            </g>
+
+            <g class="pill">
+              <rect x="285" y="90" width="70" height="26" rx="13"/>
+              <text x="320" y="108">piano</text>
+              <rect x="517" y="212" width="78" height="26" rx="13"/>
+              <text x="556" y="230">guitar</text>
+              <rect x="44" y="212" width="98" height="26" rx="13"/>
+              <text x="93" y="230">orchestra</text>
+            </g>
+
+            <circle class="hub-glow" cx="320" cy="216" r="56"/>
+            <circle class="hub" cx="320" cy="216" r="34"/>
+            <text class="hub-text" x="320" y="222">music</text>
+          </svg>
+          <figcaption class="mono">The five music clusters. Pills mark bridge words that appear in two clusters' top-5 lists.</figcaption>
+        </figure>
+
+        <h3>The Concert Hall</h3>
+        <p>
+          Orchestral instruments sit together. In Contexto, the closest words to
+          <a href="/game/102/">violin (#102)</a> were cello, piano, viola, oboe and harpsichord.
+          <a href="/game/319/">Flute (#319)</a> pulled in violin, clarinet, oboe, cello and saxophone.
+        </p>
+        <p>
+          Look at flute's list again. A flute is a woodwind and a violin is a string instrument, so
+          a music teacher would file them separately. The model puts them side by side anyway,
+          because both appear in the same concert programs, orchestra seating charts and
+          conservatory pages. It groups instruments by where they are played, not by how they make
+          sound.
+        </p>
+
+        <h3>The Rock Band</h3>
+        <p>
+          <a href="/game/186/">Guitar (#186)</a> ranked bass, acoustic, drum, vocal and piano
+          closest. <a href="/game/540/">Drum (#540)</a> ranked percussion, bass, guitar, snare and
+          vocal. <a href="/game/619/">Bass (#619)</a> ranked guitar, drum, percussion, acoustic and
+          vocal.
+        </p>
+        <p>
+          Each of those three answers has the other two in its top five, and "vocal" shows up in
+          all three lists. In other words, Contexto's AI pictures a four-piece band.
+        </p>
+
+        <h3>The Folk Porch</h3>
+        <p>
+          Small, portable instruments form a group of their own.
+          <a href="/game/1072/">Ukulele (#1072)</a> ranked banjo, mandolin, harmonica, guitar and
+          saxophone. <a href="/game/1106/">Harmonica (#1106)</a> ranked mandolin, banjo, diatonic,
+          guitar and harp.
+        </p>
+        <p>
+          Guitar shows up in both lists. It is the bridge between the rock band and the folk
+          porch, which makes it a strong second guess for any instrument puzzle.
+        </p>
+
+        <h3>The Voice</h3>
+        <p>
+          <a href="/game/378/">Melody (#378)</a>, <a href="/game/494/">harmony (#494)</a> and
+          <a href="/game/1372/">rhythm (#1372)</a> all list one another, together with vocal, tune
+          and melodic. <a href="/game/78/">Choir (#78)</a> and <a href="/game/422/">chorus (#422)</a>
+          list each other too.
+        </p>
+        <p>
+          Choir also reaches over to orchestra and soloist, which links this cluster to the concert
+          hall. That is why "orchestra" sits between the two on the map.
+        </p>
+
+        <h3>The Gear Bag</h3>
+        <p>
+          Listening hardware is the tightest cluster of all. <a href="/game/84/">Headphone (#84)</a>
+          ranked earphone, headset, stereo, microphone and earbud.
+          <a href="/game/283/">Microphone (#283)</a> ranked headphone, headset, stereo, speaker and
+          earphone. Headset and speaker point back into the same small set of words.
+        </p>
+
+        <h4>The Takeaway: Find the Cluster First</h4>
+        <p>
+          {loopPct}% of Contexto music puzzles ({loopCount} of {musicCount}) have another music answer from
+          the list above in their top five. When one music guess ranks well, your next guess
+          should usually come from the same cluster, not from somewhere else in music.
+        </p>
+      </section>
+
+      <!-- ================= DOUBLE MEANINGS ================= -->
+      <section class="section prose-page">
+        <h2>Double-Meaning Words: When Music Wins and When It Loses</h2>
+        <p>
+          Plenty of everyday words have a music meaning on the side. You might expect Contexto's AI to
+          split the difference between the two. In practice, one meaning usually takes over the
+          whole neighborhood, and it is not always the one you would guess.
+        </p>
+
+        <div class="card table-card">
+          <table>
+            <thead>
+              <tr><th scope="col">Answer</th><th scope="col">Top 5 closest words</th><th scope="col">Result</th></tr>
+            </thead>
+            <tbody>
+              {senses.map((s) => (
+                <tr>
+                  <td><a href={`/game/${s.n}/`}><strong>{s.word}</strong></a> <span class="mono date">#{s.n}</span></td>
+                  <td class="near">
+                    {s.near.map((w, i) => (
+                      <>{i > 0 && ', '}<span class={musicVocab.has(w) ? 'hl' : ''}>{w}</span></>
+                    ))}
+                  </td>
+                  <td><span class={`verdict v-${s.verdict}`}>{verdictLabel[s.verdict]}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="note mono">Green = a music word.</p>
+
+        <h3>Where Music Won</h3>
+        <p>
+          <a href="/game/832/">Blue (#832)</a> is the clearest case. Its top five were jazz,
+          bluegrass, funk, folk and rock. All five are music genres, with no colors and no sky.
+        </p>
+        <p>
+          Bass went fully to music as well, with no fish in sight. String came back as guitar,
+          violin, cello, piano and quartet, with nothing about rope or thread. Keyboard put guitar
+          first and mouse second.
+        </p>
+
+        <h3>Where Music Lost</h3>
+        <p>
+          <a href="/game/44/">Metal (#44)</a> went to copper, steel, aluminum, iron and nickel.
+          <a href="/game/51/">Country (#51)</a> went to nation, state, europe, america and world.
+          Club meant golf and soccer, ring meant jewelry, and stage meant phase and step.
+        </p>
+        <p>
+          None of those five had a single music word in its top five. If you had guessed "guitar"
+          on any of those days, it would have ranked a long way down.
+        </p>
+
+        <h3>The Split Decisions</h3>
+        <p>
+          <a href="/game/531/">Rock (#531)</a> kept stone and sand on top, followed by pop and band.
+          <a href="/game/591/">Jam (#591)</a> opened with jelly, then music, funk, blue and hop. If
+          both meanings of a word are ranking well in your guesses, you are probably close to a
+          split word like these.
+        </p>
+
+        <h4>How to Use This Mid-Game</h4>
+        <p>
+          Say "bass" or "keyboard" is ranking well and you can't tell which meaning is driving it.
+          Spend one guess on a clear word from each meaning, such as guitar and fish, and the ranks
+          will show you which one the AI is using. It is the sense-trap technique from our
+          <a href="/tips-and-strategies/">tips and strategies guide</a>, applied to music.
+        </p>
+      </section>
+
+      <!-- ================= ROUTE ================= -->
+      <section class="section prose-page">
+        <h2>A Step-by-Step Route for Music Puzzles</h2>
+        <p>
+          Here is the route we use when a Contexto puzzle starts to sound musical. It has four steps, and the
+          first three take around ten guesses in total.
+        </p>
+
+        <h3>Step 1: Notice the Signal</h3>
+        <p>
+          Contexto music puzzles rarely announce themselves on the first guess. The tell is a broad word such
+          as sound, noise, art or party ranking clearly better than your other openers. Any of these
+          is a sign that the answer lives somewhere in entertainment or sound.
+        </p>
+
+        <h3>Step 2: Pivot Through "{topNear}"</h3>
+        <p>
+          Next, guess "{topNear}" itself. It appeared in the top five of {topNearCount} music
+          puzzles, more than any other word, so it confirms the theme quickly. Follow it with
+          "instrument" or "song" to learn whether the answer is something you play or something you
+          sing.
+        </p>
+
+        <h3>Step 3: Pick a Cluster</h3>
+        <p>
+          Now spend one guess in each cluster: violin for the concert hall, guitar for the band,
+          banjo for the folk porch, melody for the voice and headphone for the gear bag. Five guesses
+          cover the whole map, and the best-ranked one tells you where to dig.
+        </p>
+
+        <h3>Step 4: Mine the Past Answers</h3>
+        <p>
+          Inside the winning cluster, start with words that have already been answers. They are
+          proven neighbors of one another. This is the past-answer trick from our strategy guide,
+          and it works especially well with music because the clusters are so tight.
+        </p>
+
+        <h4>Worked Example: Puzzle #{first.n}</h4>
+        <p>
+          Take <a href={`/game/${first.n}/`}>{first.word}</a>, the first music answer Contexto ever
+          used. A natural route goes noise, then music, then instrument, then violin. Violin was the
+          single closest word to {first.word} in the entire game, and from there the final step is
+          short. The illustration at the top of this page shows that route as notes on a staff,
+          warming from red to green.
+        </p>
+        <p>
+          Stuck on today's puzzle right now? The <a href="/">graded hint ladder</a> narrows it down
+          without giving the answer away, and the <a href="/word-tester/">Word Tester</a> lets you
+          check a candidate's rank without spending a guess.
+        </p>
+      </section>
+
+      <!-- ================= BONUS ================= -->
+      <section class="section prose-page">
+        <h2>Bonus: Turn a Contexto Answer Into a Song</h2>
+        <p>
+          One way to remember Contexto answers for longer is to sing them. Try keeping a running rhyme for
+          your streak: each solved answer earns a line, and the song grows as the streak does.
+        </p>
+        <p>
+          The closest-word lists make good lyric material because the words already belong
+          together. Piano's top five gives you a ready-made line about a violin, a cello, a guitar,
+          a clarinet and a drum. Blue's gives you a whole verse about jazz, bluegrass, funk, folk
+          and rock.
+        </p>
+
+        <h3>From Lyrics to an Actual Track</h3>
+        <p>
+          If you would rather hear it than hum it, paste a Contexto answer and its neighbors into
+          <a href="https://tunora.io/">Tunora's AI music generator</a> and it writes a full song
+          around them. You can describe a style, like a jazz ballad for "blue" or a campfire
+          singalong for "ukulele", choose vocals or an instrumental, and download the result as an
+          MP3. Each prompt gives you two versions to choose from.
+        </p>
+        <p>
+          It is a fun way to celebrate a long streak or a puzzle that took two hundred guesses, and
+          hearing the words in a song helps the vocabulary stick.
+        </p>
+
+        <h4>A Starter Prompt</h4>
+        <div class="card starter-card">
+          <p class="mono starters">An upbeat folk song about a ukulele, a banjo, a mandolin and a harmonica on a summer porch, with a catchy chorus</p>
+        </div>
+        <p>
+          Swap in any Contexto answer from the tables above. The music answers work best, but everyday ones
+          like banana or teacher make surprisingly funny songs too.
+        </p>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section class="section prose-page">
+        <h2>Contexto Music Words FAQ</h2>
+        <div class="faq-list">
+          {faqs.map((f, i) => (
+            <details class="card faq-item" open={i === 0}>
+              <summary><h3>{f.q}</h3><span class="faq-chev" aria-hidden="true">▾</span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </article>
+
+    <!-- ================= RELATED ================= -->
+    <section class="section">
+      <h2 class="visually-hidden">Related Pages</h2>
+      <div class="related-grid">
+        <a class="card card-hover related-card" href="/"><strong>Today's Hints</strong><span>5 graded, spoiler-safe hints</span></a>
+        <a class="card card-hover related-card" href="/tips-and-strategies/"><strong>Tips &amp; Strategies</strong><span>Data-backed openers and endgames</span></a>
+        <a class="card card-hover related-card" href="/archive/"><strong>Answer Archive</strong><span>Every answer since #0</span></a>
+        <a class="card card-hover related-card" href="/blog/"><strong>More From the Blog</strong><span>Word data and puzzle deep-dives</span></a>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .crumbs { display: flex; flex-wrap: wrap; gap: 0.45em; justify-content: center; font-size: 0.78rem; color: var(--ink-faint); margin-bottom: 1rem; }
+    .crumbs a { color: var(--ink-soft); }
+
+    .t-hero { text-align: center; max-width: 760px; margin: 0 auto; }
+    .byline { font-size: 0.8rem; color: var(--ink-faint); margin: 0.5rem 0 0; }
+    .byline a { color: var(--ink-soft); }
+    .t-sub { color: var(--ink-soft); font-size: 1.1rem; max-width: 56ch; margin: 0.9rem auto 1.6rem; }
+    .t-illo { border-radius: var(--radius-lg); max-width: 100%; height: auto; }
+
+    .tldr { max-width: 720px; margin: 2rem auto 0; padding: 1.3rem 1.6rem; border-left: 4px solid var(--accent); }
+    .tldr-title { font-family: var(--font-display); font-weight: 700; margin: 0 0 0.6rem; }
+    .tldr ol { margin: 0; padding-left: 1.3em; }
+    .tldr li { margin-bottom: 0.45em; }
+
+    .prose-page { max-width: var(--prose); margin-inline: auto; }
+    .prose-page li { margin-bottom: 0.5em; }
+    .count { font-size: 0.8em; color: var(--ink-faint); font-weight: 500; }
+
+    .chart-card { padding: 1.1rem 1.4rem 1.2rem; margin: 1.2rem 0; }
+    .chart-title { font-size: 0.75rem; color: var(--ink-faint); letter-spacing: 0.05em; margin: 0 0 0.8rem; }
+    .chart-row { display: grid; grid-template-columns: 3em 1fr 6.5em; align-items: center; gap: 0.7em; padding: 0.2rem 0; }
+    .chart-label { font-size: 0.8rem; color: var(--ink-soft); font-weight: 700; text-align: right; }
+    .chart-track { height: 14px; background: var(--bg-sunken); border-radius: 999px; overflow: hidden; }
+    .chart-fill { display: block; height: 100%; border-radius: 999px; }
+    .chart-val { font-size: 0.75rem; color: var(--ink-faint); }
+
+    .hl-key, .hl { color: var(--accent); font-weight: 700; }
+    .table-card { padding: 0.4rem 0.2rem; margin: 1rem 0 1.4rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    th { text-align: left; font-family: var(--font-display); font-size: 0.82rem; color: var(--ink-soft); padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.date { color: var(--ink-faint); font-size: 0.8rem; white-space: nowrap; }
+    td.near { color: var(--ink-soft); }
+    .note { font-size: 0.75rem; color: var(--ink-faint); margin-top: -0.6rem; }
+    .verdict { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.15em 0.65em; border-radius: 999px; white-space: nowrap; color: #fff; }
+    .v-win { background: var(--green); }
+    .v-split { background: var(--amber); }
+    .v-lose { background: var(--red); }
+
+    .map-card { padding: 1rem 1rem 0.8rem; margin: 1.4rem 0; }
+    .map-card svg { display: block; width: 100%; height: auto; }
+    .map-card figcaption { font-size: 0.75rem; color: var(--ink-faint); text-align: center; margin-top: 0.5rem; }
+    .links path { fill: none; stroke: var(--ink-faint); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+    .bridges path { fill: none; stroke: var(--ink-faint); stroke-width: 1.6; stroke-dasharray: 1 5; stroke-linecap: round; }
+    .isl { stroke-width: 2.2; stroke-linejoin: round; }
+    .isl-echo { fill: none; stroke-width: 1.2; opacity: 0.35; transform: translate(3px, 2px); }
+    .isl-concert { fill: rgba(46, 158, 91, 0.1); stroke: #2e9e5b; }
+    .isl-rock { fill: rgba(217, 83, 79, 0.09); stroke: #d9534f; }
+    .isl-voice { fill: rgba(143, 174, 74, 0.12); stroke: #8fae4a; }
+    .isl-folk { fill: rgba(232, 163, 61, 0.11); stroke: #e8a33d; }
+    .isl-gear { fill: rgba(138, 152, 143, 0.12); stroke: var(--ink-faint); }
+    .isl-title text { font-family: var(--font-display); font-weight: 800; font-size: 15px; letter-spacing: 0.06em; text-anchor: middle; }
+    .isl-title .small { font-size: 12px; }
+    .t-concert { fill: #2e9e5b; }
+    .t-rock { fill: #d9534f; }
+    .t-voice { fill: #8fae4a; }
+    .t-folk { fill: #e8a33d; }
+    .t-gear { fill: var(--ink-soft); }
+    .isl-words text { font-family: var(--font-mono); font-size: 13px; fill: var(--ink-soft); text-anchor: middle; }
+    .isl-words .small { font-size: 11px; }
+    .pill rect { fill: var(--bg-raised); stroke: var(--line); stroke-width: 1.5; }
+    .pill text { font-family: var(--font-mono); font-size: 13px; font-weight: 700; fill: var(--ink); text-anchor: middle; }
+    .hub { fill: var(--accent); }
+    .hub-glow { fill: var(--accent); opacity: 0.12; }
+    .hub-text { font-family: var(--font-display); font-weight: 800; font-size: 16px; fill: var(--accent-ink); text-anchor: middle; }
+
+    .starter-card { padding: 1rem 1.3rem; margin: 1rem 0; }
+    .starters { margin: 0; color: var(--accent); font-weight: 600; line-height: 1.7; }
+
+    .faq-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .faq-item summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.9rem 1.2rem; cursor: pointer; list-style: none; min-height: 48px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary h3 { margin: 0; font-size: 1.02rem; }
+    .faq-chev { color: var(--ink-faint); transition: transform 0.25s; }
+    .faq-item[open] .faq-chev { transform: rotate(180deg); }
+    .faq-item[open] summary h3 { color: var(--accent); }
+    .faq-item p { padding: 0 1.2rem 1rem; margin: 0; color: var(--ink-soft); }
+
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.9rem; }
+    .related-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); }
+    .related-card strong { font-family: var(--font-display); }
+    .related-card span { font-size: 0.87rem; color: var(--ink-soft); }
+
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (max-width: 640px) {
+      .list-table td.date, .list-table th:nth-child(2) { display: none; }
+      .chart-row { grid-template-columns: 2.8em 1fr 5.8em; }
+    }
+  </style>
+</BaseLayout>

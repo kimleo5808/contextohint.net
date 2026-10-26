@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import answers from '../../data/answers.json';
+import { posts, formatDate } from '../../data/posts';
+
+const total = Object.keys(answers).length;
+const [featured, ...rest] = posts;
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: 'The ContextoHint Blog',
+    url: 'https://contextohint.net/blog/',
+    description: 'Data deep-dives, word lists and puzzle analysis for the Contexto word game.',
+    publisher: { '@type': 'Organization', name: 'ContextoHint', url: 'https://contextohint.net/' },
+    blogPost: posts.map((p) => ({
+      '@type': 'BlogPosting',
+      headline: p.title,
+      datePublished: p.date,
+      url: `https://contextohint.net/blog/${p.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://contextohint.net/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://contextohint.net/blog/' },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Contexto Blog: Word Data, Answer Lists & Puzzle Deep-Dives"
+  description="The ContextoHint blog: themed Contexto answer lists, data deep-dives into how the AI ranks words, and practical guides for solving the daily puzzle faster."
+  keywords="contexto blog, contexto word list, contexto answers list, contexto strategy, contexto hint"
+  schema={schema}
+>
+  <div class="container">
+    <section class="section">
+      <header class="t-hero">
+        <span class="badge">THE CONTEXTOHINT BLOG</span>
+        <h1>Contexto Blog</h1>
+        <p class="t-sub">
+          Deep-dives into the words behind the puzzle. Every article is built on our database of
+          all {total.toLocaleString()} Contexto answers and their closest words, so the patterns
+          we write about come from real data, not hunches.
+        </p>
+      </header>
+
+      {featured && (
+        <a class="card card-hover featured" href={`/blog/${featured.slug}/`}>
+          <img src={featured.image} alt={featured.imageAlt} width="560" height="300" loading="eager" />
+          <div class="featured-body">
+            <span class="post-meta mono">{featured.tag} · <time datetime={featured.date}>{formatDate(featured.date)}</time> · {featured.readMins} min read</span>
+            <h2>{featured.title}</h2>
+            <p>{featured.description}</p>
+            <span class="read-more">Read the article →</span>
+          </div>
+        </a>
+      )}
+
+      {rest.length > 0 && (
+        <div class="post-grid">
+          {rest.map((p) => (
+            <a class="card card-hover post-card" href={`/blog/${p.slug}/`}>
+              <span class="post-meta mono">{p.tag} · <time datetime={p.date}>{formatDate(p.date)}</time></span>
+              <h3>{p.title}</h3>
+              <p>{p.description}</p>
+            </a>
+          ))}
+        </div>
+      )}
+    </section>
+
+    <section class="section prose-page">
+      <h2>What We Write About</h2>
+      <p>
+        Daily hints help you finish today's puzzle. The blog is for the bigger picture: what
+        kinds of words Contexto picks, how its AI groups meanings, and which habits actually
+        save guesses over time.
+      </p>
+
+      <h3>Themed Answer Lists</h3>
+      <p>
+        Every answer from one corner of the vocabulary in one place, starting with
+        <a href="/blog/contexto-music-words/">music</a>, with the five closest words for each puzzle. These lists double as practice
+        material: read them and you will start to recognize a theme within a few guesses.
+      </p>
+
+      <h3>How the AI Ranks Words</h3>
+      <p>
+        Contexto ranks guesses with a language model, not a thesaurus, which is why some of its
+        choices feel strange at first. We dig into the strange ones: double-meaning words, unusual
+        neighbors and the clusters the model builds without being told to.
+      </p>
+
+      <h3>Strategy, Backed by Numbers</h3>
+      <p>
+        Every claim we make about strategy is checked against the full answer history. If you
+        want the core playbook first, start with our <a href="/tips-and-strategies/">tips and
+        strategies guide</a> and the <a href="/how-to-play/">how-to-play walkthrough</a>, then
+        come back here for the deep-dives.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2 class="visually-hidden">Related Pages</h2>
+      <div class="related-grid">
+        <a class="card card-hover related-card" href="/"><strong>Today's Hints</strong><span>5 graded, spoiler-safe hints</span></a>
+        <a class="card card-hover related-card" href="/contexto-answer-today/"><strong>Today's Answer</strong><span>The solution, revealed on tap</span></a>
+        <a class="card card-hover related-card" href="/archive/"><strong>Answer Archive</strong><span>Every answer since #0</span></a>
+        <a class="card card-hover related-card" href="/word-tester/"><strong>Word Tester</strong><span>Check any word's rank</span></a>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .t-hero { text-align: center; max-width: 720px; margin: 0 auto; }
+    .t-sub { color: var(--ink-soft); font-size: 1.1rem; max-width: 56ch; margin: 0.6rem auto 2rem; }
+
+    .featured {
+      display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.6rem; align-items: center;
+      max-width: var(--prose); margin: 0 auto; padding: 1.2rem; text-decoration: none; color: var(--ink);
+    }
+    .featured img { width: 100%; height: auto; border-radius: var(--radius); background: var(--bg-sunken); }
+    .featured h2 { font-size: 1.45rem; margin: 0.4rem 0 0.6rem; line-height: 1.2; }
+    .featured p { color: var(--ink-soft); margin: 0 0 0.9rem; }
+    .read-more { color: var(--accent); font-weight: 700; }
+    .post-meta { font-size: 0.75rem; color: var(--ink-faint); letter-spacing: 0.03em; }
+    @media (max-width: 720px) { .featured { grid-template-columns: 1fr; } }
+
+    .post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem; max-width: var(--prose); margin: 1rem auto 0; }
+    .post-card { display: flex; flex-direction: column; gap: 0.4rem; padding: 1.2rem; text-decoration: none; color: var(--ink); }
+    .post-card h3 { margin: 0; font-size: 1.1rem; }
+    .post-card p { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
+
+    .prose-page { max-width: var(--prose); margin-inline: auto; }
+
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.9rem; }
+    .related-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); }
+    .related-card strong { font-family: var(--font-display); }
+    .related-card span { font-size: 0.87rem; color: var(--ink-soft); }
+
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  </style>
+</BaseLayout>
