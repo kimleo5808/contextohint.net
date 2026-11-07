@@ -1,28 +1,28 @@
 {
-  "n": 1510,
-  "date": "2026-11-06",
-  "word": "tiger",
+  "n": 1511,
+  "date": "2026-11-07",
+  "word": "biscuit",
   "closest": [
-    "lion",
-    "cub",
-    "elephant",
-    "bear",
-    "eagle",
-    "wildcat",
-    "leopard",
-    "panther",
-    "shark",
-    "bulldog"
+    "bread",
+    "bake",
+    "gravy",
+    "sausage",
+    "muffin",
+    "pudding",
+    "butter",
+    "toast",
+    "scone",
+    "cheese"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “elephant”, “bear”, “eagle”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “T”.",
-    "h4": "Words the AI ranks very close to the answer include “wildcat”, “leopard”, “panther”, “shark”, “bulldog”. The answer is the concept that ties them together.",
-    "h5": "It begins with “TI” and ends with “R”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “gravy”, “sausage”, “muffin”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 7 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “B”.",
+    "h4": "Words the AI ranks very close to the answer include “pudding”, “butter”, “toast”, “scone”, “cheese”. The answer is the concept that ties them together.",
+    "h5": "It begins with “BI” and ends with “T”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “eagle” and then “cub”. Once “lion” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“TIGER” sits at the center of a tight semantic cluster — the AI ranks “lion” and “cub” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “muffin” and then “bake”. Once “bread” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“BISCUIT” sits at the center of a tight semantic cluster — the AI ranks “bread” and “bake” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-11-06T00:56:49.583Z"
+  "generatedAt": "2026-11-07T00:03:58.269Z"
 }
