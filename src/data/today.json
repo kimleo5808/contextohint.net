@@ -1,28 +1,28 @@
 {
-  "n": 1514,
-  "date": "2026-11-10",
-  "word": "importance",
+  "n": 1515,
+  "date": "2026-11-11",
+  "word": "chin",
   "closest": [
-    "significance",
-    "important",
-    "emphasis",
-    "understanding",
-    "regard",
-    "concern",
-    "emphasize",
-    "aspect",
-    "crucial",
-    "critical"
+    "cheek",
+    "forehead",
+    "thigh",
+    "eyebrow",
+    "jawline",
+    "cheekbone",
+    "shoulder",
+    "knee",
+    "jowl",
+    "lip"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “emphasis”, “understanding”, “regard”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 10 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “I”.",
-    "h4": "Words the AI ranks very close to the answer include “concern”, “emphasize”, “aspect”, “crucial”, “critical”. The answer is the concept that ties them together.",
-    "h5": "It begins with “IM” and ends with “E”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “thigh”, “eyebrow”, “jawline”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 4 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “C”.",
+    "h4": "Words the AI ranks very close to the answer include “cheekbone”, “shoulder”, “knee”, “jowl”, “lip”. The answer is the concept that ties them together.",
+    "h5": "It begins with “CH” and ends with “N”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “regard” and then “important”. Once “significance” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“IMPORTANCE” sits at the center of a tight semantic cluster — the AI ranks “significance” and “important” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “jawline” and then “forehead”. Once “cheek” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“CHIN” sits at the center of a tight semantic cluster — the AI ranks “cheek” and “forehead” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-11-10T02:40:41.146Z"
+  "generatedAt": "2026-11-11T00:36:31.851Z"
 }
