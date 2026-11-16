@@ -1,28 +1,28 @@
 {
-  "n": 1519,
-  "date": "2026-11-15",
-  "word": "sound",
+  "n": 1520,
+  "date": "2026-11-16",
+  "word": "hero",
   "closest": [
-    "sounding",
-    "hear",
-    "loud",
-    "noise",
-    "music",
-    "really",
-    "audio",
-    "listen",
-    "make",
-    "tune"
+    "villain",
+    "warrior",
+    "brave",
+    "superhero",
+    "heroic",
+    "legend",
+    "battle",
+    "batman",
+    "legendary",
+    "soldier"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “loud”, “noise”, “music”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “S”.",
-    "h4": "Words the AI ranks very close to the answer include “really”, “audio”, “listen”, “make”, “tune”. The answer is the concept that ties them together.",
-    "h5": "It begins with “SO” and ends with “D”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “brave”, “superhero”, “heroic”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 4 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “H”.",
+    "h4": "Words the AI ranks very close to the answer include “legend”, “battle”, “batman”, “legendary”, “soldier”. The answer is the concept that ties them together.",
+    "h5": "It begins with “HE” and ends with “O”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “music” and then “hear”. Once “sounding” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“SOUND” sits at the center of a tight semantic cluster — the AI ranks “sounding” and “hear” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “heroic” and then “warrior”. Once “villain” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“HERO” sits at the center of a tight semantic cluster — the AI ranks “villain” and “warrior” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-11-15T17:00:12.176Z"
+  "generatedAt": "2026-11-16T20:21:13.910Z"
 }
