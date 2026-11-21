@@ -13,6 +13,17 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: 'contexto-narutodle-green-clues',
+    title: 'What a Green Clue Means in Contexto and Narutodle',
+    description:
+      'See why school was close to two different Contexto answers, then use a village match and a clan mismatch to pick your next Narutodle guess.',
+    date: '2026-11-21',
+    tag: 'Puzzle Strategy',
+    readMins: 2,
+    image: '/images/contexto-narutodle-village.webp',
+    imageAlt: 'Woodblock-style illustration of two shinobi looking across the rooftops of a mountain village',
+  },
+  {
     slug: 'contexto-photo-clues',
     title: 'How to Give a Contexto Hint With a Photo',
     description:

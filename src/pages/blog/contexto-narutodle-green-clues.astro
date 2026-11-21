@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, posts } from '../../data/posts';
+
+const post = posts.find((p) => p.slug === 'contexto-narutodle-green-clues')!;
+const url = new URL(`/blog/${post.slug}/`, Astro.site).href;
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    image: new URL(post.image, Astro.site).href,
+    author: { '@type': 'Organization', name: 'ContextoHint', url: new URL('/about/', Astro.site).href },
+    mainEntityOfPage: url,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: Astro.site?.href },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: new URL('/blog/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: post.title, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={post.title}
+  description={post.description}
+  keywords="Contexto strategy, Narutodle Classic, Naruto guessing game, green clues"
+  ogType="article"
+  ogImage={post.image}
+  schema={schema}
+>
+  <article class="container story">
+    <header>
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="/blog/">Blog</a> / <span aria-current="page">Green clues</span>
+      </nav>
+      <h1>{post.title}</h1>
+      <p class="byline">
+        By <a href="/about/">ContextoHint</a> · <time datetime={post.date}>{formatDate(post.date)}</time> · {post.readMins} min read
+      </p>
+      <img class="cover" src={post.image} alt={post.imageAlt} width="1280" height="720" fetchpriority="high" />
+    </header>
+
+    <div class="copy">
+      <p>
+        You type <em>school</em> into Contexto. The bar turns green. Do you picture a teacher
+        walking into class, or the building she just walked into? Both readings have led to
+        real Contexto answers. Now imagine guessing Hinata in a Naruto puzzle and seeing green
+        under <em>Village</em>. This time you can put a pin on a map.
+      </p>
+
+      <h2>One Contexto guess, two ways into the classroom</h2>
+      <figure>
+        <img src="/images/contexto-school-clue.webp" alt="An empty classroom with student desks facing a teacher’s desk and a green chalkboard" width="1024" height="576" loading="lazy" />
+        <figcaption>Pick a word for someone who belongs here and another for the place itself.</figcaption>
+      </figure>
+      <p>
+        In <a href="/game/6/">Contexto #6</a>, the answer was <strong>teacher</strong>.
+        <em>School</em> made the five closest guesses, alongside <em>teach</em> and <em>student</em>.
+        In <a href="/game/396/">puzzle #396</a>, <em>school</em> was the closest guess of all.
+        The answer that day was <strong>academy</strong>, with <em>institute</em> and
+        <em>college</em> also in the top five.
+      </p>
+      <p>
+        On a fresh board, try <em>student</em> and <em>institute</em> after a warm
+        <em>school</em>. Compare their numbers. If <em>student</em> comes in lower, you have
+        a reason to try another person. If <em>institute</em> pulls ahead, try a kind of school.
+        The first green guess gave you room to ask that question.
+      </p>
+
+      <h2>What a green Village cell lets you keep</h2>
+      <p>
+        The daily character puzzle in <a href="https://narutodle.app/">Narutodle Classic</a>
+        gives each guess a row of nine traits. A green cell confirms an exact match for that
+        trait. If Hinata Hyūga turns the Village cell green, the hidden character shares her
+        village of Konohagakure, also called the Hidden Leaf. You can carry that fact into
+        every guess that follows.
+      </p>
+      <h3>Which name would you enter next?</h3>
+      <p>
+        For this practice round, suppose Hinata’s <strong>Village is green</strong> and her
+        <strong>Clan is red</strong>. Would <em>Neji Hyūga</em> or <em>Shikamaru Nara</em>
+        fit both clues?
+      </p>
+      <details class="card">
+        <summary>Check your choice</summary>
+        <p>
+          <strong>Shikamaru Nara.</strong> Both characters come from the Hidden Leaf, so
+          the village clue allows either one. Neji shares Hinata’s Hyūga clan, which the
+          red cell rules out. Shikamaru belongs to the Nara clan and fits both clues.
+          On an actual board you would still check his other traits before spending the guess.
+        </p>
+      </details>
+      <p>
+        Next time you compare notes with a friend, ask for the number beside their best
+        Contexto word. In Narutodle, ask which column turned green. Those details tell you
+        whether to explore another meaning of a word or look for another character from
+        the same village.
+      </p>
+    </div>
+  </article>
+
+  <style>
+    .story { max-width: 54rem; padding-top: clamp(2rem, 5vw, 3.3rem); }
+    header { text-align: center; }
+    .crumbs, .byline { font-size: 0.9rem; color: var(--ink-soft); }
+    .crumbs { margin-bottom: 1.2rem; }
+    .crumbs a, .byline a { color: inherit; }
+    .cover, figure img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+    .cover { margin: 1.5rem 0 2rem; }
+    .copy { max-width: 66ch; margin-inline: auto; }
+    figure { margin: 1rem 0 1.2rem; }
+    figcaption { margin-top: 0.5rem; font-size: 0.95rem; color: var(--ink-soft); }
+    details { margin: 1rem 0 1.4rem; padding: 0 1.1rem; }
+    summary { padding-block: 0.9rem; font-weight: 700; cursor: pointer; }
+    details p { margin-bottom: 0.9rem; }
+  </style>
+</BaseLayout>
