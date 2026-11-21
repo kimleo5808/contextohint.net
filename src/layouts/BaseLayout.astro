@@ -6,6 +6,7 @@ export interface Props {
   title: string;
   description: string;
   ogType?: string;
+  ogImage?: string;
   schema?: object[];
   keywords?: string;
 }
@@ -14,6 +15,7 @@ const {
   title,
   description,
   ogType = 'website',
+  ogImage = '/og-image.png',
   schema = [],
   keywords = 'contexto hint, contexto hints, contexto answer today, contexto answers, contexto game, contexto help',
 } = Astro.props;
@@ -46,7 +48,7 @@ const latestGames = Object.keys(answersMap)
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/og-image.png', Astro.site)} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -13,6 +13,17 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    slug: 'contexto-photo-clues',
+    title: 'How to Give a Contexto Hint With a Photo',
+    description:
+      'Try a photo clue from Contexto puzzle #81, see how a different crop changes the guesses, and make a picture hint for your own group chat.',
+    date: '2026-11-21',
+    tag: 'Playing With Friends',
+    readMins: 2,
+    image: '/images/contexto-photo-clue-cover.webp',
+    imageAlt: 'A cream-bordered photo of a wooden rolling pin on a flour-dusted worktop, laid on a green table',
+  },
+  {
     slug: 'contexto-fairy-tale-and-fantasy-words',
     title: 'Fairy Tale & Fantasy Words in Contexto: Every Answer From Dragon to Dream',
     description:

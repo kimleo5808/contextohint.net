@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, posts } from '../../data/posts';
+
+const post = posts.find((p) => p.slug === 'contexto-photo-clues')!;
+const url = new URL(`/blog/${post.slug}/`, Astro.site).href;
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    image: new URL(post.image, Astro.site).href,
+    author: { '@type': 'Organization', name: 'ContextoHint', url: new URL('/about/', Astro.site).href },
+    mainEntityOfPage: url,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: Astro.site?.href },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: new URL('/blog/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: post.title, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={post.title}
+  description={post.description}
+  keywords="Contexto photo clues, Contexto hints, Contexto puzzle 81"
+  ogType="article"
+  ogImage={post.image}
+  schema={schema}
+>
+  <article class="container story">
+    <header>
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="/blog/">Blog</a> / <span aria-current="page">Photo clues</span>
+      </nav>
+      <h1>{post.title}</h1>
+      <p class="byline">
+        By <a href="/about/">ContextoHint</a> · <time datetime={post.date}>{formatDate(post.date)}</time> · {post.readMins} min read
+      </p>
+      <img class="cover" src={post.image} alt={post.imageAlt} width="1280" height="720" fetchpriority="high" />
+    </header>
+
+    <div class="copy">
+      <p>
+        Your friend has spent six guesses naming things in a kitchen. You’ve solved the puzzle,
+        and you know they’re close. Send them the rolling pin above and they might try
+        <em>dough</em>, <em>flour</em>, or <em>bake</em>. All three make sense. To help them choose
+        a direction, think about what else belongs in the frame.
+      </p>
+
+      <h2>Try the photo clue for puzzle #81</h2>
+      <p>
+        Take a look at the picture below. Pick one word you would enter in Contexto.
+        Then imagine asking the person holding the tongs for “two of those, please.”
+        What word would you try next?
+      </p>
+      <figure>
+        <img src="/images/contexto-pastry-counter-clue.webp" alt="Three croissants and a pair of serving tongs behind a glass counter" width="1024" height="576" loading="lazy" />
+        <figcaption>Cover the counter with your hand and look at just one croissant. Does your guess change?</figcaption>
+      </figure>
+      <details class="card">
+        <summary>Reveal the archive answer and compare guesses</summary>
+        <p>
+          The answer to <a href="/game/81/">Contexto #81</a> was <strong>bakery</strong>.
+          Its five closest words were <em>pastry, deli, baker, cake,</em> and <em>dessert</em>.
+          If you guessed <em>pastry</em> from the close-up, you already had the closest clue.
+          The tongs and the display glass add the detail that gets you from something you
+          order to the place you order it.
+        </p>
+        <p>
+          <a href="/game/757/">Puzzle #757</a> also had <em>pastry</em> among its five closest
+          words. That day the answer was <strong>bread</strong>, with <em>loaf</em> and
+          <em>sourdough</em> nearby. For that puzzle, a torn slice with an airy crumb would
+          make a better second photo. The same first guess can lead to two different pictures.
+        </p>
+      </details>
+
+      <h2>Choose the crop for your friend’s next guess</h2>
+      <p>
+        Ask for their best guess so far. Someone circling <em>kitchen</em> might enjoy the
+        rolling pin. Someone who has already guessed <em>pastry</em> has earned the wider
+        view. Before sending it, look at the edges for a shop sign, a printed bag, or a
+        receipt that spells out the answer. Keep the detail that helped you make the leap.
+      </p>
+
+      <h2>Send the clue to the group chat</h2>
+      <p>
+        Give the file a neutral name such as <code>puzzle-81-clue</code> so the attachment
+        preview preserves the surprise. If your iPhone photo ends in <code>.heic</code> and
+        a friend’s chat app can’t preview it, select the photo in
+        <a href="https://heichub.com/">HEICHub’s HEIC to PNG converter</a>, choose
+        “Convert to PNG,” and attach the downloaded image.
+      </p>
+      <p>
+        Send the picture on its own first. If a friend asks for one more nudge, “Where
+        would you stand to take this photo?” gives them a fresh guess to try.
+      </p>
+    </div>
+  </article>
+
+  <style>
+    .story { max-width: 54rem; padding-top: clamp(2rem, 5vw, 3.3rem); }
+    header { text-align: center; }
+    .crumbs, .byline { font-size: 0.9rem; color: var(--ink-soft); }
+    .crumbs { margin-bottom: 1.2rem; }
+    .crumbs a, .byline a { color: inherit; }
+    .cover, figure img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+    .cover { margin: 1.5rem 0 2rem; }
+    .copy { max-width: 66ch; margin-inline: auto; }
+    figure { margin: 1.2rem 0; }
+    figcaption { margin-top: 0.5rem; font-size: 0.95rem; color: var(--ink-soft); }
+    details { padding: 0 1.1rem; }
+    summary { padding-block: 0.9rem; font-weight: 700; cursor: pointer; }
+    details p { margin-bottom: 0.9rem; }
+  </style>
+</BaseLayout>
