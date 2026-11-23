@@ -1,28 +1,28 @@
 {
-  "n": 1526,
-  "date": "2026-11-22",
-  "word": "center",
+  "n": 1527,
+  "date": "2026-11-23",
+  "word": "apricot",
   "closest": [
-    "facility",
-    "locate",
-    "medical",
-    "clinic",
-    "community",
-    "office",
-    "health",
-    "program",
-    "service",
-    "area"
+    "plum",
+    "cherry",
+    "raisin",
+    "peach",
+    "pear",
+    "almond",
+    "nectarine",
+    "candied",
+    "raspberry",
+    "walnut"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “medical”, “clinic”, “community”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 6 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “C”.",
-    "h4": "Words the AI ranks very close to the answer include “office”, “health”, “program”, “service”, “area”. The answer is the concept that ties them together.",
-    "h5": "It begins with “CE” and ends with “R”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “raisin”, “peach”, “pear”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 7 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “A”.",
+    "h4": "Words the AI ranks very close to the answer include “almond”, “nectarine”, “candied”, “raspberry”, “walnut”. The answer is the concept that ties them together.",
+    "h5": "It begins with “AP” and ends with “T”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “community” and then “locate”. Once “facility” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“CENTER” sits at the center of a tight semantic cluster — the AI ranks “facility” and “locate” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “pear” and then “cherry”. Once “plum” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“APRICOT” sits at the center of a tight semantic cluster — the AI ranks “plum” and “cherry” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-11-22T00:17:49.476Z"
+  "generatedAt": "2026-11-23T00:47:10.327Z"
 }
