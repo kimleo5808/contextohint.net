@@ -1,28 +1,28 @@
 {
-  "n": 1533,
-  "date": "2026-11-29",
-  "word": "bottom",
+  "n": 1534,
+  "date": "2026-11-30",
+  "word": "rat",
   "closest": [
-    "top",
-    "side",
-    "front",
-    "right",
-    "back",
-    "along",
-    "behind",
-    "put",
-    "one",
-    "inside"
+    "mouse",
+    "rodent",
+    "rabbit",
+    "pig",
+    "monkey",
+    "animal",
+    "hamster",
+    "cat",
+    "human",
+    "brain"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “front”, “right”, “back”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 6 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “B”.",
-    "h4": "Words the AI ranks very close to the answer include “along”, “behind”, “put”, “one”, “inside”. The answer is the concept that ties them together.",
-    "h5": "It begins with “BO” and ends with “M”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “rabbit”, “pig”, “monkey”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 3 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “R”.",
+    "h4": "Words the AI ranks very close to the answer include “animal”, “hamster”, “cat”, “human”, “brain”. The answer is the concept that ties them together.",
+    "h5": "It begins with “RA” and ends with “T”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “back” and then “side”. Once “top” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“BOTTOM” sits at the center of a tight semantic cluster — the AI ranks “top” and “side” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “monkey” and then “rodent”. Once “mouse” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“RAT” sits at the center of a tight semantic cluster — the AI ranks “mouse” and “rodent” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-11-29T01:12:45.907Z"
+  "generatedAt": "2026-11-30T01:54:13.573Z"
 }
