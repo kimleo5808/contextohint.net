@@ -1,28 +1,28 @@
 {
-  "n": 1535,
-  "date": "2026-12-01",
-  "word": "date",
+  "n": 1536,
+  "date": "2026-12-02",
+  "word": "offer",
   "closest": [
-    "day",
-    "time",
-    "last",
-    "month",
-    "week",
-    "next",
-    "year",
-    "july",
-    "every",
-    "first"
+    "offering",
+    "provide",
+    "available",
+    "give",
+    "variety",
+    "excellent",
+    "customer",
+    "option",
+    "opportunity",
+    "choice"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “last”, “month”, “week”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 4 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “D”.",
-    "h4": "Words the AI ranks very close to the answer include “next”, “year”, “july”, “every”, “first”. The answer is the concept that ties them together.",
-    "h5": "It begins with “DA” and ends with “E”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “available”, “give”, “variety”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “O”.",
+    "h4": "Words the AI ranks very close to the answer include “excellent”, “customer”, “option”, “opportunity”, “choice”. The answer is the concept that ties them together.",
+    "h5": "It begins with “OF” and ends with “R”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “week” and then “time”. Once “day” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“DATE” sits at the center of a tight semantic cluster — the AI ranks “day” and “time” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “variety” and then “provide”. Once “offering” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“OFFER” sits at the center of a tight semantic cluster — the AI ranks “offering” and “provide” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-12-01T04:37:51.463Z"
+  "generatedAt": "2026-12-02T07:53:41.582Z"
 }
