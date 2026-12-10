@@ -1,28 +1,28 @@
 {
-  "n": 1543,
-  "date": "2026-12-09",
-  "word": "album",
+  "n": 1544,
+  "date": "2026-12-10",
+  "word": "dancer",
   "closest": [
-    "song",
-    "track",
-    "music",
-    "discography",
-    "cd",
-    "debut",
-    "lyric",
-    "band",
-    "remix",
-    "pop"
+    "dance",
+    "performer",
+    "choreographer",
+    "ballet",
+    "choreography",
+    "troupe",
+    "singer",
+    "burlesque",
+    "musician",
+    "flamenco"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “music”, “discography”, “cd”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “A”.",
-    "h4": "Words the AI ranks very close to the answer include “debut”, “lyric”, “band”, “remix”, “pop”. The answer is the concept that ties them together.",
-    "h5": "It begins with “AL” and ends with “M”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “choreographer”, “ballet”, “choreography”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 6 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “D”.",
+    "h4": "Words the AI ranks very close to the answer include “troupe”, “singer”, “burlesque”, “musician”, “flamenco”. The answer is the concept that ties them together.",
+    "h5": "It begins with “DA” and ends with “R”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “cd” and then “track”. Once “song” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“ALBUM” sits at the center of a tight semantic cluster — the AI ranks “song” and “track” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “choreography” and then “performer”. Once “dance” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“DANCER” sits at the center of a tight semantic cluster — the AI ranks “dance” and “performer” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-12-09T00:38:23.114Z"
+  "generatedAt": "2026-12-10T00:49:44.131Z"
 }
