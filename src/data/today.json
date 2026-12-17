@@ -1,28 +1,28 @@
 {
-  "n": 1550,
-  "date": "2026-12-16",
-  "word": "safety",
+  "n": 1551,
+  "date": "2026-12-17",
+  "word": "forehead",
   "closest": [
-    "protection",
-    "security",
-    "protect",
-    "safe",
-    "ensure",
-    "protective",
-    "prevention",
-    "provide",
-    "environmental",
-    "enforcement"
+    "cheek",
+    "eyelid",
+    "brow",
+    "cheekbone",
+    "eyebrow",
+    "lip",
+    "nose",
+    "shoulder",
+    "chin",
+    "ear"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “protect”, “safe”, “ensure”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 6 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “S”.",
-    "h4": "Words the AI ranks very close to the answer include “protective”, “prevention”, “provide”, “environmental”, “enforcement”. The answer is the concept that ties them together.",
-    "h5": "It begins with “SA” and ends with “Y”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “brow”, “cheekbone”, “eyebrow”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 8 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “F”.",
+    "h4": "Words the AI ranks very close to the answer include “lip”, “nose”, “shoulder”, “chin”, “ear”. The answer is the concept that ties them together.",
+    "h5": "It begins with “FO” and ends with “D”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “ensure” and then “security”. Once “protection” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“SAFETY” sits at the center of a tight semantic cluster — the AI ranks “protection” and “security” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “eyebrow” and then “eyelid”. Once “cheek” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“FOREHEAD” sits at the center of a tight semantic cluster — the AI ranks “cheek” and “eyelid” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-12-16T04:43:23.312Z"
+  "generatedAt": "2026-12-17T01:23:32.781Z"
 }
