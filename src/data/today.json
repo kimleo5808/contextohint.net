@@ -1,28 +1,28 @@
 {
-  "n": 1558,
-  "date": "2026-12-24",
-  "word": "reunion",
+  "n": 1559,
+  "date": "2026-12-25",
+  "word": "carol",
   "closest": [
-    "gathering",
-    "anniversary",
-    "homecoming",
-    "celebration",
-    "alumnus",
-    "wedding",
-    "birthday",
-    "dinner",
-    "graduation",
-    "event"
+    "sing",
+    "christmas",
+    "singing",
+    "song",
+    "merry",
+    "happy",
+    "hear",
+    "wonderful",
+    "love",
+    "joy"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “homecoming”, “celebration”, “alumnus”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 7 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “R”.",
-    "h4": "Words the AI ranks very close to the answer include “wedding”, “birthday”, “dinner”, “graduation”, “event”. The answer is the concept that ties them together.",
-    "h5": "It begins with “RE” and ends with “N”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “singing”, “song”, “merry”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 5 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “C”.",
+    "h4": "Words the AI ranks very close to the answer include “happy”, “hear”, “wonderful”, “love”, “joy”. The answer is the concept that ties them together.",
+    "h5": "It begins with “CA” and ends with “L”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “alumnus” and then “anniversary”. Once “gathering” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“REUNION” sits at the center of a tight semantic cluster — the AI ranks “gathering” and “anniversary” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “merry” and then “christmas”. Once “sing” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“CAROL” sits at the center of a tight semantic cluster — the AI ranks “sing” and “christmas” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-12-24T17:12:25.137Z"
+  "generatedAt": "2026-12-25T00:06:58.934Z"
 }
