@@ -1,28 +1,28 @@
 {
-  "n": 1565,
-  "date": "2026-12-31",
-  "word": "countdown",
+  "n": 1566,
+  "date": "2027-01-01",
+  "word": "hope",
   "closest": [
-    "timer",
-    "stopwatch",
-    "clock",
-    "calendar",
-    "christmas",
-    "count",
-    "thanksgiving",
-    "playlist",
-    "near",
-    "animate"
+    "belief",
+    "believe",
+    "doubt",
+    "faith",
+    "reason",
+    "sense",
+    "think",
+    "thought",
+    "indeed",
+    "realize"
   ],
   "hints": {
-    "h1": "Think about the semantic neighborhood of “clock”, “calendar”, “christmas”. Today's word lives among them — it names something you interact with in that same world.",
-    "h2": "The answer is a single word of 9 letters. It is a common noun you have almost certainly used this week.",
-    "h3": "The word starts with the letter “C”.",
-    "h4": "Words the AI ranks very close to the answer include “count”, “thanksgiving”, “playlist”, “near”, “animate”. The answer is the concept that ties them together.",
-    "h5": "It begins with “CO” and ends with “N”. Say the closest words out loud — the answer should click."
+    "h1": "Think about the semantic neighborhood of “doubt”, “faith”, “reason”. Today's word lives among them — it names something you interact with in that same world.",
+    "h2": "The answer is a single word of 4 letters. It is a common noun you have almost certainly used this week.",
+    "h3": "The word starts with the letter “H”.",
+    "h4": "Words the AI ranks very close to the answer include “sense”, “think”, “thought”, “indeed”, “realize”. The answer is the concept that ties them together.",
+    "h5": "It begins with “HO” and ends with “E”. Say the closest words out loud — the answer should click."
   },
-  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “christmas” and then “stopwatch”. Once “timer” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
-  "why": "“COUNTDOWN” sits at the center of a tight semantic cluster — the AI ranks “timer” and “stopwatch” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
+  "narrative": "My first guesses wandered everywhere before the rankings pulled me toward “reason” and then “believe”. Once “belief” lit up green near the top, the pattern snapped into place — a few guesses later the board went dark green. If you're circling the same territory, the hints below will walk you there one nudge at a time, no spoilers until you ask for them.",
+  "why": "“HOPE” sits at the center of a tight semantic cluster — the AI ranks “belief” and “believe” as its nearest neighbors, so players who found that territory early likely finished fast. The trap is approaching it from a literal or physical direction: the vector space rewards the everyday, functional sense of the word, not its figurative uses. If your guesses hovered in the hundreds, you were probably in a related field but circling the wrong sense.",
   "difficulty": 3,
-  "generatedAt": "2026-12-31T00:59:18.996Z"
+  "generatedAt": "2027-01-01T01:20:52.791Z"
 }
